@@ -22,7 +22,7 @@ const SEO = ({
 }) => {
   const siteName = 'CareerFast';
   const fullTitle = title ? `${title} | ${siteName}` : siteName;
-  const currentUrl = ogUrl || (typeof window !== 'undefined' ? window.location.href : '');
+  const currentUrl = ogUrl || window.location.href;
 
   // Utility to strip HTML tags for meta content
   const stripHtml = (html) => {

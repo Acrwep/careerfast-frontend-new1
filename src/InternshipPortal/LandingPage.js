@@ -15,15 +15,14 @@ import {
 } from "@ant-design/icons";
 import "../css/LandingPage.css";
 import { motion } from "framer-motion";
-import dynamic from "next/dynamic";
-const ParticlesBg = dynamic(() => import("particles-bg"), { ssr: false });
+import ParticlesBg from "particles-bg";
 import Header from "../Header/Header";
 import { useNavigate } from "@/routing-shim";
 
 
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
-const Slider = dynamic(() => import("react-slick"), { ssr: false });
+import Slider from "react-slick";
 import {
   getJobPostByUserId,
   getJobPosts,

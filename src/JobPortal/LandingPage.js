@@ -49,7 +49,7 @@ import {
   FaBriefcase,
   FaMicrochip
 } from "react-icons/fa";
-const Slider = dynamic(() => import("react-slick"), { ssr: false });
+import Slider from "react-slick";
 import {
   getJobPostByUserId,
   getJobPosts,

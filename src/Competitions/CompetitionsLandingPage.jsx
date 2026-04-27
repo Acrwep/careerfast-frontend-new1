@@ -20,8 +20,7 @@ import { Modal, Form } from "antd";
 import Header from "../Header/Header";
 import Footer from "../Footer/Footer";
 import "./Competitions.css";
-import dynamic from "next/dynamic";
-const ParticlesBg = dynamic(() => import("particles-bg"), { ssr: false });
+import ParticlesBg from "particles-bg";
 import { useNavigate } from "@/routing-shim";
 
 

@@ -579,7 +579,7 @@ export default function AllRegisteredCandidates() {
                         <Drawer
                             className="userDetails_drawer"
                             closable
-                            width={typeof window !== 'undefined' && window.innerWidth < 768 ? "100%" : 900}
+                            width={window.innerWidth < 768 ? "100%" : 900}
                             title={
                                 <div className="drawer-title">
                                     <Avatar
