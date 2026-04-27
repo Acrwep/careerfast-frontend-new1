@@ -23,7 +23,7 @@ import { useNavigate } from "@/routing-shim";
 
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
-import Slider from "react-slick";
+const Slider = dynamic(() => import("react-slick"), { ssr: false });
 import {
   getJobPostByUserId,
   getJobPosts,

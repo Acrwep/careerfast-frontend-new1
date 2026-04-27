@@ -59,7 +59,8 @@ import {
   getBenifitsData,
   updateJobDescription,
 } from "../ApiService/action";
-import ReactQuill from "react-quill-new";
+import dynamic from "next/dynamic";
+const ReactQuill = dynamic(() => import("react-quill-new"), { ssr: false });
 import "react-quill-new/dist/quill.snow.css";
 import styled from "styled-components";
 import { LuLocateFixed } from "react-icons/lu";

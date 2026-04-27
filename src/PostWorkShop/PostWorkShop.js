@@ -31,7 +31,8 @@ import {
     SafetyCertificateOutlined,
     GlobalOutlined,
 } from "@ant-design/icons";
-import ReactQuill from "react-quill-new";
+import dynamic from "next/dynamic";
+const ReactQuill = dynamic(() => import("react-quill-new"), { ssr: false });
 import "react-quill-new/dist/quill.snow.css";
 import { createEvent, createWorkshop } from "../ApiService/action";
 import Header from "../Header/Header";
