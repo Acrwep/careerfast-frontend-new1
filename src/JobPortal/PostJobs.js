@@ -563,7 +563,10 @@ export default function PostJobs() {
   };
 
   const generatePayload = () => {
-    const getUserDetails = JSON.parse(localStorage.getItem("loginDetails"));
+    const getUserDetails =
+      typeof window !== "undefined"
+        ? JSON.parse(localStorage.getItem("loginDetails") || "{}")
+        : {};
 
     const getDurationName = internShipDuration.find(
       (f) => f.id === selectedDurationId
@@ -736,1229 +739,1229 @@ export default function PostJobs() {
               </div>
               <Form layout="vertical">
 
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "center",
-                  marginBottom: 40,
-                  position: "relative",
-                }}
-              >
                 <div
-                  className="logo-upload-container"
                   style={{
-                    textAlign: "center",
+                    display: "flex",
+                    justifyContent: "center",
+                    marginBottom: 40,
                     position: "relative",
-                    transition: "all 0.3s ease",
                   }}
                 >
                   <div
+                    className="logo-upload-container"
                     style={{
-                      width: 110,
-                      height: 110,
-                      margin: "0 auto",
-                      borderRadius: 80,
-                      border: "1px dashed #d9d9d9",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      overflow: "hidden",
-                      boxShadow: "0 4px 12px rgba(0, 0, 0, 0.05)",
+                      textAlign: "center",
                       position: "relative",
-                      background: logoUrl ? "transparent" : "#fafafa",
-                      transition:
-                        "all 0.3s cubic-bezier(0.645, 0.045, 0.355, 1)",
+                      transition: "all 0.3s ease",
                     }}
                   >
-                    {logoUrl ? (
-                      <img
-                        src={logoUrl}
-                        alt="Company Logo"
-                        style={{
-                          width: "100%",
-                          height: "100%",
-                          objectFit: "cover",
-                          transition: "transform 0.3s ease",
-                        }}
-                        onMouseEnter={(e) =>
-                          (e.currentTarget.style.transform = "scale(1.05)")
-                        }
-                        onMouseLeave={(e) =>
-                          (e.currentTarget.style.transform = "scale(1)")
-                        }
-                      />
-                    ) : (
-                      <div
-                        style={{
-                          color: "#8c8c8c",
-                          fontSize: 14,
-                          padding: 20,
-                        }}
-                      >
-                        <UploadOutlined
-                          style={{ fontSize: 24, marginBottom: 8 }}
-                        />
-                        <div>Company Logo</div>
-                      </div>
-                    )}
-                  </div>
-
-                  <div
-                    style={{
-                      marginTop: 20,
-                      display: "flex",
-                      justifyContent: "center",
-                      gap: 12,
-                    }}
-                  >
-                    <Upload
-                      showUploadList={false}
-                      beforeUpload={(file) => {
-                        const isImage = file.type.startsWith("image/");
-                        if (!isImage) {
-                          message.error("Only image files are allowed");
-                          return false;
-                        }
-                        const reader = new FileReader();
-                        reader.onload = (e) => setLogoUrl(e.target.result);
-                        reader.readAsDataURL(file);
-                        // setLogoFile(file);
-                        return false;
+                    <div
+                      style={{
+                        width: 110,
+                        height: 110,
+                        margin: "0 auto",
+                        borderRadius: 80,
+                        border: "1px dashed #d9d9d9",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        overflow: "hidden",
+                        boxShadow: "0 4px 12px rgba(0, 0, 0, 0.05)",
+                        position: "relative",
+                        background: logoUrl ? "transparent" : "#fafafa",
+                        transition:
+                          "all 0.3s cubic-bezier(0.645, 0.045, 0.355, 1)",
                       }}
                     >
-                      <Button
-                        type={logoUrl ? "default" : "primary"}
-                        icon={<UploadOutlined />}
-                        className="uploadNew_profile"
-                        shape="round"
-                        style={{
-                          minWidth: 140,
-                          height: 36,
-                          fontWeight: 500,
-                          letterSpacing: 0.2,
-                          boxShadow: logoUrl
-                            ? "none"
-                            : "0 2px 8px rgba(0, 85, 255, 0.2)",
-                        }}
-                      >
-                        {logoUrl ? "Change Logo" : "Upload Logo"}
-                      </Button>
-                    </Upload>
-
-                    {logoUrl && (
-                      <Button
-                        danger
-                        type="text"
-                        icon={<DeleteOutlined />}
-                        shape="round"
-                        style={{
-                          height: 36,
-                          fontWeight: 500,
-                          letterSpacing: 0.2,
-                        }}
-                        onClick={() => {
-                          setLogoUrl(null);
-                          // setLogoFile(null);
-                        }}
-                      >
-                        Remove
-                      </Button>
-                    )}
-                  </div>
-
-                  {logoUrl && (
-                    <>
-                      <div
-                        style={{
-                          position: "absolute",
-                          top: -10,
-                          right: -10,
-                          width: 24,
-                          height: 24,
-                          borderRadius: "50%",
-                          background: "rgb(0 179 5)",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          color: "white",
-                          fontSize: 12,
-                          boxShadow: "0 2px 8px rgba(24, 144, 255, 0.3)",
-                        }}
-                      >
-                        <CheckOutlined />
-                      </div>
-                    </>
-                  )}
-                </div>
-              </div>
-
-              <div style={{ marginTop: 15, marginBottom: 15 }} className="form-group">
-                <Form.Item
-                  layout="vertical"
-                  label={<span style={{ fontWeight: 500 }}>Post Nature </span>}
-                  name="jobnature"
-                  rules={[
-                    {
-                      required: true,
-                      message: "Please Select your Job Nature ",
-                    },
-                  ]}
-                >
-                  <div>
-                    <div style={{ marginBottom: 0 }} className="job_nature">
-                      {jobNatureOptions.map((item) => (
-                        <button
-                          key={item.id}
-                          type="button"
-                          className={jobNatureId === item.id ? "job_nature_button_active" : "job_nature_button"}
-                          onClick={() => {
-                            if (item.id === jobNatureId) return;
-                            setJobNatureId(item.id);
-                            setJobNatureError("");
-                            if (item.id === 2) getDurationTypesData();
-                            else setInternshipDurationTypeData([]);
+                      {logoUrl ? (
+                        <img
+                          src={logoUrl}
+                          alt="Company Logo"
+                          style={{
+                            width: "100%",
+                            height: "100%",
+                            objectFit: "cover",
+                            transition: "transform 0.3s ease",
+                          }}
+                          onMouseEnter={(e) =>
+                            (e.currentTarget.style.transform = "scale(1.05)")
+                          }
+                          onMouseLeave={(e) =>
+                            (e.currentTarget.style.transform = "scale(1)")
+                          }
+                        />
+                      ) : (
+                        <div
+                          style={{
+                            color: "#8c8c8c",
+                            fontSize: 14,
+                            padding: 20,
                           }}
                         >
-                          {item.id === 1 ? <HiMiniComputerDesktop /> : item.id === 2 ? <MdOutlineEventNote /> : <TbContract />}{" "}
-                          {item.name}
-                        </button>
-                      ))}
+                          <UploadOutlined
+                            style={{ fontSize: 24, marginBottom: 8 }}
+                          />
+                          <div>Company Logo</div>
+                        </div>
+                      )}
                     </div>
-                    {jobNatureError && (
-                      <div style={{ color: "red", marginTop: 6, fontSize: 13 }}>
-                        {"Job nature" + jobNatureError}
-                      </div>
+
+                    <div
+                      style={{
+                        marginTop: 20,
+                        display: "flex",
+                        justifyContent: "center",
+                        gap: 12,
+                      }}
+                    >
+                      <Upload
+                        showUploadList={false}
+                        beforeUpload={(file) => {
+                          const isImage = file.type.startsWith("image/");
+                          if (!isImage) {
+                            message.error("Only image files are allowed");
+                            return false;
+                          }
+                          const reader = new FileReader();
+                          reader.onload = (e) => setLogoUrl(e.target.result);
+                          reader.readAsDataURL(file);
+                          // setLogoFile(file);
+                          return false;
+                        }}
+                      >
+                        <Button
+                          type={logoUrl ? "default" : "primary"}
+                          icon={<UploadOutlined />}
+                          className="uploadNew_profile"
+                          shape="round"
+                          style={{
+                            minWidth: 140,
+                            height: 36,
+                            fontWeight: 500,
+                            letterSpacing: 0.2,
+                            boxShadow: logoUrl
+                              ? "none"
+                              : "0 2px 8px rgba(0, 85, 255, 0.2)",
+                          }}
+                        >
+                          {logoUrl ? "Change Logo" : "Upload Logo"}
+                        </Button>
+                      </Upload>
+
+                      {logoUrl && (
+                        <Button
+                          danger
+                          type="text"
+                          icon={<DeleteOutlined />}
+                          shape="round"
+                          style={{
+                            height: 36,
+                            fontWeight: 500,
+                            letterSpacing: 0.2,
+                          }}
+                          onClick={() => {
+                            setLogoUrl(null);
+                            // setLogoFile(null);
+                          }}
+                        >
+                          Remove
+                        </Button>
+                      )}
+                    </div>
+
+                    {logoUrl && (
+                      <>
+                        <div
+                          style={{
+                            position: "absolute",
+                            top: -10,
+                            right: -10,
+                            width: 24,
+                            height: 24,
+                            borderRadius: "50%",
+                            background: "rgb(0 179 5)",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            color: "white",
+                            fontSize: 12,
+                            boxShadow: "0 2px 8px rgba(24, 144, 255, 0.3)",
+                          }}
+                        >
+                          <CheckOutlined />
+                        </div>
+                      </>
                     )}
                   </div>
-                </Form.Item>
-              </div>
-              {/*  */}
+                </div>
 
-              <CommonInputField
-                name={"Company name"}
-                label={jobNatureId === 3 ? ("Scholarship Providing Organization") : (
-                  "Hiring Company"
-                )}
-                mandatory={true}
-                placeholder={"Enter your company name"}
-                type={"text"}
-                value={companyName}
-                onChange={(e) => {
-                  setCompanyName(e.target.value);
-                  setCompanyNameError(nameValidator(e.target.value));
-                }}
-                error={companyNameError}
-              />
-
-              <div style={{ marginBottom: 0 }} className="form-group">
-                <CommonInputField
-                  name={"Job title"}
-                  label={jobNatureId === 3 ? ("Scholarship Name") : (
-                    "Job Title / Role"
-                  )}
-                  mandatory={true}
-                  placeholder={"Enter your job title"}
-                  type={"text"}
-                  value={jobTitle}
-                  onChange={(e) => {
-                    setJobTitle(e.target.value);
-                    setJobTitleError(nameValidator(e.target.value));
-                  }}
-                  error={jobTitleError}
-                />
-              </div>
-
-              <div style={{ marginBottom: 0 }} className="form-group">
-                <CommonInputField
-                  name={"Job description"}
-                  label={"Job Description"}
-                  mandatory={true}
-                  placeholder={"Enter job description for SEO purpose"}
-                  type={"textarea"}
-                  value={seoDescription}
-                  onChange={(e) => {
-                    setSeoDescription(e.target.value);
-                    setSeoDescriptionError(nameValidator(e.target.value));
-                  }}
-                  error={seoDescriptionError}
-                />
-              </div>
-              {jobNatureId === 2 && (
-                <div style={{ marginTop: 15, marginBottom: 0 }} className="form-group">
+                <div style={{ marginTop: 15, marginBottom: 15 }} className="form-group">
                   <Form.Item
                     layout="vertical"
-                    label={
-                      <span style={{ fontWeight: 500 }}>
-                        Internships Duration
-                      </span>
-                    }
-                    name="internship_duration"
+                    label={<span style={{ fontWeight: 500 }}>Post Nature </span>}
+                    name="jobnature"
                     rules={[
                       {
                         required: true,
-                        message: "Please Choose your Internships Duration",
+                        message: "Please Select your Job Nature ",
                       },
                     ]}
                   >
                     <div>
-                      <div className="job_nature">
-                        {internshipDurationTypeData.map((item) => {
-                          return (
-                            <button
-                              key={item.id}
-                              type="button"
-                              className={
-                                jobInternshipDuration === item.id
-                                  ? "internship_duration_button_active"
-                                  : "internship_duration_button"
-                              }
-                              onClick={() => {
-                                getDurationData(item.id);
-                                setJobInternshipDuration(item.id);
-                                setJobInternshipDurationError("");
-                              }}
-                            >
-                              {item.name === "In Weeks" ? (
-                                <HiMiniComputerDesktop />
-                              ) : (
-                                <HiMiniComputerDesktop />
-                              )}{" "}
-                              {item.name}
-                            </button>
-                          );
-                        })}
+                      <div style={{ marginBottom: 0 }} className="job_nature">
+                        {jobNatureOptions.map((item) => (
+                          <button
+                            key={item.id}
+                            type="button"
+                            className={jobNatureId === item.id ? "job_nature_button_active" : "job_nature_button"}
+                            onClick={() => {
+                              if (item.id === jobNatureId) return;
+                              setJobNatureId(item.id);
+                              setJobNatureError("");
+                              if (item.id === 2) getDurationTypesData();
+                              else setInternshipDurationTypeData([]);
+                            }}
+                          >
+                            {item.id === 1 ? <HiMiniComputerDesktop /> : item.id === 2 ? <MdOutlineEventNote /> : <TbContract />}{" "}
+                            {item.name}
+                          </button>
+                        ))}
                       </div>
-                      {jobInternshipDurationError && (
-                        <div
-                          className="error-message"
-                          style={{ color: "red", marginTop: "8px" }}
-                        >
-                          {"Internship" + jobInternshipDurationError}
+                      {jobNatureError && (
+                        <div style={{ color: "red", marginTop: 6, fontSize: 13 }}>
+                          {"Job nature" + jobNatureError}
                         </div>
                       )}
                     </div>
                   </Form.Item>
                 </div>
-              )}
-              {jobNatureId === 2 && (
-                <div style={{ marginTop: 15 }} className="form-group">
+                {/*  */}
 
-                  <div className="job_nature">
-                    {internShipDuration.map((item) => {
-                      return (
-                        <button
-                          type="button"
-                          key={item.id}
-                          className={
-                            selectedDurationId === item.id
-                              ? "weeks_button_active"
-                              : "weeks_button"
-                          }
-                          onClick={() => {
-                            // setWeeksActiveButton(item.id);
-                            setSelectedDurationId(item.id);
-                          }}
-                        >
-                          {item.duration}
-                        </button>
-                      );
-                    })}
-                  </div>
+                <CommonInputField
+                  name={"Company name"}
+                  label={jobNatureId === 3 ? ("Scholarship Providing Organization") : (
+                    "Hiring Company"
+                  )}
+                  mandatory={true}
+                  placeholder={"Enter your company name"}
+                  type={"text"}
+                  value={companyName}
+                  onChange={(e) => {
+                    setCompanyName(e.target.value);
+                    setCompanyNameError(nameValidator(e.target.value));
+                  }}
+                  error={companyNameError}
+                />
 
+                <div style={{ marginBottom: 0 }} className="form-group">
+                  <CommonInputField
+                    name={"Job title"}
+                    label={jobNatureId === 3 ? ("Scholarship Name") : (
+                      "Job Title / Role"
+                    )}
+                    mandatory={true}
+                    placeholder={"Enter your job title"}
+                    type={"text"}
+                    value={jobTitle}
+                    onChange={(e) => {
+                      setJobTitle(e.target.value);
+                      setJobTitleError(nameValidator(e.target.value));
+                    }}
+                    error={jobTitleError}
+                  />
                 </div>
-              )}
-              {jobNatureId !== 3 && (
-                <div style={{ marginTop: 0 }} className="form-group">
-                  <div className="job_nature">
+
+                <div style={{ marginBottom: 0 }} className="form-group">
+                  <CommonInputField
+                    name={"Job description"}
+                    label={"Job Description"}
+                    mandatory={true}
+                    placeholder={"Enter job description for SEO purpose"}
+                    type={"textarea"}
+                    value={seoDescription}
+                    onChange={(e) => {
+                      setSeoDescription(e.target.value);
+                      setSeoDescriptionError(nameValidator(e.target.value));
+                    }}
+                    error={seoDescriptionError}
+                  />
+                </div>
+                {jobNatureId === 2 && (
+                  <div style={{ marginTop: 15, marginBottom: 0 }} className="form-group">
                     <Form.Item
                       layout="vertical"
-                      name={"workplaceType"}
-                      label={<span style={{ fontWeight: 500 }}>Workplace Type</span>}
-                      style={{ marginBottom: "0px" }}
-                      rules={[{ required: true, message: "Please enter your Workplace Type" }]}
+                      label={
+                        <span style={{ fontWeight: 500 }}>
+                          Internships Duration
+                        </span>
+                      }
+                      name="internship_duration"
+                      rules={[
+                        {
+                          required: true,
+                          message: "Please Choose your Internships Duration",
+                        },
+                      ]}
                     >
                       <div>
-                        <div className="work_type">
-                          {workplaceTypeData.map((item) => (
-                            <button
-                              key={item.id}
-                              type="button"
-                              className={
-                                workTypeActiveButton === item.id
-                                  ? "work_type_button_active"
-                                  : "work_type_button"
-                              }
-                              onClick={() => {
-                                if (item.id === 3 || item.id === 1) getWorkPlaceLocationData();
-                                else setWorkplaceLocation([]);
-                                setWorkTypeActiveButton(item.id);
-                                setWorkplaceType(item.id);
-                                setWorkplaceTypeError("");
-                              }}
-                            >
-                              <PiOfficeChairLight /> {item.name}
-                            </button>
-                          ))}
+                        <div className="job_nature">
+                          {internshipDurationTypeData.map((item) => {
+                            return (
+                              <button
+                                key={item.id}
+                                type="button"
+                                className={
+                                  jobInternshipDuration === item.id
+                                    ? "internship_duration_button_active"
+                                    : "internship_duration_button"
+                                }
+                                onClick={() => {
+                                  getDurationData(item.id);
+                                  setJobInternshipDuration(item.id);
+                                  setJobInternshipDurationError("");
+                                }}
+                              >
+                                {item.name === "In Weeks" ? (
+                                  <HiMiniComputerDesktop />
+                                ) : (
+                                  <HiMiniComputerDesktop />
+                                )}{" "}
+                                {item.name}
+                              </button>
+                            );
+                          })}
                         </div>
-                        {workplaceTypeError && (
+                        {jobInternshipDurationError && (
                           <div
                             className="error-message"
-                            style={{ color: "red", marginTop: "8px", fontSize: 13 }}
+                            style={{ color: "red", marginTop: "8px" }}
                           >
-                            {"Workplace Type" + workplaceTypeError}
+                            {"Internship" + jobInternshipDurationError}
                           </div>
                         )}
                       </div>
                     </Form.Item>
                   </div>
-                </div>
-              )}
+                )}
+                {jobNatureId === 2 && (
+                  <div style={{ marginTop: 15 }} className="form-group">
 
-
-              <div style={{ marginTop: 15 }} className="form-group">
-                {workTypeActiveButton === 3 || workTypeActiveButton === 1 ? (
-                  <Form.Item
-                    layout="vertical"
-                    label={
-                      <span style={{ fontWeight: 500 }}>Work Location</span>
-                    }
-                    name="worklocation"
-                    rules={[
-                      {
-                        required: true,
-                        message: "Please enter your Work Location",
-                      },
-                    ]}
-                  >
-                    <div>
-                      <div className="job_nature">
-                        {workplaceLocation.map((item) => {
-                          return (
-                            <button
-                              key={item.id}
-                              type="button"
-                              className={
-                                workLocationActiveButton === item.id
-                                  ? "work_location_button_active"
-                                  : "work_location_button"
-                              }
-                              onClick={() => {
-                                setWorkLocationActiveButton(item.id);
-                                setWorkLocation(item.id);
-                                setWorkLocationError("");
-                              }}
-                            >
-                              <PiOfficeChairLight /> {item.name}
-                            </button>
-                          );
-                        })}
-                      </div>
-                      {workLocationError && (
-                        <div
-                          className="error-message"
-                          style={{ color: "red", marginTop: "8px" }}
-                        >
-                          {"Work location" + workLocationError}
-                        </div>
-                      )}
-
-                      {workLocationActiveButton === 1 ? (
-                        <>
-                          <p style={{ fontSize: 15, marginTop: "20px", marginBottom: "15px", fontWeight: 500, color: "#333", marginBottom: 5 }}><span style={{ color: "red" }}>*</span> Select Location</p>
-                          <Select
-                            mode="multiple"
-                            className="ant-select ant-select-in-form-item premium-input main_select"
-                            style={{ width: "100%" }}
-                            showSearch={true}
-                            placeholder={"Select multiple locations"}
-                            value={specificLocation}
-                            onChange={(value) => {
-                              setSpecificLocation(value);
-                            }}
-                            options={workLocationOption}
-                            filterOption={(input, option) =>
-                              (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+                    <div className="job_nature">
+                      {internShipDuration.map((item) => {
+                        return (
+                          <button
+                            type="button"
+                            key={item.id}
+                            className={
+                              selectedDurationId === item.id
+                                ? "weeks_button_active"
+                                : "weeks_button"
                             }
-                          />
-                        </>
-                      ) : null}
+                            onClick={() => {
+                              // setWeeksActiveButton(item.id);
+                              setSelectedDurationId(item.id);
+                            }}
+                          >
+                            {item.duration}
+                          </button>
+                        );
+                      })}
                     </div>
-                  </Form.Item>
-                ) : null}
-              </div>
-              {/*  */}
 
-              {/* Job category */}
+                  </div>
+                )}
+                {jobNatureId !== 3 && (
+                  <div style={{ marginTop: 0 }} className="form-group">
+                    <div className="job_nature">
+                      <Form.Item
+                        layout="vertical"
+                        name={"workplaceType"}
+                        label={<span style={{ fontWeight: 500 }}>Workplace Type</span>}
+                        style={{ marginBottom: "0px" }}
+                        rules={[{ required: true, message: "Please enter your Workplace Type" }]}
+                      >
+                        <div>
+                          <div className="work_type">
+                            {workplaceTypeData.map((item) => (
+                              <button
+                                key={item.id}
+                                type="button"
+                                className={
+                                  workTypeActiveButton === item.id
+                                    ? "work_type_button_active"
+                                    : "work_type_button"
+                                }
+                                onClick={() => {
+                                  if (item.id === 3 || item.id === 1) getWorkPlaceLocationData();
+                                  else setWorkplaceLocation([]);
+                                  setWorkTypeActiveButton(item.id);
+                                  setWorkplaceType(item.id);
+                                  setWorkplaceTypeError("");
+                                }}
+                              >
+                                <PiOfficeChairLight /> {item.name}
+                              </button>
+                            ))}
+                          </div>
+                          {workplaceTypeError && (
+                            <div
+                              className="error-message"
+                              style={{ color: "red", marginTop: "8px", fontSize: 13 }}
+                            >
+                              {"Workplace Type" + workplaceTypeError}
+                            </div>
+                          )}
+                        </div>
+                      </Form.Item>
+                    </div>
+                  </div>
+                )}
 
-              <div style={{ marginTop: 18, marginBottom: 7 }} className="form-group">
-                <p style={{ fontSize: 15, fontWeight: 500, color: "#333", marginBottom: 5 }}><span style={{ color: "red" }}>*</span> Select Category</p>
-                <Select
-                  mode="tags"
-                  className="ant-select ant-select-in-form-item premium-input main_select"
-                  showSearch
-                  placeholder="Select or add multiple categories"
-                  value={jobCategory}
-                  style={{ width: "100%", marginBottom: 15 }}
-                  options={jobCategoryOptions}
-                  onChange={(value) => {
-                    setJobCategory(value);
-                    // Add new custom categories to options visually
-                    const newCategories = value.filter(
-                      (v) => !jobCategoryOptions.some((opt) => opt.value === v)
-                    );
-                    if (newCategories.length > 0) {
-                      const newOptions = newCategories.map((cat) => ({
-                        label: cat,
-                        value: cat,
-                      }));
-                      setJobCategoryOptions((prev) => [...prev, ...newOptions]);
-                    }
 
-                    if (setJobCategoryError) {
-                      setJobCategoryError(value.length > 0 ? "" : "Please select category");
-                    }
-                  }}
-                />
+                <div style={{ marginTop: 15 }} className="form-group">
+                  {workTypeActiveButton === 3 || workTypeActiveButton === 1 ? (
+                    <Form.Item
+                      layout="vertical"
+                      label={
+                        <span style={{ fontWeight: 500 }}>Work Location</span>
+                      }
+                      name="worklocation"
+                      rules={[
+                        {
+                          required: true,
+                          message: "Please enter your Work Location",
+                        },
+                      ]}
+                    >
+                      <div>
+                        <div className="job_nature">
+                          {workplaceLocation.map((item) => {
+                            return (
+                              <button
+                                key={item.id}
+                                type="button"
+                                className={
+                                  workLocationActiveButton === item.id
+                                    ? "work_location_button_active"
+                                    : "work_location_button"
+                                }
+                                onClick={() => {
+                                  setWorkLocationActiveButton(item.id);
+                                  setWorkLocation(item.id);
+                                  setWorkLocationError("");
+                                }}
+                              >
+                                <PiOfficeChairLight /> {item.name}
+                              </button>
+                            );
+                          })}
+                        </div>
+                        {workLocationError && (
+                          <div
+                            className="error-message"
+                            style={{ color: "red", marginTop: "8px" }}
+                          >
+                            {"Work location" + workLocationError}
+                          </div>
+                        )}
+
+                        {workLocationActiveButton === 1 ? (
+                          <>
+                            <p style={{ fontSize: 15, marginTop: "20px", marginBottom: "15px", fontWeight: 500, color: "#333", marginBottom: 5 }}><span style={{ color: "red" }}>*</span> Select Location</p>
+                            <Select
+                              mode="multiple"
+                              className="ant-select ant-select-in-form-item premium-input main_select"
+                              style={{ width: "100%" }}
+                              showSearch={true}
+                              placeholder={"Select multiple locations"}
+                              value={specificLocation}
+                              onChange={(value) => {
+                                setSpecificLocation(value);
+                              }}
+                              options={workLocationOption}
+                              filterOption={(input, option) =>
+                                (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+                              }
+                            />
+                          </>
+                        ) : null}
+                      </div>
+                    </Form.Item>
+                  ) : null}
+                </div>
+                {/*  */}
+
+                {/* Job category */}
+
+                <div style={{ marginTop: 18, marginBottom: 7 }} className="form-group">
+                  <p style={{ fontSize: 15, fontWeight: 500, color: "#333", marginBottom: 5 }}><span style={{ color: "red" }}>*</span> Select Category</p>
+                  <Select
+                    mode="tags"
+                    className="ant-select ant-select-in-form-item premium-input main_select"
+                    showSearch
+                    placeholder="Select or add multiple categories"
+                    value={jobCategory}
+                    style={{ width: "100%", marginBottom: 15 }}
+                    options={jobCategoryOptions}
+                    onChange={(value) => {
+                      setJobCategory(value);
+                      // Add new custom categories to options visually
+                      const newCategories = value.filter(
+                        (v) => !jobCategoryOptions.some((opt) => opt.value === v)
+                      );
+                      if (newCategories.length > 0) {
+                        const newOptions = newCategories.map((cat) => ({
+                          label: cat,
+                          value: cat,
+                        }));
+                        setJobCategoryOptions((prev) => [...prev, ...newOptions]);
+                      }
+
+                      if (setJobCategoryError) {
+                        setJobCategoryError(value.length > 0 ? "" : "Please select category");
+                      }
+                    }}
+                  />
+
+                  {jobNatureId !== 3 && (
+                    <>
+                      <p style={{ fontSize: 15, fontWeight: 500, color: "#333", marginBottom: 5 }}><span style={{ color: "red" }}>*</span> Skills Required</p>
+                      <Select
+                        className="ant-select ant-select-in-form-item premium-input main_select"
+                        mode="tags"
+                        showSearch
+                        value={skillsRequired}
+                        placeholder="Select or add skills"
+                        style={{ width: "100%", marginBottom: 10 }}
+                        options={skillsRequiredOptions}
+                        onChange={(value) => {
+                          setSkillsRequired(value);
+                          const newOnes = value.filter(
+                            (v) => !skillsRequiredOptions.some((opt) => opt.value === v)
+                          );
+                          if (newOnes.length > 0) {
+                            const newOptions = newOnes.map((item) => ({
+                              label: item,
+                              value: item
+                            }));
+                            setSkillsRequiredOption((prev) => [...prev, ...newOptions]);
+                          }
+                          setSkillsRequiredError(selectValidator(value));
+                        }}
+                      />
+                    </>
+                  )}
+                </div>
+
+
+                {/* Openings */}
+                {jobNatureId !== 3 && (
+                  <div style={{ marginTop: 0, marginBottom: 0 }} className="form-group">
+                    <CommonInputField
+                      name={"Job Openings"}
+                      label="Job Openings"
+                      mandatory={true}
+                      placeholder={"No.of openings"}
+                      type={"text"}
+                      value={jobOpenings}
+                      onChange={(e) => {
+                        setJobOpenings(e.target.value);
+                        setJobOpeningsError(selectValidator(e.target.value));
+                      }}
+                      error={jobOpeningsError}
+                    />
+                  </div>
+                )}
+
+                {/* working days */}
+                {jobNatureId !== 3 && (
+                  <div style={{ marginTop: 0, marginBottom: 0 }} className="form-group">
+                    <CommonSelectField
+                      label={"Working Days"}
+                      showSearch={true}
+                      value={workingDays}
+                      mandatory={true}
+                      name={"working_days"}
+                      placeholder={"Choose working days"}
+                      options={workingDaysOptions}
+                      onChange={(value) => {
+                        setWorkingDays(value);
+                        setWorkingDaysName(value);
+                        setWorkingDaysError(selectValidator(value));
+                      }}
+                      error={workingDaysError}
+                    />
+                  </div>
+                )}
+
+                <div className="eligibility">
+                  <h4>{jobNatureId === 3 ? ("Scholarship Eligibility") : "Eligibility"}</h4>
+                  <p>
+                    Add the eligibility criteria to better filter the candidates.
+                  </p>
+
+                  <div className="experience_required">
+                    <p>
+                      <span style={{ color: "red" }}>*</span> Experience Required
+                      (In Years)
+                    </p>
+                    <div className="job_nature">
+                      {eligibilityData.map((item) => {
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            className={
+                              experienceRequiredActiveButton === item.id
+                                ? "experience_required_button_active"
+                                : "experience_required_button"
+                            }
+                            onClick={() => {
+                              setExperienceRequiredActiveButton(item.id);
+                              setEligibility(item.id);
+                              setEligibilityError("");
+                            }}
+                          >
+                            <FaPersonCircleExclamation /> {item.name}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {eligibilityError && (
+                      <div
+                        className="error-message"
+                        style={{ color: "red", marginTop: "8px", fontSize: 13 }}
+                      >
+                        {"Experience" + eligibilityError}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="experience_required">
+                    {experienceRequiredActiveButton === 1 ? (
+                      <>
+                        <p>Experience Required (In Years)</p>
+                        <div className="job_nature">
+                          {eligibilityYearData.map((item) => {
+                            const isSelected =
+                              item.year === "All"
+                                ? selectedFresherPass.length ===
+                                eligibilityYearData.filter(
+                                  (i) => i.year !== "All"
+                                ).length
+                                : selectedFresherPass.includes(item.year);
+
+                            return (
+                              <button
+                                key={item.id}
+                                className={
+                                  isSelected
+                                    ? "fresher_pass_button_active"
+                                    : "fresher_pass_button"
+                                }
+                                onClick={() => {
+                                  handleFresherPassClick(item);
+                                  setEligibilityYear(item.id);
+                                }}
+                              >
+                                {item.year === "All" ? (
+                                  <MdFileDownloadDone />
+                                ) : (
+                                  <FaBusinessTime />
+                                )}{" "}
+                                {item.year}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </>
+                    ) : null}
+
+                    {experienceRequiredActiveButton === 2 ? (
+                      <>
+                        <div className="">
+                          <CommonInputField
+                            name={"Experience"}
+                            label="Experience required"
+                            onChange={(e) => {
+                              setExperienceRequired(e.target.value);
+                            }}
+                            mandatory={false}
+                            placeholder={"Enter your Experience"}
+                            type={"text"}
+                          />
+                        </div>
+                      </>
+                    ) : null}
+                  </div>
+                </div>
 
                 {jobNatureId !== 3 && (
-                  <>
-                    <p style={{ fontSize: 15, fontWeight: 500, color: "#333", marginBottom: 5 }}><span style={{ color: "red" }}>*</span> Skills Required</p>
-                    <Select
-                      className="ant-select ant-select-in-form-item premium-input main_select"
-                      mode="tags"
-                      showSearch
-                      value={skillsRequired}
-                      placeholder="Select or add skills"
-                      style={{ width: "100%", marginBottom: 10 }}
-                      options={skillsRequiredOptions}
-                      onChange={(value) => {
-                        setSkillsRequired(value);
-                        const newOnes = value.filter(
-                          (v) => !skillsRequiredOptions.some((opt) => opt.value === v)
-                        );
-                        if (newOnes.length > 0) {
-                          const newOptions = newOnes.map((item) => ({
-                            label: item,
-                            value: item
-                          }));
-                          setSkillsRequiredOption((prev) => [...prev, ...newOptions]);
-                        }
-                        setSkillsRequiredError(selectValidator(value));
-                      }}
-                    />
-                  </>
-                )}
-              </div>
-
-
-              {/* Openings */}
-              {jobNatureId !== 3 && (
-                <div style={{ marginTop: 0, marginBottom: 0 }} className="form-group">
-                  <CommonInputField
-                    name={"Job Openings"}
-                    label="Job Openings"
-                    mandatory={true}
-                    placeholder={"No.of openings"}
-                    type={"text"}
-                    value={jobOpenings}
-                    onChange={(e) => {
-                      setJobOpenings(e.target.value);
-                      setJobOpeningsError(selectValidator(e.target.value));
-                    }}
-                    error={jobOpeningsError}
-                  />
-                </div>
-              )}
-
-              {/* working days */}
-              {jobNatureId !== 3 && (
-                <div style={{ marginTop: 0, marginBottom: 0 }} className="form-group">
-                  <CommonSelectField
-                    label={"Working Days"}
-                    showSearch={true}
-                    value={workingDays}
-                    mandatory={true}
-                    name={"working_days"}
-                    placeholder={"Choose working days"}
-                    options={workingDaysOptions}
-                    onChange={(value) => {
-                      setWorkingDays(value);
-                      setWorkingDaysName(value);
-                      setWorkingDaysError(selectValidator(value));
-                    }}
-                    error={workingDaysError}
-                  />
-                </div>
-              )}
-
-              <div className="eligibility">
-                <h4>{jobNatureId === 3 ? ("Scholarship Eligibility") : "Eligibility"}</h4>
-                <p>
-                  Add the eligibility criteria to better filter the candidates.
-                </p>
-
-                <div className="experience_required">
-                  <p>
-                    <span style={{ color: "red" }}>*</span> Experience Required
-                    (In Years)
-                  </p>
-                  <div className="job_nature">
-                    {eligibilityData.map((item) => {
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          className={
-                            experienceRequiredActiveButton === item.id
-                              ? "experience_required_button_active"
-                              : "experience_required_button"
-                          }
-                          onClick={() => {
-                            setExperienceRequiredActiveButton(item.id);
-                            setEligibility(item.id);
-                            setEligibilityError("");
-                          }}
-                        >
-                          <FaPersonCircleExclamation /> {item.name}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {eligibilityError && (
-                    <div
-                      className="error-message"
-                      style={{ color: "red", marginTop: "8px", fontSize: 13 }}
+                  <div className="salary_details">
+                    <h4>Salary Details</h4>
+                    <p>
+                      Add compensation details to filter better candidates and speed
+                      up the sourcing process.
+                    </p>
+                    <Form.Item
+                      layout="vertical"
+                      label={
+                        <h5>
+                          <span style={{ color: "red" }}>*</span> Salary Type{" "}
+                        </h5>
+                      }
+                      name="salarytype"
                     >
-                      {"Experience" + eligibilityError}
-                    </div>
-                  )}
-                </div>
-
-                <div className="experience_required">
-                  {experienceRequiredActiveButton === 1 ? (
-                    <>
-                      <p>Experience Required (In Years)</p>
-                      <div className="job_nature">
-                        {eligibilityYearData.map((item) => {
-                          const isSelected =
-                            item.year === "All"
-                              ? selectedFresherPass.length ===
-                              eligibilityYearData.filter(
-                                (i) => i.year !== "All"
-                              ).length
-                              : selectedFresherPass.includes(item.year);
-
-                          return (
-                            <button
-                              key={item.id}
-                              className={
-                                isSelected
-                                  ? "fresher_pass_button_active"
-                                  : "fresher_pass_button"
-                              }
-                              onClick={() => {
-                                handleFresherPassClick(item);
-                                setEligibilityYear(item.id);
-                              }}
-                            >
-                              {item.year === "All" ? (
-                                <MdFileDownloadDone />
-                              ) : (
-                                <FaBusinessTime />
-                              )}{" "}
-                              {item.year}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </>
-                  ) : null}
-
-                  {experienceRequiredActiveButton === 2 ? (
-                    <>
-                      <div className="">
-                        <CommonInputField
-                          name={"Experience"}
-                          label="Experience required"
-                          onChange={(e) => {
-                            setExperienceRequired(e.target.value);
-                          }}
-                          mandatory={false}
-                          placeholder={"Enter your Experience"}
-                          type={"text"}
+                      <div>
+                        <Alert
+                          className="alert_message"
+                          banner
+                          message={"Enter Annual Salary"}
                         />
-                      </div>
-                    </>
-                  ) : null}
-                </div>
-              </div>
-
-              {jobNatureId !== 3 && (
-                <div className="salary_details">
-                  <h4>Salary Details</h4>
-                  <p>
-                    Add compensation details to filter better candidates and speed
-                    up the sourcing process.
-                  </p>
-                  <Form.Item
-                    layout="vertical"
-                    label={
-                      <h5>
-                        <span style={{ color: "red" }}>*</span> Salary Type{" "}
-                      </h5>
-                    }
-                    name="salarytype"
-                  >
-                    <div>
-                      <Alert
-                        className="alert_message"
-                        banner
-                        message={"Enter Annual Salary"}
-                      />
-                      <div className="job_nature">
-                        {salaryData.map((item) => {
-                          return (
-                            <button
-                              key={item.id}
-                              className={
-                                salaryTypeActiveButton === item.id
-                                  ? "experience_required_button_active"
-                                  : "experience_required_button"
-                              }
-                              onClick={() => {
-                                setSalaryTypeActiveButton(item.id);
-                                setSalaryDetails(item.id);
-                                setSalaryDetailsError(selectValidator(item.name));
-                              }}
-                            >
-                              {item.id === 1 ? (
-                                <LuLocateFixed />
-                              ) : item.id === 2 ? (
-                                <RiEqualizerLine />
-                              ) : (
-                                <TbContract />
-                              )}{" "}
-                              {item.name}
-                            </button>
-                          );
-                        })}
-                      </div>
-                      {salaryDetailsError && (
-                        <div
-                          className="error-message"
-                          style={{ color: "red", marginTop: "8px", fontSize: 13 }}
-                        >
-                          {"Salary Type" + salaryDetailsError}
+                        <div className="job_nature">
+                          {salaryData.map((item) => {
+                            return (
+                              <button
+                                key={item.id}
+                                className={
+                                  salaryTypeActiveButton === item.id
+                                    ? "experience_required_button_active"
+                                    : "experience_required_button"
+                                }
+                                onClick={() => {
+                                  setSalaryTypeActiveButton(item.id);
+                                  setSalaryDetails(item.id);
+                                  setSalaryDetailsError(selectValidator(item.name));
+                                }}
+                              >
+                                {item.id === 1 ? (
+                                  <LuLocateFixed />
+                                ) : item.id === 2 ? (
+                                  <RiEqualizerLine />
+                                ) : (
+                                  <TbContract />
+                                )}{" "}
+                                {item.name}
+                              </button>
+                            );
+                          })}
                         </div>
-                      )}
-                    </div>
-                  </Form.Item>
-
-                  {salaryTypeActiveButton === 1 && (
-                    <div className="salary_details_inner">
-                      <h5>Salary Figure</h5>
-                      <p>
-                        The salary on the job page will be shown in years only.
-                      </p>
-                      <div className="job_nature">
-                        <Select
-                          showSearch
-                          value={currency}
-                          onChange={(code) => setCurrency(currencySymbol(code))}
-                          style={{ width: 150 }}
-                        >
-                          {currencyCodes.codes().map((code) => (
-                            <Option key={code} value={code}>
-                              {`${currencySymbol(code)} - ${code}`}
-                            </Option>
-                          ))}
-                        </Select>
-                        <Input
-                          style={{ width: "60%" }}
-                          value={fixedSalary}
-                          onChange={(e) => setFixedSalary(e.target.value)}
-                          placeholder="Enter amount"
-                        />
-                      </div>
-                    </div>
-                  )}
-
-                  {salaryTypeActiveButton === 2 && (
-                    <div className="salary_details_inner">
-                      <h5>Salary Figure</h5>
-                      <p>
-                        The salary on the job page will be shown in years only.
-                      </p>
-                      <div className="job_nature">
-                        <Select
-                          showSearch
-                          value={currency}
-                          onChange={(code) => setCurrency(currencySymbol(code))}
-                          style={{ width: 150 }}
-                        >
-                          {currencyCodes.codes().map((code) => (
-                            <Option key={code} value={code}>
-                              {`${currencySymbol(code)} - ${code}`}
-                            </Option>
-                          ))}
-                        </Select>
-
-                        <InputNumber
-                          value={salaryMin}
-                          onChange={(value) => setSalaryMin(value)}
-                          placeholder="Min"
-                          min={0}
-                          style={{
-                            width: "30%",
-                            height: 45,
-                            placeContent: "center",
-                            textAlign: "center",
-                          }}
-                        />
-
-                        <InputNumber
-                          value={salaryMax}
-                          onChange={(value) => setSalaryMax(value)}
-                          placeholder="Max"
-                          min={0}
-                          style={{
-                            width: "30%",
-                            height: 45,
-                            placeContent: "center",
-                            textAlign: "center",
-                          }}
-                        />
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              <div
-                className="diversity_options"
-                style={{
-                  background: "#f8f9fa",
-                  padding: 16,
-                  borderRadius: 8,
-                  border: "1px solid #e0e0e0",
-                }}
-              >
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    marginBottom: 8,
-                  }}
-                >
-                  <Text strong>{jobNatureId === 3 ? ("Scholarship as per Diversity") : "Diversity Hiring"}</Text>
-                  <Switch
-                    checked={diversityenabled}
-                    onChange={setDiversityEnabled}
-                  />
-                </div>
-                <Divider style={{ margin: "8px 0px 15px 0" }} />
-                {diversityenabled && (
-                  <Space wrap>
-                    {gender.map((item) => (
-                      <Tag.CheckableTag
-                        key={item.id}
-                        checked={genderselected.includes(item.id)}
-                        onChange={() => handleTagClick(item.id)}
-                        style={{
-                          border: "1px dashed #ccc",
-                          borderRadius: 8,
-                          padding: "4px 12px",
-                        }}
-                      >
-                        {item.name}
-                      </Tag.CheckableTag>
-                    ))}
-                  </Space>
-                )}
-              </div>
-
-              {jobNatureId !== 3 && (
-                <div className="other_benifits">
-                  <div className="job_nature">
-                    <Text strong>Other Benefits</Text>
-                    <Row gutter={[16, 16]} style={{ marginTop: 8 }}>
-                      {visibleBenefits.map((item) => (
-                        <Col key={item.id}>
-                          <Card
-                            hoverable
-                            onClick={() => {
-                              toggleBenefitSelection(item.id);
-                            }}
-                            style={{
-                              width: 140,
-                              textAlign: "center",
-                              border: selectedBenefits.includes(item.id)
-                                ? "2px dashed #6a00ff"
-                                : "1px dashed #ccc",
-                              background: selectedBenefits.includes(item.id)
-                                ? "#6a00ff14"
-                                : "#fff",
-                              borderRadius: 8,
-                            }}
+                        {salaryDetailsError && (
+                          <div
+                            className="error-message"
+                            style={{ color: "red", marginTop: "8px", fontSize: 13 }}
                           >
-                            <div style={{ fontSize: 24, marginBottom: 4 }}>
-                              {item.id === 1 ? (
-                                <LineChartOutlined />
-                              ) : item.id === 2 ? (
-                                <MedicineBoxOutlined />
-                              ) : item.id === 3 ? (
-                                <CarOutlined />
-                              ) : item.id === 4 ? (
-                                <CoffeeOutlined />
-                              ) : null}
-                            </div>
-                            <Text>{item.name}</Text>
-                          </Card>
-                        </Col>
-                      ))}
-                    </Row>
-                    <Button
-                      type="link"
-                      onClick={() => setShowMore(!showMore)}
-                      style={{ marginTop: 12, color: "#6a00ff" }}
-                    >
-                      {showMore ? (
-                        <>
-                          View Less <FaAngleUp />
-                        </>
-                      ) : (
-                        <>
-                          View More <FaAngleDown />
-                        </>
-                      )}
-                    </Button>
-                  </div>
-                </div>
-              )}
+                            {"Salary Type" + salaryDetailsError}
+                          </div>
+                        )}
+                      </div>
+                    </Form.Item>
 
-              <div>
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    marginBottom: 8,
-                    marginTop: 28,
-                  }}
-                >
-                  <label style={{ fontWeight: "bold" }}>{jobNatureId === 3 ? ("Scholarship Description") : "Job Description"}</label>
-                  <button
-                    onClick={generateWithAI}
-                    style={{
-                      backgroundColor: "#6a00ff",
-                      padding: "6px 12px",
-                      borderRadius: "4px",
-                      cursor: "pointer",
-                      color: "#fff",
-                      border: "none",
-                    }}
-                  >
-                    🧠 Generate with AI
-                  </button>
-                </div>
-                <ReactQuill
-                  value={value}
-                  onChange={handleChange}
-                  modules={{
-                    toolbar: [
-                      ["bold", "italic", "underline", "strike"],
-                      [{ list: "ordered" }],
-                      ["link", "image"],
-                      ["clean"],
-                    ],
-                  }}
-                  formats={[
-                    "header",
-                    "font",
-                    "size",
-                    "bold",
-                    "italic",
-                    "underline",
-                    "strike",
-                    "blockquote",
-                    "list",
-                    "indent",
-                    "link",
-                    "image",
-                    "video",
-                    "color",
-                  ]}
-                  style={{ height: "300px", marginBottom: "8px" }}
-                />
-                <div
-                  style={{
-                    textAlign: "right",
-                    fontSize: 12,
-                    color:
-                      value.replace(/<[^>]+>/g, "").length >= MAX_LENGTH
-                        ? "red"
-                        : "gray",
-                  }}
-                >
-                  {value.replace(/<[^>]+>/g, "").length}/{MAX_LENGTH}
-                </div>
-              </div>
-
-              <div className="job_posting_submit">
-                <div style={{ justifyContent: "end" }} className="button-group">
-                  <button
-                    onClick={handleCheckValidation}
-                    className="primary-btn"
-                  >
-                    <span>Save</span>
-                    <svg
-                      width="24"
-                      height="24"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path
-                        d="M5 12H19M19 12L12 5M19 12L12 19"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </button>
-
-                  <Modal
-                    className="premium-question-modal"
-                    open={openQuestionModal}
-                    title={
-                      <div className="premium-modal-header">
-                        <div className="header-icon-container">
-                          <QuestionCircleOutlined className="header-icon" />
+                    {salaryTypeActiveButton === 1 && (
+                      <div className="salary_details_inner">
+                        <h5>Salary Figure</h5>
+                        <p>
+                          The salary on the job page will be shown in years only.
+                        </p>
+                        <div className="job_nature">
+                          <Select
+                            showSearch
+                            value={currency}
+                            onChange={(code) => setCurrency(currencySymbol(code))}
+                            style={{ width: 150 }}
+                          >
+                            {currencyCodes.codes().map((code) => (
+                              <Option key={code} value={code}>
+                                {`${currencySymbol(code)} - ${code}`}
+                              </Option>
+                            ))}
+                          </Select>
+                          <Input
+                            style={{ width: "60%" }}
+                            value={fixedSalary}
+                            onChange={(e) => setFixedSalary(e.target.value)}
+                            placeholder="Enter amount"
+                          />
                         </div>
-                        <span className="header-title">
-                          Want to add questions on your post
-                        </span>
                       </div>
-                    }
-                    onOk={handleOk}
-                    closable={false}
-                    confirmLoading={confirmLoading}
-                    onCancel={handlePublishPostWithoutQuestions}
-                    okText="Yes, Add Questions"
-                    cancelText="Publish Without Questions"
-                    maskClosable={false}
-                    width={560}
-                    centered
-                    footer={
-                      <div className="premium-modal-footer">
-                        <Button
-                          key="publish"
-                          onClick={handlePublishPostWithoutQuestions}
-                          className="premium-cancel-btn"
-                          size="large"
-                          loading={isLoading} // ✅ Add loading here
-                        >
-                          {isLoading ? "Publishing..." : "Publish Without Questions"}
-                        </Button>
-                        <Button
-                          key="add"
-                          type="primary"
-                          onClick={handleOk}
-                          loading={confirmLoading}
-                          className="premium-confirm-btn"
-                          size="large"
-                        >
-                          {confirmLoading ? (
-                            <>
-                              <span className="btn-loading-text">Adding</span>
-                              <span className="btn-loading-dots"></span>
-                            </>
-                          ) : (
-                            "Yes, Add Questions"
-                          )}
-                        </Button>
-                      </div>
-                    }
+                    )}
 
-                  >
-                    <div className="premium-modal-content">
-                      <p className="premium-modal-description">
-                        Adding interactive questions can increase engagement by
-                        up to 300%. Would you like to include some questions
-                        with your post?
-                      </p>
-                    </div>
-                  </Modal>
+                    {salaryTypeActiveButton === 2 && (
+                      <div className="salary_details_inner">
+                        <h5>Salary Figure</h5>
+                        <p>
+                          The salary on the job page will be shown in years only.
+                        </p>
+                        <div className="job_nature">
+                          <Select
+                            showSearch
+                            value={currency}
+                            onChange={(code) => setCurrency(currencySymbol(code))}
+                            style={{ width: 150 }}
+                          >
+                            {currencyCodes.codes().map((code) => (
+                              <Option key={code} value={code}>
+                                {`${currencySymbol(code)} - ${code}`}
+                              </Option>
+                            ))}
+                          </Select>
 
-                  <Drawer
-                    title="Question Manager"
-                    closable={{ "aria-label": "Close Button" }}
-                    onClose={onClose}
-                    open={openDrawer}
-                    width={600}
-                  >
-                    <div
-                      style={{
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: "24px",
-                      }}
-                    >
-                      {questions.map((q, index) => (
-                        <div
-                          key={q.id}
-                          style={{
-                            position: "relative",
-                            padding: "12px 20px 10px 20px",
-                            borderRadius: "8px",
-                            border: "1px solid #f0f0f0",
-                            boxShadow: "0 1px 2px 0 rgba(0, 0, 0, 0.03)",
-                            transition: "all 0.3s ease",
-                            background: "#fff",
-                            ":hover": {
-                              boxShadow: "0 4px 12px rgba(0, 0, 0, 0.08)",
-                            },
-                          }}
-                        >
-                          <CommonInputField
-                            name={"question" + index}
-                            label={`Question ${index + 1}`}
-                            placeholder="e.g. What is your current location?"
-                            type="text"
-                            value={q.question}
-                            onChange={(e) => {
-                              handleQuestionChange(
-                                index,
-                                "question",
-                                e.target.value
-                              );
-                            }}
-                            inputStyle={{
-                              padding: "12px 16px",
-                              borderRadius: "6px",
-                              border: "1px solid #d9d9d9",
-                            }}
-                            labelStyle={{
-                              fontWeight: 500,
-                              marginBottom: "8px",
-                              color: "#1d1d1d",
+                          <InputNumber
+                            value={salaryMin}
+                            onChange={(value) => setSalaryMin(value)}
+                            placeholder="Min"
+                            min={0}
+                            style={{
+                              width: "30%",
+                              height: 45,
+                              placeContent: "center",
+                              textAlign: "center",
                             }}
                           />
-                          {q.error && (
-                            <div
+
+                          <InputNumber
+                            value={salaryMax}
+                            onChange={(value) => setSalaryMax(value)}
+                            placeholder="Max"
+                            min={0}
+                            style={{
+                              width: "30%",
+                              height: 45,
+                              placeContent: "center",
+                              textAlign: "center",
+                            }}
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                <div
+                  className="diversity_options"
+                  style={{
+                    background: "#f8f9fa",
+                    padding: 16,
+                    borderRadius: 8,
+                    border: "1px solid #e0e0e0",
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      marginBottom: 8,
+                    }}
+                  >
+                    <Text strong>{jobNatureId === 3 ? ("Scholarship as per Diversity") : "Diversity Hiring"}</Text>
+                    <Switch
+                      checked={diversityenabled}
+                      onChange={setDiversityEnabled}
+                    />
+                  </div>
+                  <Divider style={{ margin: "8px 0px 15px 0" }} />
+                  {diversityenabled && (
+                    <Space wrap>
+                      {gender.map((item) => (
+                        <Tag.CheckableTag
+                          key={item.id}
+                          checked={genderselected.includes(item.id)}
+                          onChange={() => handleTagClick(item.id)}
+                          style={{
+                            border: "1px dashed #ccc",
+                            borderRadius: 8,
+                            padding: "4px 12px",
+                          }}
+                        >
+                          {item.name}
+                        </Tag.CheckableTag>
+                      ))}
+                    </Space>
+                  )}
+                </div>
+
+                {jobNatureId !== 3 && (
+                  <div className="other_benifits">
+                    <div className="job_nature">
+                      <Text strong>Other Benefits</Text>
+                      <Row gutter={[16, 16]} style={{ marginTop: 8 }}>
+                        {visibleBenefits.map((item) => (
+                          <Col key={item.id}>
+                            <Card
+                              hoverable
+                              onClick={() => {
+                                toggleBenefitSelection(item.id);
+                              }}
                               style={{
-                                color: "#ff4d4f",
-                                marginTop: "6px",
-                                fontSize: "13px",
+                                width: 140,
+                                textAlign: "center",
+                                border: selectedBenefits.includes(item.id)
+                                  ? "2px dashed #6a00ff"
+                                  : "1px dashed #ccc",
+                                background: selectedBenefits.includes(item.id)
+                                  ? "#6a00ff14"
+                                  : "#fff",
+                                borderRadius: 8,
                               }}
                             >
-                              {q.error}
-                            </div>
-                          )}
-
-                          <Checkbox
-                            style={{ marginTop: 10 }}
-                            checked={q.isrequired}
-                            onChange={(e) =>
-                              handleQuestionChange(
-                                index,
-                                "isrequired",
-                                e.target.checked
-                              )
-                            }
-                          >
-                            Is Required
-                          </Checkbox>
-
-                          {index !== 0 && (
-                            <Button
-                              type="text"
-                              danger
-                              icon={
-                                <MdDeleteForever style={{ fontSize: "18px" }} />
-                              }
-                              onClick={() => handleRemoveQuestion(q.id)}
-                              style={{
-                                position: "absolute",
-                                top: "16px",
-                                right: "16px",
-                                padding: "4px",
-                                color: "#ff4d4f",
-                                ":hover": {
-                                  background: "#fff2f0",
-                                },
-                              }}
-                            />
-                          )}
-                        </div>
-                      ))}
-
+                              <div style={{ fontSize: 24, marginBottom: 4 }}>
+                                {item.id === 1 ? (
+                                  <LineChartOutlined />
+                                ) : item.id === 2 ? (
+                                  <MedicineBoxOutlined />
+                                ) : item.id === 3 ? (
+                                  <CarOutlined />
+                                ) : item.id === 4 ? (
+                                  <CoffeeOutlined />
+                                ) : null}
+                              </div>
+                              <Text>{item.name}</Text>
+                            </Card>
+                          </Col>
+                        ))}
+                      </Row>
                       <Button
-                        onClick={handleAddQuestions}
-                        type="primary"
-                        className=""
-                        ghost
-                        icon={<IoMdAdd style={{ fontSize: "18px" }} />}
-                        style={{
-                          alignSelf: "flex-end",
-                          padding: "8px 16px",
-                          height: "auto",
-                          borderStyle: "dashed",
-                          borderWidth: "1.5px",
-                          borderRadius: "6px",
-                          fontWeight: 500,
-                          color: "#6a00ff",
-                          borderColor: "#6a00ff",
-                        }}
+                        type="link"
+                        onClick={() => setShowMore(!showMore)}
+                        style={{ marginTop: 12, color: "#6a00ff" }}
                       >
-                        Add New Question
+                        {showMore ? (
+                          <>
+                            View Less <FaAngleUp />
+                          </>
+                        ) : (
+                          <>
+                            View More <FaAngleDown />
+                          </>
+                        )}
                       </Button>
                     </div>
-                    <Button
-                      onClick={handlePublishPostWithQuestions}
+                  </div>
+                )}
+
+                <div>
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      marginBottom: 8,
+                      marginTop: 28,
+                    }}
+                  >
+                    <label style={{ fontWeight: "bold" }}>{jobNatureId === 3 ? ("Scholarship Description") : "Job Description"}</label>
+                    <button
+                      onClick={generateWithAI}
                       style={{
-                        padding: "10px 15px",
-                        backgroundColor: "#6900ad",
-                        border: "none",
+                        backgroundColor: "#6a00ff",
+                        padding: "6px 12px",
+                        borderRadius: "4px",
+                        cursor: "pointer",
                         color: "#fff",
-                        fontSize: 16,
-                        display: "flex",
-                        alignItems: "center",
+                        border: "none",
                       }}
-                      className="add_question"
-                      loading={isLoading}
                     >
-                      {isLoading ? (
-                        <>
-                          <span className="btn-loading-text">Publishing</span>
-                          <span className="btn-loading-dots"></span>
-                        </>
-                      ) : (
-                        <>
-                          <span>Publish</span>
-                          <svg
-                            width="18"
-                            height="18"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            xmlns="http://www.w3.org/2000/svg"
-                          >
-                            <path
-                              d="M5 12H19M19 12L12 5M19 12L12 19"
-                              stroke="currentColor"
-                              stroke-width="2"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                            ></path>
-                          </svg>
-                        </>
-                      )}
-                    </Button>
-                  </Drawer>
+                      🧠 Generate with AI
+                    </button>
+                  </div>
+                  <ReactQuill
+                    value={value}
+                    onChange={handleChange}
+                    modules={{
+                      toolbar: [
+                        ["bold", "italic", "underline", "strike"],
+                        [{ list: "ordered" }],
+                        ["link", "image"],
+                        ["clean"],
+                      ],
+                    }}
+                    formats={[
+                      "header",
+                      "font",
+                      "size",
+                      "bold",
+                      "italic",
+                      "underline",
+                      "strike",
+                      "blockquote",
+                      "list",
+                      "indent",
+                      "link",
+                      "image",
+                      "video",
+                      "color",
+                    ]}
+                    style={{ height: "300px", marginBottom: "8px" }}
+                  />
+                  <div
+                    style={{
+                      textAlign: "right",
+                      fontSize: 12,
+                      color:
+                        value.replace(/<[^>]+>/g, "").length >= MAX_LENGTH
+                          ? "red"
+                          : "gray",
+                    }}
+                  >
+                    {value.replace(/<[^>]+>/g, "").length}/{MAX_LENGTH}
+                  </div>
                 </div>
-              </div>
-            </Form>
+
+                <div className="job_posting_submit">
+                  <div style={{ justifyContent: "end" }} className="button-group">
+                    <button
+                      onClick={handleCheckValidation}
+                      className="primary-btn"
+                    >
+                      <span>Save</span>
+                      <svg
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path
+                          d="M5 12H19M19 12L12 5M19 12L12 19"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </button>
+
+                    <Modal
+                      className="premium-question-modal"
+                      open={openQuestionModal}
+                      title={
+                        <div className="premium-modal-header">
+                          <div className="header-icon-container">
+                            <QuestionCircleOutlined className="header-icon" />
+                          </div>
+                          <span className="header-title">
+                            Want to add questions on your post
+                          </span>
+                        </div>
+                      }
+                      onOk={handleOk}
+                      closable={false}
+                      confirmLoading={confirmLoading}
+                      onCancel={handlePublishPostWithoutQuestions}
+                      okText="Yes, Add Questions"
+                      cancelText="Publish Without Questions"
+                      maskClosable={false}
+                      width={560}
+                      centered
+                      footer={
+                        <div className="premium-modal-footer">
+                          <Button
+                            key="publish"
+                            onClick={handlePublishPostWithoutQuestions}
+                            className="premium-cancel-btn"
+                            size="large"
+                            loading={isLoading} // ✅ Add loading here
+                          >
+                            {isLoading ? "Publishing..." : "Publish Without Questions"}
+                          </Button>
+                          <Button
+                            key="add"
+                            type="primary"
+                            onClick={handleOk}
+                            loading={confirmLoading}
+                            className="premium-confirm-btn"
+                            size="large"
+                          >
+                            {confirmLoading ? (
+                              <>
+                                <span className="btn-loading-text">Adding</span>
+                                <span className="btn-loading-dots"></span>
+                              </>
+                            ) : (
+                              "Yes, Add Questions"
+                            )}
+                          </Button>
+                        </div>
+                      }
+
+                    >
+                      <div className="premium-modal-content">
+                        <p className="premium-modal-description">
+                          Adding interactive questions can increase engagement by
+                          up to 300%. Would you like to include some questions
+                          with your post?
+                        </p>
+                      </div>
+                    </Modal>
+
+                    <Drawer
+                      title="Question Manager"
+                      closable={{ "aria-label": "Close Button" }}
+                      onClose={onClose}
+                      open={openDrawer}
+                      width={600}
+                    >
+                      <div
+                        style={{
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: "24px",
+                        }}
+                      >
+                        {questions.map((q, index) => (
+                          <div
+                            key={q.id}
+                            style={{
+                              position: "relative",
+                              padding: "12px 20px 10px 20px",
+                              borderRadius: "8px",
+                              border: "1px solid #f0f0f0",
+                              boxShadow: "0 1px 2px 0 rgba(0, 0, 0, 0.03)",
+                              transition: "all 0.3s ease",
+                              background: "#fff",
+                              ":hover": {
+                                boxShadow: "0 4px 12px rgba(0, 0, 0, 0.08)",
+                              },
+                            }}
+                          >
+                            <CommonInputField
+                              name={"question" + index}
+                              label={`Question ${index + 1}`}
+                              placeholder="e.g. What is your current location?"
+                              type="text"
+                              value={q.question}
+                              onChange={(e) => {
+                                handleQuestionChange(
+                                  index,
+                                  "question",
+                                  e.target.value
+                                );
+                              }}
+                              inputStyle={{
+                                padding: "12px 16px",
+                                borderRadius: "6px",
+                                border: "1px solid #d9d9d9",
+                              }}
+                              labelStyle={{
+                                fontWeight: 500,
+                                marginBottom: "8px",
+                                color: "#1d1d1d",
+                              }}
+                            />
+                            {q.error && (
+                              <div
+                                style={{
+                                  color: "#ff4d4f",
+                                  marginTop: "6px",
+                                  fontSize: "13px",
+                                }}
+                              >
+                                {q.error}
+                              </div>
+                            )}
+
+                            <Checkbox
+                              style={{ marginTop: 10 }}
+                              checked={q.isrequired}
+                              onChange={(e) =>
+                                handleQuestionChange(
+                                  index,
+                                  "isrequired",
+                                  e.target.checked
+                                )
+                              }
+                            >
+                              Is Required
+                            </Checkbox>
+
+                            {index !== 0 && (
+                              <Button
+                                type="text"
+                                danger
+                                icon={
+                                  <MdDeleteForever style={{ fontSize: "18px" }} />
+                                }
+                                onClick={() => handleRemoveQuestion(q.id)}
+                                style={{
+                                  position: "absolute",
+                                  top: "16px",
+                                  right: "16px",
+                                  padding: "4px",
+                                  color: "#ff4d4f",
+                                  ":hover": {
+                                    background: "#fff2f0",
+                                  },
+                                }}
+                              />
+                            )}
+                          </div>
+                        ))}
+
+                        <Button
+                          onClick={handleAddQuestions}
+                          type="primary"
+                          className=""
+                          ghost
+                          icon={<IoMdAdd style={{ fontSize: "18px" }} />}
+                          style={{
+                            alignSelf: "flex-end",
+                            padding: "8px 16px",
+                            height: "auto",
+                            borderStyle: "dashed",
+                            borderWidth: "1.5px",
+                            borderRadius: "6px",
+                            fontWeight: 500,
+                            color: "#6a00ff",
+                            borderColor: "#6a00ff",
+                          }}
+                        >
+                          Add New Question
+                        </Button>
+                      </div>
+                      <Button
+                        onClick={handlePublishPostWithQuestions}
+                        style={{
+                          padding: "10px 15px",
+                          backgroundColor: "#6900ad",
+                          border: "none",
+                          color: "#fff",
+                          fontSize: 16,
+                          display: "flex",
+                          alignItems: "center",
+                        }}
+                        className="add_question"
+                        loading={isLoading}
+                      >
+                        {isLoading ? (
+                          <>
+                            <span className="btn-loading-text">Publishing</span>
+                            <span className="btn-loading-dots"></span>
+                          </>
+                        ) : (
+                          <>
+                            <span>Publish</span>
+                            <svg
+                              width="18"
+                              height="18"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              xmlns="http://www.w3.org/2000/svg"
+                            >
+                              <path
+                                d="M5 12H19M19 12L12 5M19 12L12 19"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                              ></path>
+                            </svg>
+                          </>
+                        )}
+                      </Button>
+                    </Drawer>
+                  </div>
+                </div>
+              </Form>
             </Col>
             <Col className="guideline_right" lg={11} md={11} sm={24} xs={24}>
               <div className="guidelines">

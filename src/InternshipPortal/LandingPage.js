@@ -15,7 +15,8 @@ import {
 } from "@ant-design/icons";
 import "../css/LandingPage.css";
 import { motion } from "framer-motion";
-import ParticlesBg from "particles-bg";
+import dynamic from "next/dynamic";
+const ParticlesBg = dynamic(() => import("particles-bg"), { ssr: false });
 import Header from "../Header/Header";
 import { useNavigate } from "@/routing-shim";
 

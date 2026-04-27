@@ -11,6 +11,8 @@ let modalInstance = null;
 
 api.interceptors.request.use(
   (config) => {
+    if (typeof window === "undefined") return config;
+
     const AccessToken = localStorage.getItem("AccessToken");
 
     if (AccessToken) {
@@ -18,10 +20,8 @@ api.interceptors.request.use(
 
       if (expired) {
         ShowModal();
-
         localStorage.removeItem("AccessToken");
 
-        // ❌ Cancel request — do NOT continue
         return Promise.reject({
           response: {
             status: 401,
@@ -38,23 +38,19 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-
-
 // TokenExpired
 const isTokenExpired = (token) => {
-  if (!token) return true; // No token means it's "expired"
+  if (!token) return true;
 
   try {
-    // split the token into parts
     const payloadBase64 = token.split(".")[1];
+    const decodedPayload = JSON.parse(
+      typeof window !== "undefined"
+        ? atob(payloadBase64)
+        : Buffer.from(payloadBase64, "base64").toString()
+    );
 
-    // decode the base64 payload
-    const decodedPayload = JSON.parse(atob(payloadBase64));
-
-    // get the current time in seconds
     const currentTime = Date.now() / 1000;
-
-    // check if the token has expired
     return decodedPayload.exp < currentTime;
   } catch (error) {
     console.error("Error decoding token:", error);

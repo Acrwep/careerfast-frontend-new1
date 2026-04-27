@@ -57,6 +57,11 @@ const getCurrencySymbol = (currencyCode) => {
   return currencyMap[currencyCode] || currencyCode;
 };
 
+const isClient = typeof window !== "undefined";
+
+const currentPath = isClient ? window.location.pathname : "";
+const currentOrigin = isClient ? window.location.origin : "";
+
 const workTypes = ["In Office", "On Field", "Work From Home"];
 const jobNature = ["Job", "Internship", "Scholarship"];
 
@@ -225,7 +230,7 @@ export default function JobFilter() {
       setSelectedCategories(categories);
       setSelectedTypes(types);
       if (userType) setSelectedUserType(userType);
-      
+
       // Reset deep filters on first load or nature change
       if (isFirstTime || lastSlugRef.current.split("/")[1] !== location.pathname.split("/")[1]) {
         setSelectedStatus("");
@@ -248,7 +253,7 @@ export default function JobFilter() {
     const effectiveNature = nature || "Job";
     const baseMap = { "Job": "jobs", "Internship": "internship", "Scholarship": "scholarship" };
     const base = baseMap[effectiveNature] || "jobs";
-    
+
     let slug = "";
     const topCities = ["Bangalore", "Delhi", "Hyderabad", "Gurgaon", "Kolkata", "Mumbai", "Chennai"];
 
@@ -269,7 +274,7 @@ export default function JobFilter() {
     } else if (categories.length === 1) {
       slug = `${generateSlug(categories[0])}-jobs`;
     }
-    
+
     if (slug) {
       if (location.pathname !== `/${base}/${slug}`) {
         skipUrlSyncRef.current = true;
@@ -307,7 +312,10 @@ export default function JobFilter() {
     const handleScroll = () => {
       if (loadingMore || !hasMore) return;
 
-      const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+      const scrollTop =
+        typeof window !== "undefined"
+          ? window.pageYOffset || document.documentElement.scrollTop
+          : 0;
       const scrollHeight = document.documentElement.scrollHeight;
       const clientHeight = window.innerHeight;
 
@@ -415,7 +423,7 @@ export default function JobFilter() {
     }
 
     const requestId = ++fetchRequestId.current;
-    
+
     try {
       let aggregatedList = [];
       let currentPage = passedPage;
@@ -526,7 +534,7 @@ export default function JobFilter() {
 
   const getFilterTitle = () => {
     const natureSuffix = jobNatureSelected === "Job" ? "Jobs" : jobNatureSelected === "Internship" ? "Internships" : jobNatureSelected === "Scholarship" ? "Scholarships" : "Opportunities";
-    
+
     // Slug based titles
     if (filterSlug) {
       if (filterSlug === "work-from-home") return `Work From Home ${natureSuffix}`;
@@ -541,7 +549,7 @@ export default function JobFilter() {
       if (filterSlug === "marketing-jobs") return `Marketing ${natureSuffix}`;
       if (filterSlug === "fresher-jobs") return `Fresher ${natureSuffix}`;
     }
-    
+
     // State based fallbacks
     if (selectedLocations.length === 1) return `${natureSuffix} in ${selectedLocations[0]}`;
     if (selectedCategories.length === 1) return `${selectedCategories[0]} ${natureSuffix}`;
@@ -553,7 +561,7 @@ export default function JobFilter() {
       }
       return title;
     }
-    
+
     return `Latest ${natureSuffix}`;
   };
 
@@ -974,12 +982,11 @@ export default function JobFilter() {
 
       <SEO
         title={getFilterTitle()}
-        description={`Explore the latest ${totalJobs} ${getFilterTitle()} available on CareerFast. ${
-          selectedLocations.length > 0 ? `Connecting top talent with leading companies in ${selectedLocations.join(", ")}.` : "Find jobs, internships, and scholarships with top companies across India."
-        }`}
+        description={`Explore the latest ${totalJobs} ${getFilterTitle()} available on CareerFast. ${selectedLocations.length > 0 ? `Connecting top talent with leading companies in ${selectedLocations.join(", ")}.` : "Find jobs, internships, and scholarships with top companies across India."
+          }`}
         breadcrumbSchema={[
           { name: "Home", item: "/" },
-          { name: jobNatureSelected === "Internship" ? "Internships" : "Jobs", item: window.location.pathname }
+          { name: jobNatureSelected === "Internship" ? "Internships" : "Jobs", item: currentPath }
         ]}
         structuredData={[
           {
@@ -989,7 +996,7 @@ export default function JobFilter() {
             "itemListElement": jobs.map((job, index) => ({
               "@type": "ListItem",
               "position": index + 1,
-              "url": `${window.location.origin}/job-details/${generateSlug(job.type)}-${generateSlug(job.title)}-${generateSlug(job.company)}-${generateSlug(job.raw_location)}-${generateSlug(job.raw_workplace_type)}-${generateSlug(job.level)}-${generateSlug(job.raw_experience_required)}-${job.id}`
+              "url": `${currentOrigin}/job-details/${generateSlug(job.type)}-${generateSlug(job.title)}-${generateSlug(job.company)}-${generateSlug(job.raw_location)}-${generateSlug(job.raw_workplace_type)}-${generateSlug(job.level)}-${generateSlug(job.raw_experience_required)}-${job.id}`
             }))
           }
         ]}
@@ -1063,8 +1070,8 @@ export default function JobFilter() {
                 <div className="filter-results-header premium-results-header">
                   <h2 className="results-title">{totalJobs} {getFilterTitle()}</h2>
                   <p className="results-subtitle">
-                    {selectedLocations.length === 1 
-                      ? `Search for ${selectedLocations[0]} Jobs and Apply to Latest Vacancies in ${selectedLocations[0]}` 
+                    {selectedLocations.length === 1
+                      ? `Search for ${selectedLocations[0]} Jobs and Apply to Latest Vacancies in ${selectedLocations[0]}`
                       : "Browse all latest jobs and internships across leading companies in India"}
                   </p>
                 </div>

@@ -262,7 +262,11 @@ const MentorList = () => {
                             Get guidance on interview prep, career growth, and skill building.
                         </p>
                         <div className="hero-btns">
-                            <button className="btn-primary" onClick={() => document.getElementById('mentors-grid').scrollIntoView({ behavior: 'smooth' })}>Find a Mentor</button>
+                            <button className="btn-primary" onClick={() => {
+                                if (typeof window !== "undefined") {
+                                    document.getElementById('mentors-grid')?.scrollIntoView({ behavior: 'smooth' });
+                                }
+                            }}>Find a Mentor</button>
                             <button className="btn-secondary2">Be a Mentor</button>
                         </div>
                     </div>

@@ -20,7 +20,8 @@ import { Modal, Form } from "antd";
 import Header from "../Header/Header";
 import Footer from "../Footer/Footer";
 import "./Competitions.css";
-import ParticlesBg from "particles-bg";
+import dynamic from "next/dynamic";
+const ParticlesBg = dynamic(() => import("particles-bg"), { ssr: false });
 import { useNavigate } from "@/routing-shim";
 
 
@@ -204,7 +205,11 @@ const CompetitionsLandingPage = () => {
                             Compete with the best minds globally. Showcase your skills, solve real-world problems, and win exciting rewards.
                         </Paragraph>
                         <Space size="large" className="compet-btn-space">
-                            <Button type="primary" size="large" className="explore-btn" onClick={() => document.getElementById('competitions-list').scrollIntoView({ behavior: 'smooth' })}>
+                            <Button type="primary" size="large" className="explore-btn" onClick={() => {
+                                if (typeof window !== "undefined") {
+                                    document.getElementById('competitions-list')?.scrollIntoView({ behavior: 'smooth' });
+                                }
+                            }}>
                                 Explore Competitions
                             </Button>
                             <Button ghost size="large" className="host-btn" onClick={() => openModal("host")}>
@@ -451,7 +456,9 @@ const CompetitionsLandingPage = () => {
                                                     content: 'Your registration has been submitted successfully. We will contact you soon.',
                                                     centered: true,
                                                     onOk: () => {
-                                                        window.location.reload();
+                                                        if (typeof window !== "undefined") {
+                                                            window.location.reload();
+                                                        }
                                                     }
                                                 });
                                                 closeModal();
