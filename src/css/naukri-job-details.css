@@ -1,0 +1,288 @@
+/* Naukri-inspired Job Details Styling */
+
+:root {
+    --njd-primary: #5f2eea;
+    --njd-primary-hover: #5f2eea;
+    --njd-bg: #f8f9ff;
+    --njd-card-bg: #ffffff;
+    --njd-text-title: #121224;
+    --njd-text-body: #474d6a;
+    --njd-text-muted: #8292b4;
+    --njd-border: #edeff2;
+    --njd-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.05);
+    --njd-radius: 12px;
+}
+
+.njd-page-wrapper {
+    background-color: var(--njd-bg);
+    min-height: 100vh;
+    padding: 30px 0;
+    font-family: 'Inter', sans-serif;
+}
+
+.njd-container {
+    margin: 0 auto;
+    padding: 0 100px;
+}
+
+/* Header Card Styling */
+.njd-header-card {
+    background: var(--njd-card-bg);
+    border-radius: var(--njd-radius);
+    padding: 24px;
+    box-shadow: var(--njd-shadow);
+    margin-bottom: 24px;
+    border: 1px solid var(--njd-border);
+}
+
+.njd-job-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--njd-text-title);
+    margin-bottom: 8px;
+}
+
+.njd-company-link {
+    color: var(--njd-text-body);
+    font-size: 16px;
+    font-weight: 500;
+    text-decoration: none;
+    margin-bottom: 16px;
+    display: inline-block;
+}
+
+.njd-company-link:hover {
+    color: var(--njd-primary);
+    text-decoration: underline;
+}
+
+.njd-header-stats {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--njd-border);
+    padding-bottom: 20px;
+}
+
+.njd-stat-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--njd-text-body);
+    font-size: 14px;
+}
+
+.njd-stat-icon {
+    color: var(--njd-text-muted);
+    font-size: 18px;
+}
+
+.njd-stat-sep {
+    width: 1px;
+    height: 14px;
+    background: var(--njd-border);
+}
+
+.njd-header-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.njd-post-details {
+    display: flex;
+    gap: 15px;
+    color: var(--njd-text-muted);
+    font-size: 13px;
+}
+
+.njd-post-details span strong {
+    color: var(--njd-text-body);
+}
+
+.njd-action-btns {
+    display: flex;
+    gap: 12px;
+}
+
+.njd-apply-btn {
+    background-color: var(--njd-primary);
+    color: white;
+    border: none;
+    padding: 10px 40px;
+    border-radius: 25px;
+    font-weight: 500;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.njd-apply-btn:hover {
+    background-color: var(--njd-primary-hover);
+}
+
+.njd-apply-btn:disabled {
+    background-color: #cbd5e1;
+    cursor: not-allowed;
+}
+
+.njd-save-btn {
+    background: white;
+    border: 1px solid var(--njd-primary);
+    color: var(--njd-primary);
+    padding: 10px 25px;
+    border-radius: 25px;
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.njd-save-btn:hover {
+    background: #f0f7ff;
+}
+
+/* Main Content Card Styling */
+.njd-main-card {
+    background: var(--njd-card-bg);
+    border-radius: var(--njd-radius);
+    padding: 24px;
+    box-shadow: var(--njd-shadow);
+    margin-bottom: 24px;
+    border: 1px solid var(--njd-border);
+}
+
+.njd-section-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--njd-text-title);
+    margin-bottom: 16px;
+}
+
+.njd-jd-text {
+    font-size: 14px;
+    color: var(--njd-text-body);
+    line-height: 1.6;
+    margin-bottom: 24px;
+}
+
+.njd-jd-text ul {
+    padding-left: 20px;
+    margin-top: 10px;
+}
+
+.njd-jd-text li {
+    margin-bottom: 8px;
+}
+
+.njd-role-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 30px;
+}
+
+.njd-role-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.njd-role-label {
+    font-size: 13px;
+    color: var(--njd-text-muted);
+}
+
+.njd-role-value {
+    font-size: 14px;
+    color: var(--njd-text-body);
+    font-weight: 500;
+}
+
+.njd-role-value a {
+    color: var(--njd-primary);
+    text-decoration: none;
+}
+
+.njd-role-value a:hover {
+    text-decoration: underline;
+}
+
+/* Key Skills Styling */
+.njd-skills-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.njd-skill-tag {
+    background: #f4f5f7;
+    color: var(--njd-text-body);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+}
+
+.njd-skill-tag:hover {
+    background: #fff;
+    border-color: #d1d5db;
+}
+
+/* Sidebar Styling */
+.njd-sidebar-card {
+    background: var(--njd-card-bg);
+    border-radius: var(--njd-radius);
+    padding: 20px;
+    box-shadow: var(--njd-shadow);
+    margin-bottom: 16px;
+    border: 1px solid var(--njd-border);
+}
+
+.njd-sidebar-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--njd-text-title);
+    margin-bottom: 16px;
+}
+
+.njd-sidebar-logo {
+    width: 80px;
+    height: 40px;
+    object-fit: contain;
+    margin-bottom: 12px;
+}
+
+.njd-company-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--njd-text-title);
+    margin-bottom: 8px;
+}
+
+.njd-company-desc {
+    font-size: 13px;
+    color: var(--njd-text-body);
+    line-height: 1.5;
+    margin-bottom: 16px;
+}
+
+/* Sticky Right Column */
+.njd-sidebar-sticky {
+    position: sticky;
+    top: 100px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 991px) {
+    .njd-role-details {
+        grid-template-columns: 1fr;
+    }
+}

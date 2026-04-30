@@ -35,5 +35,21 @@
 }
 
 .ant-select-selector {
-  padding-left: 0px !important;
+  padding-left: 11px !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+.premium-input.with-prefix .ant-select-selector {
+  padding-left: 36px !important;
+}
+
+.premium-input .ant-select-selection-placeholder {
+  display: flex !important;
+  align-items: center !important;
+}
+
+.premium-input .ant-select-selection-item {
+  display: flex !important;
+  align-items: center !important;
 }

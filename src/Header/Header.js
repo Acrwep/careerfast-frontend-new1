@@ -100,7 +100,8 @@ export default function Header() {
 
   useEffect(() => {
     const stored = localStorage.getItem("loginDetails");
-    if (stored) {
+    const token = localStorage.getItem("AccessToken");
+    if (stored && token) {
       try {
         const loginDetails = JSON.parse(stored);
         setLoginUserId(loginDetails.id);
@@ -108,6 +109,9 @@ export default function Header() {
       } catch (err) {
         console.error("Invalid loginDetails", err);
       }
+    } else {
+      setLoginUserId(null);
+      setRoleId(null);
     }
   }, []);
 
@@ -395,12 +399,12 @@ export default function Header() {
   );
 
   const menuItems = [
-    { key: "jobs", label: "Jobs", icon: <UserOutlined />, path: "/", isDropdown: true },
+    { key: "jobs", label: "Jobs", icon: <UserOutlined />, path: "/job-filter?job_nature=Job", isDropdown: true },
     {
       key: "internships",
       label: "Internships",
       icon: <BookOutlined />,
-      path: "/internships",
+      path: "/job-filter?job_nature=Internship",
       isDropdown: true
     },
     { key: "mentorships", label: "Mentorships", icon: <CodeOutlined />, path: "/mentors" },
@@ -410,6 +414,7 @@ export default function Header() {
   const moreMenuItems = [
     {
       key: "scholarships",
+      path: "/scholarship",
       label: (
         <div className="menu-item">
           <FaGraduationCap className="menu-icon" />
@@ -420,6 +425,7 @@ export default function Header() {
     },
     {
       key: "events",
+      path: "/event-filter",
       label: (
         <div className="menu-item">
           <FaCalendarAlt className="menu-icon" />
@@ -430,6 +436,7 @@ export default function Header() {
     },
     {
       key: "workshop",
+      path: "/workshop-filter",
       label: (
         <div className="menu-item">
           <FaChalkboardTeacher className="menu-icon" />
@@ -440,6 +447,7 @@ export default function Header() {
     },
     {
       key: "courses",
+      path: "/course",
       label: (
         <div className="menu-item">
           <FaBookOpen className="menu-icon" />
@@ -450,6 +458,7 @@ export default function Header() {
     },
     {
       key: "Blogs",
+      path: "/blogs",
       label: (
         <div className="menu-item">
           <Blocks size={18} className="menu-icon" />
@@ -459,6 +468,23 @@ export default function Header() {
       onClick: () => navigate("/blogs"),
     },
   ];
+
+  const moreMenuContent = (
+    <div className="more-dropdown-menu">
+      {moreMenuItems.map((item) => (
+        <div
+          key={item.key}
+          className="more-menu-item"
+          onClick={() => {
+            item.onClick();
+            onClose();
+          }}
+        >
+          {item.label}
+        </div>
+      ))}
+    </div>
+  );
 
   const currentPath = usePathname();
 
@@ -551,7 +577,7 @@ export default function Header() {
                       placement="bottomLeft"
                     >
                       <Nav.Link
-                        className={currentPath === item.path ? "active" : ""}
+                        className={`nav-item ${currentPath === item.path ? "active" : ""}`}
                         onClick={() => navigate(item.path)}
                       >
                         {item.label} <IoChevronDownOutline style={{ fontSize: "12px", marginLeft: "4px" }} />
@@ -559,6 +585,7 @@ export default function Header() {
                     </Dropdown>
                   ) : (
                     <Nav.Link
+                      className={`nav-item ${currentPath === item.path ? "active" : ""}`}
                       disabled={item.key === "practice" ? true : false}
                       key={item.key}
                       onClick={() => {
@@ -573,31 +600,17 @@ export default function Header() {
                   )
                 ))}
                 <Dropdown
-                  menu={{
-                    items: moreMenuItems.map(item => ({
-                      key: item.key,
-                      label: item.label,
-                    })),
-                    onClick: ({ key }) => {
-                      const selectedItem = moreMenuItems.find(item => item.key === key);
-                      if (selectedItem?.onClick) {
-                        selectedItem.onClick();
-                      } else if (selectedItem?.path) {
-                        navigate(selectedItem.path);
-                        onClose();
-                      }
-                    },
-                  }}
+                  popupRender={() => moreMenuContent}
                   trigger={["hover"]}
                   placement="bottomLeft"
                 >
                   <Nav.Link
-                    className={`nav-item ${moreMenuItems.some((menu) => menu.path === currentPath)
+                    className={`nav-item ${moreMenuItems.some((menu) => currentPath === menu.path)
                       ? "active"
                       : ""
                       }`}
                   >
-                    More <IoChevronDownOutline />
+                    More <IoChevronDownOutline style={{ fontSize: "12px", marginLeft: "4px" }} />
                   </Nav.Link>
                 </Dropdown>
 
@@ -1518,6 +1531,7 @@ export default function Header() {
             transition: all 0.25s ease;
             position: relative;
             font-weight: 500;
+            font-family: "Outfit", sans-serif !important;
           }
 
           .sidebar-item.active {
@@ -1570,6 +1584,7 @@ export default function Header() {
             transition: all 0.2s ease;
             display: flex;
             align-items: center;
+            font-family: "Outfit", sans-serif !important;
           }
 
           .mega-list li:hover {
@@ -1602,6 +1617,82 @@ export default function Header() {
             display: inline-block;
             vertical-align: middle;
             line-height: normal;
+          }
+
+          /* More Dropdown Styles */
+          .more-dropdown-menu {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.12);
+            overflow: hidden;
+            width: 220px;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            padding: 8px 0;
+            animation: megaMenuFade 0.3s ease-out;
+            z-index: 1050;
+          }
+
+          .more-menu-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+          }
+
+          .more-menu-item:hover {
+            background: rgba(141, 63, 251, 0.05);
+          }
+
+          .more-menu-item .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+          }
+
+          .more-menu-item .menu-icon {
+            font-size: 18px;
+            color: #475569;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+          }
+
+          .more-menu-item span {
+            font-size: 14px;
+            color: #475569;
+            font-weight: 500;
+            font-family: "Outfit", sans-serif !important;
+            transition: all 0.25s ease;
+          }
+
+          .more-menu-item:hover span {
+            color: #8d3ffb;
+            transform: translateX(4px);
+          }
+
+          .more-menu-item:hover .menu-icon {
+            color: #8d3ffb;
+            transform: scale(1.1);
+          }
+
+          .nav-item.active {
+             background: rgba(99, 102, 241, 0.1) !important;
+             border-radius: 8px;
+             color: #6366f1 !important;
+          }
+          
+          .nav-item:hover {
+             background: rgba(99, 102, 241, 0.05);
+             border-radius: 8px;
+             color: #6366f1 !important;
+          }
+
+          .nav-item {
+            transition: all 0.3s ease;
+            padding: 8px 12px !important;
           }
         `}
       </style>

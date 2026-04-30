@@ -23,6 +23,18 @@ import { FaRegEye } from "react-icons/fa";
 import moment from "moment";
 
 const { Title, Text } = Typography;
+const getCurrencySymbol = (currencyCode) => {
+  const currencyMap = {
+    'INR': '₹',
+    'USD': '$',
+    'EUR': '€',
+    'GBP': '£',
+    'JPY': '¥',
+    'AUD': 'A$',
+    'CAD': 'C$',
+  };
+  return currencyMap[currencyCode] || currencyCode;
+};
 
 const OpportunityCard = ({ opportunity, onSave }) => {
   const [saved, setSaved] = useState(() => opportunity.saved);
@@ -69,7 +81,7 @@ const OpportunityCard = ({ opportunity, onSave }) => {
   };
 
   const isClosed =
-    moment().diff(moment(opportunity.created_date), "days") >= 15;
+    moment().diff(moment(opportunity.created_date), "days") >= 355;
 
   return (
     <>
@@ -191,9 +203,9 @@ const OpportunityCard = ({ opportunity, onSave }) => {
               </Tag>
               <Tag color="blue">
                 {opportunity.salary_type === "Fixed"
-                  ? `$${opportunity.min_salary}`
+                  ? `${getCurrencySymbol(opportunity.currency)}${opportunity.min_salary} LPA`
                   : opportunity.salary_type === "Range"
-                    ? `$${opportunity.min_salary} - $${opportunity.max_salary}`
+                    ? `${getCurrencySymbol(opportunity.currency)}${opportunity.min_salary} - ${getCurrencySymbol(opportunity.currency)}${opportunity.max_salary} LPA`
                     : "-"}
               </Tag>
             </div>

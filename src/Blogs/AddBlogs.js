@@ -49,8 +49,11 @@ export default function AddBlogs() {
             return message.error("Please fill all required fields");
         }
 
+        const loginDetails = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem("loginDetails")) : null;
+        const userId = loginDetails?.id;
+
         try {
-            const res = await addBlog(form);
+            const res = await addBlog({ ...form, userId });
             message.success("Blog added successfully!");
 
             setForm({

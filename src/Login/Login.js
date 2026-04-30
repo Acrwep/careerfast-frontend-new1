@@ -372,7 +372,7 @@ const LoginPage = () => {
           {" "}
           <div className="floating_circle1"></div>
           <div
-            style={{ height: 700, placeContent: "center" }}
+            style={{ height: 730, placeContent: "center" }}
             className="login-animation"
           >
             <Card className="login_card">
@@ -566,13 +566,13 @@ const LoginPage = () => {
                 <div style={{ textAlign: "center" }}>
                   <Text type="secondary" style={{ fontSize: 15 }}>
                     Don't have an account?{" "}
-                  <NextLink
-                    href="/register"
-                    style={{ color: "#8d3ffb", fontWeight: 600 }}
-                    className="hover-underline"
-                  >
-                    Sign up now
-                  </NextLink>
+                    <NextLink
+                      href="/register"
+                      style={{ color: "#8d3ffb", fontWeight: 600 }}
+                      className="hover-underline"
+                    >
+                      Sign up now
+                    </NextLink>
                   </Text>
                 </div>
               </Form>
@@ -681,9 +681,9 @@ const LoginPage = () => {
 
         <Col span={12}>
           {" "}
-          <div 
-            className="login_image" 
-            style={{ 
+          <div
+            className="login_image"
+            style={{
               backgroundImage: `url('${getImageUrl(loginBg)}')`,
               backgroundSize: 'cover',
               backgroundPosition: 'center'

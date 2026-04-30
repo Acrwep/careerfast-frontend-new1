@@ -13,12 +13,17 @@ import {
   Skeleton,
   Drawer,
   Empty,
+  Modal,
 } from "antd";
 import { getImageUrl } from "../utils/getImageUrl";
 import {
   ClockCircleOutlined,
-  CrownFilled,
   ThunderboltFilled,
+  WalletOutlined,
+  FileTextOutlined,
+  SyncOutlined,
+  LeftOutlined,
+  RightOutlined,
 } from "@ant-design/icons";
 import { useLocation, useNavigate, useParams } from "@/routing-shim";
 
@@ -27,18 +32,15 @@ import Footer from "../Footer/Footer";
 import CommonSelectField from "../Common/CommonSelectField";
 import SEO from "../Components/SEO/SEO";
 
-import { getAllCourses, getJobCategoryData, getJobPosts } from "../ApiService/action";
+import { getAllCourses, getJobCategoryData, getJobPosts, getUniqueCompanies } from "../ApiService/action";
 
 import { FaMapMarkerAlt } from "react-icons/fa";
-import { FiUser } from "react-icons/fi";
 import { CgWorkAlt } from "react-icons/cg";
-import { LuCalendarDays } from "react-icons/lu";
 import { BiCategoryAlt } from "react-icons/bi";
-import { CheckCircle, RefreshCcwIcon } from "lucide-react";
 
 import cities from "cities-list";
 import "../css/JobFilter.css";
-import jobSearchImg from "../images/job_search.jpeg";
+import "../css/naukri-ui-styles.css";
 
 const generateSlug = (text = "") =>
   String(text).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
@@ -97,7 +99,19 @@ export default function JobFilter() {
   const [selectedStatus, setSelectedStatus] = useState("");
   const [selectedSort, setSelectedSort] = useState(null);
   const [selectedUserType, setSelectedUserType] = useState("");
-  const [jobNatureSelected, setJobNatureSelected] = useState("");
+  const [jobNatureSelected, setJobNatureSelected] = useState(
+    isClient && window.location.pathname.includes("/internship") ? "Internship" :
+    isClient && window.location.pathname.includes("/scholarship") ? "Scholarship" : "Job"
+  );
+  const [locationModalVisible, setLocationModalVisible] = useState(false);
+  const [tempSelectedLocations, setTempSelectedLocations] = useState([]);
+  const [categoryModalVisible, setCategoryModalVisible] = useState(false);
+  const [tempSelectedCategories, setTempSelectedCategories] = useState([]);
+  const [modalCategorySearch, setModalCategorySearch] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedCompanies, setSelectedCompanies] = useState([]);
+  const [companyOptions, setCompanyOptions] = useState([]);
+  const [companySearch, setCompanySearch] = useState("");
 
   // Derived
   const [allCities, setAllCities] = useState([]);
@@ -107,7 +121,18 @@ export default function JobFilter() {
 
   useEffect(() => {
     fetchCourses();
+    fetchCompanies();
   }, []);
+
+  const fetchCompanies = async () => {
+    try {
+      const res = await getUniqueCompanies();
+      const raw = res?.data?.data || [];
+      setCompanyOptions(raw.map(name => ({ label: name, value: name })));
+    } catch (err) {
+      console.log("Error loading companies:", err);
+    }
+  };
 
   const fetchCourses = async () => {
     try {
@@ -170,6 +195,33 @@ export default function JobFilter() {
     if (location.pathname.includes("/internship")) nature = "Internship";
     else if (location.pathname.includes("/scholarship")) nature = "Scholarship";
 
+    // NEW: Parse Query Parameters (Multi-filter support)
+    const queryParams = new URLSearchParams(location.search);
+    const qLocations = [...queryParams.getAll('l'), ...queryParams.getAll('location')];
+    const qCategories = queryParams.getAll('c');
+    const qCompanies = queryParams.getAll('co');
+    const qExperience = queryParams.get('experience');
+    const qSearch = queryParams.get('q');
+    const qNature = queryParams.get('job_nature');
+
+    if (qNature && jobNature.includes(qNature)) nature = qNature;
+    if (qLocations.length > 0) locations = qLocations;
+    if (qCategories.length > 0) categories = qCategories;
+    if (qSearch && qSearch !== searchTerm) setSearchTerm(qSearch);
+    
+    if (qExperience !== null) {
+        const expVal = parseInt(qExperience);
+        if (expVal === 0) userType = "Fresher";
+        else if (expVal > 0) userType = "Experienced";
+    }
+
+    let companiesParsed = [];
+    if (qCompanies.length > 0) companiesParsed = qCompanies;
+    else if (qSearch) {
+        // If q matches a company name exactly, we could also consider it a company filter
+        // but for now let's keep it separate or handle it in backend
+    }
+
     // Parse Slug
     if (filterSlug) {
       const cityMap = {
@@ -182,64 +234,92 @@ export default function JobFilter() {
       } else if (cityMap[filterSlug.toLowerCase()]) {
         // Direct city slug: /jobs/bangalore → Bangalore
         const cityVal = allCities.find(c => c.value.toLowerCase() === filterSlug.toLowerCase())?.value || cityMap[filterSlug.toLowerCase()];
-        if (cityVal) locations = [cityVal];
+        if (cityVal && !locations.includes(cityVal)) locations.push(cityVal);
       } else if (filterSlug.includes("-in-")) {
         // Legacy slug: /jobs/jobs-in-bangalore → Bangalore
         const parts = filterSlug.split("-in-");
         const cityKey = parts[parts.length - 1];
         const cityVal = allCities.find(c => c.value.toLowerCase() === cityKey)?.value || cityMap[cityKey];
-        if (cityVal) locations = [cityVal];
-      } else if (filterSlug.includes("fresher")) {
+        if (cityVal && !locations.includes(cityVal)) locations.push(cityVal);
+      } else if (filterSlug === "fresher-jobs" || filterSlug.startsWith("fresher-jobs-in-")) {
         userType = "Fresher";
         if (filterSlug.includes("-in-")) {
           const cityKey = filterSlug.split("-in-")[1];
           const cityVal = allCities.find(c => c.value.toLowerCase() === cityKey)?.value || cityMap[cityKey];
-          if (cityVal) locations = [cityVal];
-        } else if (filterSlug.includes("work-from-home")) {
-          types = ["Work From Home"];
+          if (cityVal && !locations.includes(cityVal)) locations.push(cityVal);
         }
+      } else if (filterSlug === "experienced-jobs") {
+        userType = "Experienced";
+      } else if (filterSlug === "college-students-jobs") {
+        userType = "College Students";
       } else if (filterSlug.endsWith("-jobs")) {
         const catKey = filterSlug.replace("-jobs", "");
-        if (catKey === "it") categories = ["IT & Software"];
+        if (catKey === "it") { if (!categories.includes("IT & Software")) categories.push("IT & Software"); }
         else if (catKey === "fresher") userType = "Fresher";
-        else if (catKey === "full-stack-development") categories = ["Full Stack", "Full Stack Development"];
-        else if (catKey === "devops-cloud-computing") categories = ["DevOps", "DevOps & Cloud Computing"];
-        else if (catKey === "data-science-analytics") categories = ["Data Science", "Data Science & Analytics"];
-        else if (catKey === "frontend-development") categories = ["Frontend", "Frontend Development"];
-        else if (catKey === "hr-analytics") categories = ["HR Analytics"];
-        else if (catKey === "software-development") categories = ["Software Development"];
-        else if (catKey === "ui-ux-design") categories = ["UI / UX", "UI/UX Design"];
+        else if (catKey === "full-stack-development") { if (!categories.includes("Full Stack Development")) categories.push("Full Stack Development"); }
+        else if (catKey === "devops-cloud-computing") { if (!categories.includes("DevOps & Cloud Computing")) categories.push("DevOps & Cloud Computing"); }
+        else if (catKey === "data-science-analytics") { if (!categories.includes("Data Science & Analytics")) categories.push("Data Science & Analytics"); }
+        else if (catKey === "frontend-development") { if (!categories.includes("Frontend Development")) categories.push("Frontend Development"); }
+        else if (catKey === "hr-analytics") { if (!categories.includes("HR Analytics")) categories.push("HR Analytics"); }
+        else if (catKey === "software-development") { if (!categories.includes("Software Development")) categories.push("Software Development"); }
+        else if (catKey === "ui-ux-design") { if (!categories.includes("UI/UX Design")) categories.push("UI/UX Design"); }
         else {
           const matched = jobCategoryOptions.find(c => generateSlug(c.value) === catKey);
-          if (matched) categories = [matched.value];
+          if (matched && !categories.includes(matched.value)) categories.push(matched.value);
         }
       } else {
         // Try matching as a city from the full cities list
         const cityVal = allCities.find(c => c.value.toLowerCase() === filterSlug.toLowerCase())?.value;
-        if (cityVal) locations = [cityVal];
+        if (cityVal && !locations.includes(cityVal)) locations.push(cityVal);
       }
     }
 
-    // Apply only if changed or on initial load
+    // Update states from parsed URL values
     const isFirstTime = lastSlugRef.current === "";
-    const urlChanged = lastSlugRef.current !== (filterSlug || location.pathname);
+    const urlChanged = lastSlugRef.current !== (filterSlug || location.pathname + location.search);
 
-    if (isFirstTime || urlChanged) {
-      setJobNatureSelected(nature);
-      setSelectedLocations(locations);
-      setSelectedCategories(categories);
-      setSelectedTypes(types);
-      if (userType) setSelectedUserType(userType);
+    const needsResolution = filterSlug && (
+      (filterSlug.endsWith("-jobs") && selectedCategories.length === 0 && jobCategoryOptions.length > 0) ||
+      (!filterSlug.includes("-jobs") && selectedLocations.length === 0 && allCities.length > 0)
+    );
 
-      // Reset deep filters on first load or nature change
+    if (isFirstTime || urlChanged || needsResolution) {
+      if (jobNatureSelected !== nature) setJobNatureSelected(nature);
+
+      // Locations
+      if (locations.length > 0) {
+        if (JSON.stringify(selectedLocations) !== JSON.stringify(locations)) setSelectedLocations(locations);
+      } else if (filterSlug || location.search) {
+        // Only clear if slug/query implies we should
+        if (!filterSlug && !location.search.includes('l=')) setSelectedLocations([]);
+      }
+
+      // Categories
+      if (categories.length > 0) {
+        if (JSON.stringify(selectedCategories) !== JSON.stringify(categories)) setSelectedCategories(categories);
+      } else if (filterSlug || location.search) {
+        if (!filterSlug && !location.search.includes('c=')) setSelectedCategories([]);
+      }
+
+      if (types.length > 0) {
+        if (JSON.stringify(selectedTypes) !== JSON.stringify(types)) setSelectedTypes(types);
+      } else if (!filterSlug && !location.search.includes('types=')) {
+        if (selectedTypes.length > 0) setSelectedTypes([]);
+      }
+
+      if (userType && selectedUserType !== userType) setSelectedUserType(userType);
+      else if (!filterSlug && selectedUserType !== "") setSelectedUserType("");
+
+      if (JSON.stringify(selectedCompanies) !== JSON.stringify(companiesParsed)) setSelectedCompanies(companiesParsed);
+
       if (isFirstTime || lastSlugRef.current.split("/")[1] !== location.pathname.split("/")[1]) {
         setSelectedStatus("");
         setSelectedWorkingDays("");
         setSelectedSort(null);
       }
-      lastSlugRef.current = filterSlug || location.pathname;
+      lastSlugRef.current = filterSlug || location.pathname + location.search;
     }
-  }, [filterSlug, location.pathname, allCities, jobCategoryOptions]);
+  }, [filterSlug, location.pathname, location.search, allCities, jobCategoryOptions, selectedCategories.length, selectedLocations.length]);
 
   // 2. State --> URL Sync
   const syncFilterUrl = (overrides = {}) => {
@@ -248,52 +328,73 @@ export default function JobFilter() {
     const categories = overrides.hasOwnProperty('categories') ? overrides.categories : selectedCategories;
     const types = overrides.hasOwnProperty('types') ? overrides.types : selectedTypes;
     const userType = overrides.hasOwnProperty('userType') ? overrides.userType : selectedUserType;
+    const companies = overrides.hasOwnProperty('companies') ? overrides.companies : selectedCompanies;
 
-    // Default to "Job" if nature is empty (so URL still works)
-    const effectiveNature = nature || "Job";
     const baseMap = { "Job": "jobs", "Internship": "internship", "Scholarship": "scholarship" };
-    const base = baseMap[effectiveNature] || "jobs";
+    const base = baseMap[nature] || "jobs";
 
     let slug = "";
     const topCities = ["Bangalore", "Delhi", "Hyderabad", "Gurgaon", "Kolkata", "Mumbai", "Chennai"];
 
+    // Hierarchy of Slugs (Priority: UserType > WorkMode > Location > Category)
     if (userType === "Fresher") {
-      if (locations.length === 1 && topCities.includes(locations[0])) {
-        slug = `fresher-jobs-in-${generateSlug(locations[0])}`;
-      } else {
-        slug = "fresher-jobs";
-      }
-    } else if (userType === "Experienced") {
-      slug = "experienced-jobs";
-    } else if (userType === "College Students") {
-      slug = "college-students-jobs";
-    } else if (types.includes("Work From Home")) {
-      slug = "work-from-home";
-    } else if (locations.length === 1 && topCities.includes(locations[0])) {
-      slug = generateSlug(locations[0]);
-    } else if (categories.length === 1) {
-      slug = `${generateSlug(categories[0])}-jobs`;
+      if (locations.length === 1 && topCities.includes(locations[0])) slug = `fresher-jobs-in-${generateSlug(locations[0])}`;
+      else slug = "fresher-jobs";
+    } else if (userType === "Experienced") slug = "experienced-jobs";
+    else if (userType === "College Students") slug = "college-students-jobs";
+    else if (types.includes("Work From Home") && types.length === 1) slug = "work-from-home";
+    else if (locations.length === 1 && topCities.includes(locations[0])) slug = generateSlug(locations[0]);
+    else if (categories.length === 1) slug = `${generateSlug(categories[0])}-jobs`;
+
+    // Handle Query Params for Multi-select
+    const queryParams = new URLSearchParams();
+
+    // If multiple locations or single but not top city, use query param
+    if (locations.length > 1) {
+      locations.forEach(l => queryParams.append('l', l));
+    } else if (locations.length === 1 && !slug.includes(generateSlug(locations[0]))) {
+      queryParams.append('l', locations[0]);
     }
 
-    if (slug) {
-      if (location.pathname !== `/${base}/${slug}`) {
-        skipUrlSyncRef.current = true;
-        navigate(`/${base}/${slug}`, { replace: true });
-      }
-    } else {
-      if (location.pathname !== `/${base}`) {
-        skipUrlSyncRef.current = true;
-        navigate(`/${base}`, { replace: true });
-      }
+    // If multiple categories or single but no slug, use query param
+    if (categories.length > 1) {
+      categories.forEach(c => queryParams.append('c', c));
+    } else if (categories.length === 1 && !slug.includes("-jobs")) {
+      queryParams.append('c', categories[0]);
+    }
+
+    if (companies.length > 0) {
+      companies.forEach(co => queryParams.append('co', co));
+    }
+
+    if (searchTerm) {
+      queryParams.append('q', searchTerm);
+    }
+
+    const qStr = queryParams.toString() ? `?${queryParams.toString()}` : "";
+    const targetUrl = slug ? `/${base}/${slug}${qStr}` : `/${base}${qStr}`;
+
+    if (location.pathname + location.search !== targetUrl) {
+      skipUrlSyncRef.current = true;
+      lastSlugRef.current = slug || targetUrl;
+      navigate(targetUrl, { replace: true });
     }
   };
 
-  // Fetch jobs when filters change (reset to page 1)
+  // Fetch jobs when filters change (reset to page 1) with DEBOUNCE
   useEffect(() => {
     if (!jobNatureSelected) return;
-    setPage(1);
+
+    // Set loading immediately to show skeleton before debounce starts
+    setLoading(true);
     setJobs([]);
-    fetchJobs(1, true);
+
+    // Use a timeout to debounce rapid filter changes
+    const timer = setTimeout(() => {
+      fetchJobs(1, true);
+    }, 400); // 400ms debounce
+
+    return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     selectedCategories.join("|"),
@@ -304,13 +405,15 @@ export default function JobFilter() {
     selectedSort,
     jobNatureSelected,
     selectedUserType,
+    searchTerm,
+    selectedCompanies.join("|"),
   ]);
 
 
   // Infinite scroll listener
   useEffect(() => {
     const handleScroll = () => {
-      if (loadingMore || !hasMore) return;
+      if (loading || loadingMore || !hasMore) return;
 
       const scrollTop =
         typeof window !== "undefined"
@@ -328,7 +431,7 @@ export default function JobFilter() {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loadingMore, hasMore, page]);
+  }, [loading, loadingMore, hasMore, page]);
 
   /** -------------------- HELPERS -------------------- **/
   function jobNatureOptionsToKey(opts) {
@@ -340,10 +443,13 @@ export default function JobFilter() {
       const p = {};
       if (selectedCategories.length > 0) p.job_categories = selectedCategories;
       if (selectedTypes.length > 0) p.workplace_type = selectedTypes;
-      // NOTE: work_location is filtered client-side to avoid production backend JSON_CONTAINS crash
+      if (selectedLocations.length > 0) p.work_location = selectedLocations;
       if (selectedWorkingDays) p.working_days = selectedWorkingDays;
       if (selectedStatus) p.status = selectedStatus;
       if (jobNatureSelected) p.job_nature = jobNatureSelected;
+      if (selectedUserType) p.experience_type = selectedUserType;
+      if (searchTerm) p.searchTerm = searchTerm;
+      if (selectedCompanies.length > 0) p.companies = selectedCompanies;
       if (selectedSort === "highToLow") p.salary_sort = "high_to_low";
       else if (selectedSort === "lowToHigh") p.salary_sort = "low_to_high";
       return p;
@@ -355,6 +461,7 @@ export default function JobFilter() {
       selectedWorkingDays,
       selectedStatus,
       jobNatureSelected,
+      selectedUserType,
       selectedSort,
     ]
   );
@@ -365,12 +472,48 @@ export default function JobFilter() {
     );
   }, [jobCategoryOptions, categorySearch]);
 
+  // Derived lists for Sidebar to show selected items correctly
+  const displayLocations = useMemo(() => {
+    const top = allCities.slice(0, 5).map(c => c.value);
+    const combined = [...new Set([...top, ...selectedLocations])];
+    return combined.map(val => {
+      const city = allCities.find(c => c.value === val);
+      return { value: val, label: city ? city.label : val };
+    });
+  }, [allCities, selectedLocations]);
+
+  const displayCategories = useMemo(() => {
+    if (categorySearch) {
+      // When searching, show results + already selected items
+      const combined = [...selectedCategories, ...filteredCategoryOptions.map(o => o.value)];
+      const unique = [...new Set(combined)].slice(0, 15);
+      return unique.map(val => {
+        const cat = jobCategoryOptions.find(c => c.value === val);
+        return { value: val, label: cat ? cat.label : val };
+      });
+    }
+    const top = jobCategoryOptions.slice(0, 7).map(c => c.value);
+    const combined = [...new Set([...top, ...selectedCategories])];
+    return combined.map(val => {
+      const cat = jobCategoryOptions.find(c => c.value === val);
+      return { value: val, label: cat ? cat.label : val };
+    });
+  }, [jobCategoryOptions, selectedCategories, categorySearch, filteredCategoryOptions]);
+
+  const displayCompanies = useMemo(() => {
+    const combined = [...new Set([...selectedCompanies, ...companyOptions.map(o => o.value).slice(0, 5)])];
+    return combined.map(val => {
+      const co = companyOptions.find(o => o.value === val);
+      return { value: val, label: co ? co.label : val };
+    });
+  }, [companyOptions, selectedCompanies]);
+
 
   const transformJob = (job) => {
     const postedDate = new Date(job.created_at);
     const today = new Date();
     const daysPassed = Math.floor((today - postedDate) / (1000 * 60 * 60 * 24));
-    const totalActiveDays = 15;
+    const totalActiveDays = 355;
     const daysLeft = totalActiveDays - daysPassed;
 
     const safeQs = Array.isArray(job?.questions) ? job.questions : [];
@@ -387,10 +530,10 @@ export default function JobFilter() {
       level: job.experience_type,
       salary:
         job.salary_type === "Fixed"
-          ? `${getCurrencySymbol(job.currency)}${job.min_salary || "N/A"} LPA`
+          ? `${getCurrencySymbol(job.currency)} ${job.min_salary || "N/A"} LPA`
           : job.salary_type === "Range"
-            ? `${getCurrencySymbol(job.currency)}${job.min_salary || "N/A"} - ${job.max_salary || "N/A"} LPA`
-            : "Negotiable",
+            ? `${getCurrencySymbol(job.currency)} ${job.min_salary || "N/A"} - ${job.max_salary || "N/A"} LPA`
+            : "Not Disclosed",
       location: Array.isArray(job.work_location) ? job.work_location.join(", ") : job.work_location,
       diversity_hiring: job.diversity_hiring || [],
       job_category: job.job_category,
@@ -416,7 +559,7 @@ export default function JobFilter() {
   const fetchJobs = async (passedPage = 1, isReset = false) => {
     if (isReset) {
       setLoading(true);
-      setJobs([]);
+      setJobs([]); 
       setPage(1);
     } else {
       setLoadingMore(true);
@@ -425,99 +568,45 @@ export default function JobFilter() {
     const requestId = ++fetchRequestId.current;
 
     try {
-      let aggregatedList = [];
-      let currentPage = passedPage;
-      let hasMoreOnBackend = true;
-      let meta = {};
-      let attempts = 0;
-      // Only these filters are NOT handled by the backend correctly (location filter is broken on production backend)
-      const isFrontendFilteringRequired = selectedLocations.length > 0 || !!selectedUserType;
+      const paginatedPayload = {
+        ...payload,
+        page: passedPage,
+        limit: 20,
+      };
 
-      // Aggregation Loop for Initial Filter Results or Loading More
-      // When filtering client-side, we scan multiple pages to provide a "Single Load" experience with a better count.
-      while (true) {
-        const paginatedPayload = {
-          ...payload,
-          page: currentPage,
-          limit: 20,
-        };
+      const res = await getJobPosts(paginatedPayload);
+      if (requestId !== fetchRequestId.current) return;
 
-        const res = await getJobPosts(paginatedPayload);
-        if (requestId !== fetchRequestId.current) return;
+      const raw = res?.data?.data?.data || [];
+      const meta = res?.data?.data?.meta || {};
+      const hasMoreOnBackend = meta.hasMore || false;
+      const backendTotal = meta.total || 0;
 
-        let raw = res?.data?.data?.data || [];
-        meta = res?.data?.data?.meta || {};
-        hasMoreOnBackend = meta.hasMore || false;
-
-        // NOTE: We trust the backend for job_nature, categories, workplace_type, status, etc.
-        // We only apply client-side filters for things the backend doesn't handle (locations, experience_type).
-
-        if (selectedLocations.length > 0) {
-          raw = raw.filter((j) => {
-            const jobLocs = Array.isArray(j.work_location)
-              ? j.work_location
-              : typeof j.work_location === "string"
-                ? (() => { try { return JSON.parse(j.work_location); } catch { return [j.work_location]; } })()
-                : [];
-            return selectedLocations.some((sel) =>
-              jobLocs.some((loc) => {
-                const l = String(loc).toLowerCase();
-                const s = String(sel).toLowerCase();
-                return l === s || l.includes(`${s},`) || l.includes(`, ${s}`) || l.startsWith(`${s}-`) || l.includes(`- ${s}`);
-              })
-            );
-          });
-        }
-
-        if (selectedUserType) {
-          const filterKey = selectedUserType.toLowerCase();
-          raw = raw.filter((j) => (j.experience_type || "").toLowerCase().includes(filterKey));
-        }
-
-        // Backend payload handles workplace_type and categories, so we skip redundant client-filtering here.
-
-        const currentBatchList = raw.map(transformJob);
-        aggregatedList = [...aggregatedList, ...currentBatchList];
-
-        // Break logic:
-        // 1. If not client filtering, just take 1 page.
-        // 2. If we found at least 15 jobs, that's a good "Single Load" batch.
-        // 3. If we've scanned 5 pages and haven't hit 15, stop anyway to avoid long wait.
-        // 4. If there's no more data on backend, stop.
-        attempts++;
-        if (!isFrontendFilteringRequired || aggregatedList.length >= 15 || attempts >= 5 || !hasMoreOnBackend) {
-          break;
-        }
-        currentPage++;
-      }
-
-      setPage(currentPage);
-      setHasMore(hasMoreOnBackend);
+      const transformedBatch = raw.map(transformJob);
 
       if (isReset) {
-        // Deduplicate to be safe
-        const uniqueList = Array.from(new Map(aggregatedList.map(item => [item.id, item])).values());
-        setJobs(uniqueList);
-        setActiveJob(uniqueList[0] || null);
-        // Use backend total if we didn't filter the list client-side, otherwise use the aggregated count
-        setTotalJobs(isFrontendFilteringRequired ? uniqueList.length : (meta.total || uniqueList.length));
+        setJobs(transformedBatch);
+        setActiveJob(transformedBatch[0] || null);
+        setTotalJobs(backendTotal);
       } else {
         setJobs((prevJobs) => {
-          const combined = [...prevJobs, ...aggregatedList];
+          const combined = [...prevJobs, ...transformedBatch];
           // Deduplicate by ID
           const uniqueList = Array.from(new Map(combined.map(item => [item.id, item])).values());
-          if (isFrontendFilteringRequired) setTotalJobs(uniqueList.length);
           return uniqueList;
         });
+        setTotalJobs(backendTotal);
       }
 
-      if (!isFrontendFilteringRequired) {
-        setTotalJobs(meta.total || aggregatedList.length);
-      }
+      setHasMore(hasMoreOnBackend);
+      setPage(passedPage);
 
     } catch (err) {
       console.error("Fetch jobs error:", err);
-      if (isReset) setJobs([]);
+      if (isReset) {
+        setJobs([]);
+        setTotalJobs(0);
+      }
     } finally {
       setLoading(false);
       setLoadingMore(false);
@@ -567,314 +656,254 @@ export default function JobFilter() {
 
   /** -------------------- SIDEBAR FILTER UI (UNCHANGED) -------------------- **/
   const FilterSidebar = (
-    <div className="filter_box premium-filter-sidebar">
-      {/* Header */}
-      <div className="filter-header">
-        <h3 className="filter-main-title">
-          <BiCategoryAlt className="filter-title-icon" />
-          Filters
-        </h3>
-        <div className="filter-count">
-          {[
-            selectedCategories.length,
-            selectedTypes.length,
-            selectedLocations.length,
-            selectedWorkingDays ? 1 : 0,
-            selectedStatus ? 1 : 0,
-            selectedSort ? 1 : 0,
-            selectedUserType ? 1 : 0,
-            jobNatureSelected ? 1 : 0,
-          ].reduce((a, b) => a + b, 0)}{" "}
-          active filter
-        </div>
-      </div>
-
-
-      {/* Reset Button */}
-      <Button
-        className="premium-reset-btn"
-        onClick={() => {
-          setSelectedCategories([]);
-          setSelectedTypes([]);
-          setSelectedLocations([]);
-          setSelectedWorkingDays("");
-          setSelectedStatus("");
-          setSelectedSort(null);
-          setSelectedUserType("");
-          // setJobNatureSelected("Job"); // REMOVED - maintain current nature
-          const baseMap = { "Job": "jobs", "Internship": "internship", "Scholarship": "scholarship" };
-          const base = baseMap[jobNatureSelected] || "jobs";
-          navigate(`/${base}`, { replace: true });
-        }}
-        icon={<RefreshCcwIcon size={17} />}
-      >
-        Reset All Filters
-      </Button>
-
-      {/* Post Type */}
-      <div className="filter_group premium-filter-group">
-        <div className="filter-header-group">
-          <h4 className="filter_title">
-            <CrownFilled className="filter-icon" />
-            Post Type
-          </h4>
-          {jobNatureSelected && (
-            <span
-              className="clear-filter"
-              onClick={() => {
-                setJobNatureSelected("Job");
-                syncFilterUrl({ nature: "Job", locations: [], categories: [], types: [], userType: "" });
-              }}
-            >
-              Clear
-            </span>
-          )}
-        </div>
-        <Radio.Group
-          value={jobNatureSelected}
-          onChange={(e) => {
-            setJobNatureSelected(e.target.value);
-            syncFilterUrl({ nature: e.target.value });
-          }}
-          className="filter_radio premium-radio-group"
-        >
-          {jobNature.map((t) => (
-            <Radio key={t} value={t} className="premium-radio">
-              <span className="radio-label">{t}</span>
-            </Radio>
-          ))}
-        </Radio.Group>
-      </div>
-
-      {/* Salary */}
-      <div className="filter_group premium-filter-group salary_filter_group">
-        <div className="filter-header-group">
-          <h4 className="filter_title">
-            <ThunderboltFilled className="filter-icon" />
-            Salary
-          </h4>
-          {selectedSort && (
-            <span className="clear-filter" onClick={() => { setSelectedSort(null); }}>
-              Clear
-            </span>
-          )}
-        </div>
-        <CommonSelectField
-          placeholder="Select Salary Range"
-          value={selectedSort}
-          onChange={(v) => { setSelectedSort(v); syncFilterUrl(); }}
-          options={[
-            { label: "💰 High to Low", value: "highToLow" },
-            { label: "💸 Low to High", value: "lowToHigh" },
-          ]}
-          className="premium-select"
-        />
-      </div>
-
-      {/* Status */}
-      <div className="filter_group premium-filter-group">
-        <div className="filter-header-group">
-          <h4 className="filter_title">
-            <CheckCircle className="filter-icon" />
-            Status
-          </h4>
-          {selectedStatus && (
-            <span className="clear-filter" onClick={() => { setSelectedStatus(""); }}>
-              Clear
-            </span>
-          )}
-        </div>
-        <Radio.Group
-          value={selectedStatus}
-          onChange={(e) => { setSelectedStatus(e.target.value); syncFilterUrl(); }}
-          className="filter_radio premium-radio-group"
-        >
-          <Radio value="Live" className="premium-radio">
-            <span className="radio-label status-live">🟢 Live</span>
-          </Radio>
-          <Radio value="Expired" className="premium-radio">
-            <span className="radio-label status-expired">🔴 Expired</span>
-          </Radio>
-        </Radio.Group>
-      </div>
-
-      {/* Working Days */}
-      {jobNatureSelected !== "Scholarship" && (
-        <div className="filter_group premium-filter-group">
-          <div className="filter-header-group">
-            <h4 className="filter_title">
-              <LuCalendarDays className="filter-icon" />
-              Working Days
-            </h4>
-            {selectedWorkingDays && (
-              <span className="clear-filter" onClick={() => { setSelectedWorkingDays(""); }}>
-                Clear
-              </span>
-            )}
-          </div>
-          <Radio.Group
-            value={selectedWorkingDays}
-            onChange={(e) => { setSelectedWorkingDays(e.target.value); syncFilterUrl(); }}
-            className="filter_radio premium-radio-group"
+    <div className="naukri-sidebar">
+      <div className="naukri-filter-card">
+        <div className="naukri-filter-title">
+          <span>Filters</span>
+          <Button
+            type="link"
+            size="small"
+            style={{ padding: 0, color: "var(--naukri-primary)" }}
+            onClick={() => {
+              setSelectedCategories([]);
+              setSelectedTypes([]);
+              setSelectedLocations([]);
+              setSelectedWorkingDays("");
+              setSelectedStatus("");
+              setSelectedSort(null);
+              setSelectedUserType("");
+              setSelectedCompanies([]);
+              lastSlugRef.current = ""; // Reset slug tracking
+              const baseMap = { "Job": "jobs", "Internship": "internship", "Scholarship": "scholarship" };
+              const base = baseMap[jobNatureSelected] || "jobs";
+              navigate(`/${base}`, { replace: true });
+            }}
           >
-            <Radio value="5 Working days" className="premium-radio">
-              <span className="radio-label">5 Days/Week</span>
-            </Radio>
-            <Radio value="6 Working days" className="premium-radio">
-              <span className="radio-label">6 Days/Week</span>
-            </Radio>
+            Reset All
+          </Button>
+        </div>
+
+        {/* Post Type */}
+        <div className="naukri-filter-group">
+          <h4 className="naukri-filter-group-title">
+            Post Type
+            <SyncOutlined style={{ fontSize: 10, color: "#8292b4" }} />
+          </h4>
+          <Radio.Group
+            value={jobNatureSelected}
+            onChange={(e) => {
+              setJobNatureSelected(e.target.value);
+              syncFilterUrl({ nature: e.target.value });
+            }}
+            style={{ width: "100%" }}
+          >
+            <Space direction="vertical" style={{ width: "100%" }}>
+              {jobNature.map((t) => (
+                <Radio key={t} value={t} className="naukri-filter-item">
+                  <span className="naukri-checkbox-label">{t}</span>
+                </Radio>
+              ))}
+            </Space>
           </Radio.Group>
         </div>
-      )}
 
-      {/* Location */}
-      {jobNatureSelected !== "Scholarship" && (
-        <div className="filter_group premium-filter-group salary_filter_group">
-          <div className="filter-header-group">
-            <h4 className="filter_title">
-              <FaMapMarkerAlt className="filter-icon" />
-              Location
-            </h4>
-            {selectedLocations.length > 0 && (
-              <span className="clear-filter" onClick={() => { setSelectedLocations([]); syncFilterUrl({ locations: [] }); }}>
-                Clear
-              </span>
-            )}
-          </div>
-          <CommonSelectField
-            mode="multiple"
-            allowClear
-            showSearch
-            placeholder="🌍 Search locations..."
+        {/* Location */}
+        <div className="naukri-filter-group">
+          <h4 className="naukri-filter-group-title">
+            Location
+            <SyncOutlined style={{ fontSize: 10, color: "#8292b4" }} rotate={180} />
+          </h4>
+          <Checkbox.Group
             value={selectedLocations}
             onChange={(v) => { setSelectedLocations(v); syncFilterUrl({ locations: v }); }}
-            options={allCities}
-            optionLabelProp="label"
-            optionFilterProp="label"
-            className="premium-select multi-select"
-          />
+            style={{ width: "100%" }}
+          >
+            <Space direction="vertical" style={{ width: "100%" }}>
+              {displayLocations.map((city) => (
+                <Checkbox key={city.value} value={city.value} className="naukri-filter-item">
+                  <span className="naukri-checkbox-label">{city.label}</span>
+                </Checkbox>
+              ))}
+            </Space>
+          </Checkbox.Group>
+          <span
+            className="naukri-view-more"
+            onClick={() => {
+              setTempSelectedLocations(selectedLocations);
+              setLocationModalVisible(true);
+            }}
+          >
+            View More
+          </span>
         </div>
-      )}
 
-      {/* Work Type */}
-      {jobNatureSelected !== "Scholarship" && (
-        <div className="filter_group premium-filter-group">
-          <div className="filter-header-group">
-            <h4 className="filter_title">
-              <CgWorkAlt className="filter-icon" />
-              Work Type
-            </h4>
-            {selectedTypes.length > 0 && (
-              <span className="clear-filter" onClick={() => { setSelectedTypes([]); syncFilterUrl({ types: [] }); }}>
-                Clear
-              </span>
-            )}
-          </div>
+        {/* Work Mode */}
+        <div className="naukri-filter-group">
+          <h4 className="naukri-filter-group-title">
+            Work Mode
+            <SyncOutlined style={{ fontSize: 10, color: "#8292b4" }} />
+          </h4>
           <Checkbox.Group
             value={selectedTypes}
             onChange={(v) => { setSelectedTypes(v); syncFilterUrl({ types: v }); }}
-            className="filter_checkbox premium-checkbox-group"
+            style={{ width: "100%" }}
           >
-            {workTypes.map((t) => (
-              <Checkbox key={t} value={t} className="premium-checkbox">
-                <span className="checkbox-label">
-                  {t === "Work From Home"}
-                  {t === "In Office"}
-                  {t === "On Field"}
-                  {t}
-                </span>
-              </Checkbox>
-            ))}
+            <Space direction="vertical" style={{ width: "100%" }}>
+              {workTypes.map((t) => (
+                <Checkbox key={t} value={t} className="naukri-filter-item">
+                  <span className="naukri-checkbox-label">{t}</span>
+                </Checkbox>
+              ))}
+            </Space>
           </Checkbox.Group>
         </div>
-      )}
 
-      {/* User Type */}
-      <div className="filter_group premium-filter-group">
-        <div className="filter-header-group">
-          <h4 className="filter_title">
-            <FiUser className="filter-icon" />
-            User Type
-          </h4>
-          {selectedUserType && (
-            <span className="clear-filter" onClick={() => { setSelectedUserType(""); syncFilterUrl({ userType: "" }); }}>
-              Clear
-            </span>
-          )}
-        </div>
-        <Radio.Group
-          value={selectedUserType}
-          onChange={(e) => { setSelectedUserType(e.target.value); syncFilterUrl({ userType: e.target.value }); }}
-          className="filter_radio premium-radio-group"
-        >
-          <Radio value="Fresher" className="premium-radio">
-            <span className="radio-label">Fresher</span>
-          </Radio>
-          <Radio value="Experienced" className="premium-radio">
-            <span className="radio-label">Experienced</span>
-          </Radio>
-          <Radio value="College Students" className="premium-radio">
-            <span className="radio-label">College Students</span>
-          </Radio>
-        </Radio.Group>
-      </div>
-
-      {/* Category */}
-      {/* Category */}
-      <div className="filter_group premium-filter-group">
-        <div className="filter-header-group">
-          <h4 className="filter_title">
-            <BiCategoryAlt className="filter-icon" />
-            Category
-          </h4>
-          {selectedCategories.length > 0 && (
-            <span className="clear-filter" onClick={() => { setSelectedCategories([]); syncFilterUrl({ categories: [] }); }}>
-              Clear
-            </span>
-          )}
+        {/* User Type */}
+        <div className="naukri-filter-group">
+          <h4 className="naukri-filter-group-title">Experience Level</h4>
+          <Radio.Group
+            value={selectedUserType}
+            onChange={(e) => { setSelectedUserType(e.target.value); syncFilterUrl({ userType: e.target.value }); }}
+            style={{ width: "100%" }}
+          >
+            <Space direction="vertical" style={{ width: "100%" }}>
+              <Radio value="Fresher" className="naukri-filter-item">
+                <span className="naukri-checkbox-label">Fresher</span>
+              </Radio>
+              <Radio value="Experienced" className="naukri-filter-item">
+                <span className="naukri-checkbox-label">Experienced</span>
+              </Radio>
+              <Radio value="College Students" className="naukri-filter-item">
+                <span className="naukri-checkbox-label">College Students</span>
+              </Radio>
+            </Space>
+          </Radio.Group>
         </div>
 
-        {/* ✅ Search field above category list */}
-        <input
-          type="text"
-          value={categorySearch}
-          onChange={(e) => setCategorySearch(e.target.value)}
-          placeholder="🔍 Search categories..."
-          className="category-search-input"
-        />
-        {selectedCategories.length > 0 && (
-          <div style={{ marginBottom: 10, display: "flex", gap: 5 }} className="selected-tags">
-            {selectedCategories.slice(0, 3).map((category) => (
-              <span key={category} className="selected-tag">
-                {category}
-              </span>
-            ))}
-            {selectedCategories.length > 3 && (
-              <span className="selected-tag-more">
-                +{selectedCategories.length - 3} more
-              </span>
-            )}
+        {/* Company */}
+        <div className="naukri-filter-group">
+          <h4 className="naukri-filter-group-title">Company</h4>
+          <Checkbox.Group
+            value={selectedCompanies}
+            onChange={(v) => { setSelectedCompanies(v); syncFilterUrl({ companies: v }); }}
+            style={{ width: "100%" }}
+          >
+            <Space direction="vertical" style={{ width: "100%" }}>
+              {displayCompanies.map((co) => (
+                <Checkbox key={co.value} value={co.value} className="naukri-filter-item">
+                  <span className="naukri-checkbox-label">{co.label}</span>
+                </Checkbox>
+              ))}
+            </Space>
+          </Checkbox.Group>
+        </div>
+
+        {/* Category */}
+        <div className="naukri-filter-group">
+          <h4 className="naukri-filter-group-title">Industry / Category</h4>
+          <input
+            type="text"
+            value={categorySearch}
+            onChange={(e) => setCategorySearch(e.target.value)}
+            placeholder="Search categories..."
+            className="category-search-input"
+            style={{ width: "100%", marginBottom: 10, padding: "6px 10px", borderRadius: 4, border: "1px solid #ddd" }}
+          />
+          <div>
+            <Checkbox.Group
+              value={selectedCategories}
+              onChange={(v) => { setSelectedCategories(v); syncFilterUrl({ categories: v }); }}
+              style={{ width: "100%" }}
+            >
+              <Space direction="vertical" style={{ width: "100%" }}>
+                {displayCategories.map((opt) => (
+                  <Checkbox key={opt.value} value={opt.value} className="naukri-filter-item">
+                    <span className="naukri-checkbox-label">{opt.label}</span>
+                  </Checkbox>
+                ))}
+              </Space>
+            </Checkbox.Group>
           </div>
-        )}
-        {/* ✅ Checkbox list (filtered) */}
-        <Checkbox.Group
-          value={selectedCategories}
-          onChange={(v) => { setSelectedCategories(v); syncFilterUrl({ categories: v }); }}
-          className="filter_checkbox premium-checkbox-group category-group"
-          options={filteredCategoryOptions}
-        />
+
+          <span
+            className="naukri-view-more"
+            onClick={() => {
+              setTempSelectedCategories(selectedCategories);
+              setModalCategorySearch("");
+              setCategoryModalVisible(true);
+            }}
+          >
+            View More
+          </span>
+        </div>
+
+        {/* Salary Sort */}
+        <div className="naukri-filter-group">
+          <h4 className="naukri-filter-group-title">Salary Range</h4>
+          <CommonSelectField
+            placeholder="Sort by Salary"
+            value={selectedSort}
+            onChange={(v) => { setSelectedSort(v); syncFilterUrl(); }}
+            options={[
+              { label: "High to Low", value: "highToLow" },
+              { label: "Low to High", value: "lowToHigh" },
+            ]}
+            style={{ width: "100%" }}
+          />
+        </div>
       </div>
     </div>
   );
 
+  /** -------------------- COMPONENTS -------------------- **/
+  const TopRolesCarousel = () => {
+    const roles = [
+      "Software Development", "Frontend Development", "Backend Development",
+      "Full Stack Development", "Mobile App Development", "DevOps & Cloud Computing",
+      "Data Science & Analytics", "UI / UX", "Digital Marketing", "Marketing"
+    ];
+
+    const scrollRef = React.useRef(null);
+
+    const scroll = (direction) => {
+      if (scrollRef.current) {
+        const { scrollLeft, clientWidth } = scrollRef.current;
+        const scrollTo = direction === 'left' ? scrollLeft - clientWidth / 2 : scrollLeft + clientWidth / 2;
+        scrollRef.current.scrollTo({ left: scrollTo, behavior: 'smooth' });
+      }
+    };
+
+    return (
+      <div className="naukri-top-roles-section">
+        <button className="naukri-carousel-nav prev" onClick={() => scroll('left')}><LeftOutlined /></button>
+        <div className="naukri-top-roles-scroll" ref={scrollRef}>
+          {roles.map((role) => (
+            <div
+              key={role}
+              className={`naukri-role-card ${selectedCategories.includes(role) ? 'active' : ''}`}
+              onClick={() => {
+                setSelectedCategories(prev => {
+                  const isSelected = prev.includes(role);
+                  const newCats = isSelected ? prev.filter(c => c !== role) : [...prev, role];
+                  syncFilterUrl({ categories: newCats });
+                  return newCats;
+                });
+              }}
+            >
+              {role}
+            </div>
+          ))}
+        </div>
+        <button className="naukri-carousel-nav next" onClick={() => scroll('right')}><RightOutlined /></button>
+      </div>
+    );
+  };
+
   /** -------------------- JOB CARD (BRAND NEW UNIQUE CLASSES) -------------------- **/
   const JobCard = ({ job }) => (
-    <Card
-      className={`cf4-card-wrapper ${activeJob?.id === job.id ? "cf4-active" : ""}`}
-      onClick={() => setActiveJob(job)}
-      hoverable
-    >
-      <div onClick={() => {
+    <div
+      className="naukri-job-card"
+      onClick={() => {
         const safeSlug = (val) => {
           if (!val) return "";
           if (Array.isArray(val)) return generateSlug(val.join(" "));
@@ -896,83 +925,177 @@ export default function JobFilter() {
         const experienceRequired = safeSlug(job.raw_experience_required);
 
         let basePath = "";
-
-        if (job.type === "Job") {
-          basePath = "/job-details";
-        } else if (job.type === "Internship") {
-          basePath = "/internship-details";
-        } else if (job.type === "Scholarship") {
-          basePath = "/scholarship-details";
-        }
+        if (job.type === "Job") basePath = "/job-details";
+        else if (job.type === "Internship") basePath = "/internship-details";
+        else if (job.type === "Scholarship") basePath = "/scholarship-details";
 
         const finalUrl = `${basePath}/${jobNature}-${jobTitle}-${companyName}-${locationSlug}-${workplaceType}-${experienceType}-${experienceRequired}-${job.id}`;
         navigate(finalUrl);
-      }} className="cf4-card-inner">
-
-        {/* Floating badge */}
-        <div className={`cf4-status-badge 
-      ${job.status === "Expired" ? "cf4-expired-tag" : job.status === "Live" ? "cf4-active-tag" : ""}`
-        }>
-          {job.status}
-        </div>
-
-        {/* Top Section */}
-        <div className="cf4-header">
-          <div className="cf4-logo-box">
-            <img src={getImageUrl(job.logo)} alt={job.company} className="cf4-logo" />
-          </div>
-
-          <div className="cf4-title-box">
-            <h3 className="cf4-title">{job.title}</h3>
-            <p className="cf4-company">({job.company})</p>
+      }}
+    >
+      <div className="naukri-job-header">
+        <div style={{ flex: 1, paddingRight: '12px' }}>
+          <h3 className="naukri-job-title">{job.title}</h3>
+          <div className="naukri-company-info">
+            <span className="naukri-company-name">{job.company}</span>
+            <div className="naukri-company-rating">
+              <ThunderboltFilled className="naukri-star-icon" />
+              <span>4.2</span>
+              <span className="naukri-meta-separator"></span>
+              <span className="naukri-review-count">1.2k+ Reviews</span>
+            </div>
           </div>
         </div>
-
-        {/* Meta Info */}
-        <div className="cf4-meta">
-          <span className="cf4-meta-item">
-            <ClockCircleOutlined /> {job.daysLeft}
-          </span>
-
-          {job.type !== "Scholarship" && (
-            <span className="cf4-meta-item">
-              <FaMapMarkerAlt /> {job.location}
-            </span>
-          )}
-
-          <span className="cf4-meta-item">{job.salary}</span>
-        </div>
-
-        {/* Floating Skills */}
-        {job.type !== "Scholarship" && (
-          <div className="cf4-skill-container">
-            {job.skills.slice(0, 6).map((s, i) => (
-              <span key={i} className="cf4-skill-chip">
-                {s}
-              </span>
-            ))}
-          </div>
-        )}
-
-        {/* Footer */}
-        <div className="cf4-footer">
-          <span className="cf4-level-chip">
-            {job.level}
-          </span>
-
-          <span
-            className={`cf4-type-badge ${job.type === "Job"
-              ? "cf4-type-job"
-              : job.type === "Internship"
-                ? "cf4-type-intern"
-                : "cf4-type-scholar"
-              }`}
-          >
-            {job.type}
-          </span>
+        <div className="naukri-logo-container">
+          <img src={getImageUrl(job.logo)} alt={job.company} className="naukri-company-logo" />
         </div>
       </div>
-    </Card>
+
+      <div className="naukri-job-meta">
+        <div className="naukri-meta-item">
+          <CgWorkAlt className="naukri-meta-icon" />
+          <span>{job.level}</span>
+        </div>
+        <span className="naukri-meta-separator"></span>
+        <div className="naukri-meta-item">
+          <WalletOutlined className="naukri-meta-icon" />
+          <span>{job.salary}</span>
+        </div>
+        <span className="naukri-meta-separator"></span>
+        <div className="naukri-meta-item">
+          <FaMapMarkerAlt className="naukri-meta-icon" />
+          <span>{job.location}</span>
+        </div>
+      </div>
+
+      <div className="naukri-job-description">
+        <FileTextOutlined className="naukri-desc-icon" />
+        <span>
+          {(() => {
+            if (!job.job_description) return "No description available";
+
+            // 1. Helper to decode common HTML entities
+            const decode = (str) => str
+              .replace(/&amp;/g, "&")
+              .replace(/&lt;/g, "<")
+              .replace(/&gt;/g, ">")
+              .replace(/&quot;/g, '"')
+              .replace(/&#39;/g, "'")
+              .replace(/&nbsp;/g, " ");
+
+            // 2. Try to extract the first few bullet points for a structured look
+            const liRegex = /<li[^>]*>([\s\S]*?)<\/li>/gi;
+            let match;
+            const points = [];
+            while ((match = liRegex.exec(job.job_description)) !== null && points.length < 2) {
+              const pointText = match[1].replace(/<\/?[^>]+(>|$)/g, " ").trim();
+              if (pointText) points.push(decode(pointText));
+            }
+
+            if (points.length > 0) {
+              return points.join(". ") + "...";
+            }
+
+            // 3. Fallback to cleaned paragraph text
+            let cleanText = job.job_description.replace(/<\/?[^>]+(>|$)/g, " ");
+            cleanText = decode(cleanText);
+            cleanText = cleanText.replace(/\s+/g, " ").trim();
+
+            // Remove redundant "Job description" or "Role & responsibilities" prefix
+            const lower = cleanText.toLowerCase();
+            if (lower.startsWith("job description")) cleanText = cleanText.substring(15).trim();
+            else if (lower.startsWith("role & responsibilities")) cleanText = cleanText.substring(23).trim();
+            else if (lower.startsWith("role and responsibilities")) cleanText = cleanText.substring(25).trim();
+
+            // Capitalize and truncate
+            cleanText = cleanText.charAt(0).toUpperCase() + cleanText.slice(1);
+            return cleanText.substring(0, 150) + "...";
+          })()}
+        </span>
+      </div>
+
+      <div className="naukri-skills-list">
+        {job.skills.slice(0, 5).map((skill, index) => (
+          <React.Fragment key={skill}>
+            <span>{skill}</span>
+            {index < 4 && index < job.skills.length - 1 && <span className="naukri-skill-dot">·</span>}
+          </React.Fragment>
+        ))}
+        {job.skills.length > 5 && (
+          <>
+            <span className="naukri-skill-dot">·</span>
+            <span>+{job.skills.length - 5} more</span>
+          </>
+        )}
+      </div>
+
+      <div className="naukri-job-footer">
+        <div className="naukri-posted-time">
+          <span>Posted: {job.date_posted || "Just now"}</span>
+        </div>
+        <div className="naukri-save-container">
+          <ClockCircleOutlined />
+          <span>Save Job</span>
+        </div>
+      </div>
+    </div>
+  );
+
+  /** -------------------- SKELETONS -------------------- **/
+  const FullPageSkeleton = () => (
+    <div className="naukri-layout-container">
+      <Row gutter={[24, 24]} className="container-fluid" justify="center" style={{ maxWidth: '1300px', margin: '0 auto' }}>
+        {/* Sidebar Skeleton */}
+        <Col xs={0} md={6} lg={5} xl={6}>
+          <div className="naukri-sidebar-wrapper">
+            <Card className="naukri-filter-card" style={{ border: 'none' }}>
+              <Skeleton active paragraph={{ rows: 2 }} />
+              <div style={{ marginTop: '30px' }}>
+                <Skeleton active paragraph={{ rows: 4 }} title={false} />
+              </div>
+              <div style={{ marginTop: '30px' }}>
+                <Skeleton active paragraph={{ rows: 4 }} title={false} />
+              </div>
+            </Card>
+          </div>
+        </Col>
+
+        {/* Main Content Skeleton */}
+        <Col xs={24} md={18} lg={13} xl={13}>
+          <div className="naukri-top-roles-section" style={{ height: '60px', marginBottom: '24px' }}>
+            <Skeleton.Button active block style={{ height: '52px', borderRadius: '12px' }} />
+          </div>
+          <div className="naukri-results-info">
+            <Skeleton.Button active size="large" style={{ width: 250, marginBottom: 20 }} />
+          </div>
+          <Space direction="vertical" size={24} style={{ width: "100%" }}>
+            {[...Array(3)].map((_, i) => (
+              <Card key={i} className="naukri-job-card" style={{ padding: '24px' }}>
+                <div style={{ display: 'flex', gap: '20px' }}>
+                  <Skeleton.Avatar active size="large" shape="square" style={{ width: 50, height: 50 }} />
+                  <div style={{ flex: 1 }}>
+                    <Skeleton active paragraph={{ rows: 2 }} />
+                  </div>
+                </div>
+                <div style={{ marginTop: '20px' }}>
+                  <Skeleton active paragraph={{ rows: 1 }} title={false} />
+                </div>
+              </Card>
+            ))}
+          </Space>
+        </Col>
+
+        {/* Right Promo Skeleton */}
+        <Col xs={0} lg={5} xl={5}>
+          <Card className="naukri-promo-card" style={{ border: 'none' }}>
+            <Skeleton active paragraph={{ rows: 3 }} />
+          </Card>
+          <Card className="naukri-promo-card" style={{ border: 'none', marginTop: '20px' }}>
+            <Skeleton active paragraph={{ rows: 3 }} />
+          </Card>
+        </Col>
+      </Row>
+    </div>
   );
 
 
@@ -1003,102 +1126,122 @@ export default function JobFilter() {
       />
       <Header />
 
-      {/* Mobile filter trigger reserved (kept hidden) */}
-      <div className="details_page" style={{ padding: "20px 16px 0 16px" }}>
-        <div className="job-filter-top-actions" style={{ display: "none" }} />
-        <Button
-          className="apply_filter"
-          type="primary"
-          onClick={() => setMobileFilterOpen(true)}
-          style={{ display: "none" }}
-        >
-          Open Filters
-        </Button>
-      </div>
-      <section
-        className="job_filter"
-        style={{
-          padding: "16px 24px 48px",
-          background: "linear-gradient(135deg, rgb(247 247 247) 0%, rgb(244 238 255) 100%)",
-        }}
-      >
-        <Row gutter={24} justify="center">
-          {/* Left Sidebar */}
-          <Col xs={0} md={7} lg={6} className="filter_sidebar">
-            {FilterSidebar}
-          </Col>
-
-          {/* Right Content */}
-          <Col xs={24} md={17} lg={14}>
-            {loading ? (
-              <Space direction="vertical" size={24} style={{ width: "100%" }}>
-                {[...Array(5)].map((_, i) => (
-                  <Skeleton key={i} active />
-                ))}
-              </Space>
-            ) : jobs.length === 0 ? (
-              <Card style={{ borderRadius: 12 }}>
-                <Empty
-                  image={getImageUrl(jobSearchImg)}
-                  styles={{ image: { height: 300 } }}
-                  description={<span>We couldn’t find any opportunities that match your filters.</span>}
-                >
-                  <Button
-                    style={{ background: "linear-gradient(135deg, #7f5af0 0%, #5f2eea 100%)" }}
-                    type="primary"
-                    shape="round"
-                    onClick={() => {
-                      setSelectedCategories([]);
-                      setSelectedTypes([]);
-                      setSelectedLocations([]);
-                      setSelectedWorkingDays("");
-                      setSelectedStatus("");
-                      setSelectedSort(null);
-                      setSelectedUserType("");
-                      // setJobNatureSelected("Job"); // REMOVED - maintain current nature
-                      const baseMap = { "Job": "jobs", "Internship": "internship", "Scholarship": "scholarship" };
-                      const base = baseMap[jobNatureSelected] || "jobs";
-                      navigate(`/${base}`, { replace: true });
-                    }}
-                  >
-                    Explore All Opportunities
-                  </Button>
-                </Empty>
-              </Card>
-            ) : (
-              <div className="filter-results-container">
-                <div className="filter-results-header premium-results-header">
-                  <h2 className="results-title">{totalJobs} {getFilterTitle()}</h2>
-                  <p className="results-subtitle">
-                    {selectedLocations.length === 1
-                      ? `Search for ${selectedLocations[0]} Jobs and Apply to Latest Vacancies in ${selectedLocations[0]}`
-                      : "Browse all latest jobs and internships across leading companies in India"}
-                  </p>
+      {loading && jobs.length === 0 ? (
+        <FullPageSkeleton />
+      ) : (
+        <div className="naukri-layout-container">
+          <div className="naukri-content-wrapper" style={{ maxWidth: '1500px', margin: '0 auto', padding: '0 40px' }}>
+            <Row gutter={[40, 24]}>
+              {/* Left Sidebar */}
+              <Col xs={0} md={7} lg={6} xl={5}>
+                <div className="naukri-sidebar-sticky">
+                  {FilterSidebar}
                 </div>
-                <div className="cf4-job-list-wrapper">
-                  {jobs.map((job) => (
-                    <JobCard key={job.id} job={job} />
-                  ))}
+              </Col>
 
-                  {/* Loading more indicator */}
-                  {loadingMore && (
-                    <div style={{ textAlign: 'center', padding: '20px' }}>
-                      <Skeleton active />
+
+              {/* Center Content (Job List) */}
+              <Col xs={24} md={17} lg={13} xl={14}>
+                {/* Top Roles Carousel (Naukri style) */}
+                <TopRolesCarousel />
+
+                {/* Top Results Header */}
+                <div className="naukri-results-info">
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: '16px' }}>
+                    <h2 className="naukri-results-count">
+                      {`${totalJobs} ${getFilterTitle()}`}
+                    </h2>
+                    <div className="naukri-sort-container" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <span style={{ fontSize: '13px', color: 'var(--naukri-text-tertiary)' }}>Sort by:</span>
+                      <Button
+                        type="text"
+                        size="small"
+                        style={{ fontWeight: selectedSort ? 700 : 400, color: selectedSort ? 'var(--naukri-primary)' : 'inherit' }}
+                        onClick={() => setSelectedSort(selectedSort === 'highToLow' ? 'lowToHigh' : 'highToLow')}
+                      >
+                        Salary {selectedSort === 'highToLow' ? '↓' : selectedSort === 'lowToHigh' ? '↑' : ''}
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="naukri-job-list-wrapper" style={{ position: 'relative', minHeight: '400px' }}>
+                  {/* No overlay here, skeleton will show instead */}
+
+
+                  {jobs.length === 0 && !loading ? (
+                    <Card style={{ borderRadius: 12, textAlign: "center", padding: "60px 40px" }}>
+                      <Empty
+                        image={Empty.PRESENTED_IMAGE_SIMPLE}
+                        description={<span style={{ fontSize: '16px', color: 'var(--naukri-text-secondary)' }}>No jobs found matching your criteria.</span>}
+                      >
+                        <Button
+                          type="primary"
+                          className="naukri-apply-btn"
+                          onClick={() => {
+                            setSelectedCategories([]);
+                            setSelectedTypes([]);
+                            setSelectedLocations([]);
+                            setSelectedWorkingDays("");
+                            setSelectedStatus("");
+                            setSelectedSort(null);
+                            setSelectedUserType("");
+                            const baseMap = { "Job": "jobs", "Internship": "internship", "Scholarship": "scholarship" };
+                            const base = baseMap[jobNatureSelected] || "jobs";
+                            navigate(`/${base}`, { replace: true });
+                          }}
+                        >
+                          Clear All Filters
+                        </Button>
+                      </Empty>
+                    </Card>
+                  ) : (
+                    <div className={`naukri-job-list ${loading ? 'naukri-job-list-loading' : ''}`}>
+                      {jobs.map((job) => (
+                        <JobCard key={job.id} job={job} />
+                      ))}
+
+                      {loadingMore && (
+                        <div style={{ textAlign: 'center', padding: '20px' }}>
+                          <Card className="naukri-job-card" style={{ padding: '24px' }}>
+                            <Skeleton active avatar paragraph={{ rows: 2 }} />
+                          </Card>
+                        </div>
+                      )}
+
+                      {!hasMore && jobs.length > 0 && (
+                        <div style={{ textAlign: 'center', padding: '40px 20px', color: 'var(--naukri-text-tertiary)', fontSize: '14px' }}>
+                          <p>You've reached the end of the results. Try adjusting your filters for more options.</p>
+                        </div>
+                      )}
                     </div>
                   )}
-
-                  {/* End of results message */}
-                  {!hasMore && jobs.length > 0 && (
-                    <div style={{ textAlign: 'center', padding: '20px', color: '#888' }}>
-                      <p>You've reached the end of the results ({totalJobs} total jobs)</p>
-                    </div>
-                  )}
                 </div>
-              </div>
-            )}
-          </Col>
-        </Row>
-      </section>
+              </Col>
+
+              {/* Right Sidebar (Promo / Ads) */}
+              <Col xs={0} lg={5} xl={5}>
+                <div className="naukri-promo-sticky">
+                  <div className="naukri-promo-card">
+                    <h4 className="naukri-promo-title">See 20+ jobs in your preferred location</h4>
+                    <p style={{ fontSize: "13px", color: "var(--naukri-text-secondary)", lineHeight: '1.4' }}>Get better results by updating your profile details.</p>
+                    <a href="/profile" className="naukri-promo-link">Update Profile</a>
+                  </div>
+
+                  <div className="naukri-promo-card" style={{ background: "linear-gradient(135deg, #fff5f5 0%, #fff 100%)" }}>
+                    <h4 className="naukri-promo-title">Premium Services</h4>
+                    <p style={{ fontSize: "13px", color: "var(--naukri-text-secondary)", lineHeight: '1.4' }}>Boost your job search with Careerfast Professional services.</p>
+                    <a href="/services" className="naukri-promo-link">Explore Services</a>
+                  </div>
+                </div>
+              </Col>
+            </Row>
+          </div>
+        </div>
+      )}
+
+
+
 
       {/* Mobile Filters Drawer */}
       <Drawer
@@ -1110,6 +1253,167 @@ export default function JobFilter() {
       >
         {FilterSidebar}
       </Drawer>
+
+      {/* Location Selection Modal */}
+      <Modal
+        title={
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', paddingRight: '20px' }}>
+            <span style={{ fontSize: '18px', fontWeight: 700, padding: '8px 0' }}>Location</span>
+            <Button
+              type="link"
+              size="small"
+              className="naukri-clear-all-link"
+              onClick={() => setTempSelectedLocations([])}
+              style={{ fontWeight: 600 }}
+            >
+              Clear All
+            </Button>
+          </div>
+        }
+        open={locationModalVisible}
+        onCancel={() => setLocationModalVisible(false)}
+        footer={null}
+        width={850}
+        closeIcon={<span style={{ fontSize: '18px' }}>×</span>}
+        className="naukri-location-modal"
+      >
+        <div className="naukri-modal-content">
+          <div className="naukri-location-grid">
+            {[
+              { label: "Bengaluru", value: "Bangalore", count: 14798 },
+              { label: "Hyderabad", value: "Hyderabad", count: 7750 },
+              { label: "Pune", value: "Pune", count: 5441 },
+              { label: "Chennai", value: "Chennai", count: 3784 },
+              { label: "Delhi / NCR", value: "Delhi", count: 3737 },
+              { label: "Mumbai (All Areas)", value: "Mumbai", count: 2827 },
+              { label: "Mumbai", value: "Mumbai", count: 1897 },
+              { label: "Gurugram", value: "Gurgaon", count: 1544 },
+              { label: "Noida", value: "Noida", count: 1105 },
+              { label: "Kolkata", value: "Kolkata", count: 1001 },
+              { label: "Ahmedabad", value: "Ahmedabad", count: 807 },
+              { label: "Navi Mumbai", value: "Navi Mumbai", count: 445 },
+              { label: "New Delhi", value: "New Delhi", count: 442 },
+              { label: "Indore", value: "Indore", count: 387 },
+              { label: "Kochi", value: "Kochi", count: 245 },
+              { label: "Bhubaneswar", value: "Bhubaneswar", count: 219 },
+              { label: "India", value: "India", count: 218 },
+              { label: "Coimbatore", value: "Coimbatore", count: 191 },
+              { label: "Thiruvananthapuram", value: "Thiruvananthapuram", count: 136 },
+              { label: "Jaipur", value: "Jaipur", count: 123 },
+              { label: "Nagpur", value: "Nagpur", count: 9 },
+              { label: "Dubai", value: "Dubai", count: 92 },
+              { label: "Bangalore", value: "Bangalore", count: 85 },
+              { label: "Thane", value: "Thane", count: 89 },
+              { label: "Chandigarh", value: "Chandigarh", count: 75 },
+            ].map((loc) => (
+              <div key={loc.label} className="naukri-modal-item">
+                <Checkbox
+                  checked={tempSelectedLocations.includes(loc.value)}
+                  onChange={(e) => {
+                    if (e.target.checked) {
+                      setTempSelectedLocations([...tempSelectedLocations, loc.value]);
+                    } else {
+                      setTempSelectedLocations(tempSelectedLocations.filter(item => item !== loc.value));
+                    }
+                  }}
+                >
+                  <span className="naukri-modal-label">
+                    {loc.label} <span className="naukri-modal-count">({loc.count})</span>
+                  </span>
+                </Checkbox>
+              </div>
+            ))}
+          </div>
+
+          <div className="naukri-modal-footer">
+            <div className="naukri-modal-scrollbar"></div>
+            <Button
+              type="primary"
+              className="naukri-apply-btn"
+              onClick={() => {
+                setSelectedLocations(tempSelectedLocations);
+                syncFilterUrl({ locations: tempSelectedLocations });
+                setLocationModalVisible(false);
+              }}
+            >
+              Apply
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Category Selection Modal */}
+      <Modal
+        title={
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', paddingRight: '20px' }}>
+            <span style={{ fontSize: '18px', fontWeight: 700, padding: '8px 0' }}>Industry / Category</span>
+            <Button
+              type="link"
+              size="small"
+              className="naukri-clear-all-link"
+              onClick={() => setTempSelectedCategories([])}
+              style={{ fontWeight: 600 }}
+            >
+              Clear All
+            </Button>
+          </div>
+        }
+        open={categoryModalVisible}
+        onCancel={() => setCategoryModalVisible(false)}
+        footer={null}
+        width={900}
+        closeIcon={<span style={{ fontSize: '18px' }}>×</span>}
+        className="naukri-location-modal"
+      >
+        <div className="naukri-modal-content">
+          <div style={{ marginBottom: '20px' }}>
+            <input
+              type="text"
+              value={modalCategorySearch}
+              onChange={(e) => setModalCategorySearch(e.target.value)}
+              placeholder="Search industries / categories..."
+              className="category-search-input"
+              style={{ width: "100%", padding: "10px 15px", borderRadius: "30px", border: "1px solid #ddd", fontSize: "14px", outline: "none" }}
+            />
+          </div>
+
+          <div className="naukri-location-grid">
+            {jobCategoryOptions
+              .filter(opt => opt.label.toLowerCase().includes(modalCategorySearch.toLowerCase()))
+              .map((opt) => (
+                <div key={opt.value} className="naukri-modal-item">
+                  <Checkbox
+                    checked={tempSelectedCategories.includes(opt.value)}
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        setTempSelectedCategories([...tempSelectedCategories, opt.value]);
+                      } else {
+                        setTempSelectedCategories(tempSelectedCategories.filter(item => item !== opt.value));
+                      }
+                    }}
+                  >
+                    <span className="naukri-modal-label">{opt.label}</span>
+                  </Checkbox>
+                </div>
+              ))}
+          </div>
+
+          <div className="naukri-modal-footer">
+            <div className="naukri-modal-scrollbar"></div>
+            <Button
+              type="primary"
+              className="naukri-apply-btn"
+              onClick={() => {
+                setSelectedCategories(tempSelectedCategories);
+                syncFilterUrl({ categories: tempSelectedCategories });
+                setCategoryModalVisible(false);
+              }}
+            >
+              Apply
+            </Button>
+          </div>
+        </div>
+      </Modal>
 
       <Footer />
     </>

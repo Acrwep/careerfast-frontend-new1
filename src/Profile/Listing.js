@@ -119,8 +119,8 @@ export default function ListingDashboard() {
         const created = new Date(event.created_at);
         const now = new Date();
         const daysDiff = Math.floor((now - created) / (1000 * 60 * 60 * 24));
-        const isExpired = daysDiff >= 15;
-        const daysLeft = 15 - daysDiff;
+        const isExpired = daysDiff >= 355;
+        const daysLeft = 355 - daysDiff;
 
         return {
           ...event,
@@ -316,7 +316,7 @@ export default function ListingDashboard() {
                   const isClosed =
                     isEvent && item.isExpired
                       ? true
-                      : moment().diff(moment(item.created_at), "days") >= 15;
+                      : moment().diff(moment(item.created_at), "days") >= 355;
 
                   return (
                     <motion.div

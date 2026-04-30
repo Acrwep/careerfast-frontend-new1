@@ -1156,15 +1156,11 @@ export const checkIsRegisteredWorkshop = async (userId, workshopId) => {
 // ✅ Create Course (Base64)
 export const createCourse = async (data) => {
   try {
-    const res = await axios.post(
-      `${process.env.REACT_APP_API_URL}/api/courses`,
-      data,
-      {
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
-    );
+    const res = await api.post("/api/courses", data, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
     return res.data;
   } catch (error) {
     console.error("❌ Error creating course:", error);
@@ -1175,9 +1171,7 @@ export const createCourse = async (data) => {
 // ✅ Get all Courses
 export const getAllCourses = async () => {
   try {
-    const response = await axios.get(
-      `${process.env.REACT_APP_API_URL}/api/courses`
-    );
+    const response = await api.get("/api/courses");
     return response.data;
   } catch (error) {
     console.error("❌ Error fetching courses:", error);
@@ -1261,6 +1255,36 @@ export const sendMentorQuery = async (payload) => {
     return response;
   } catch (error) {
     console.error("❌ Error sending mentor query:", error);
+    throw error;
+  }
+};
+
+export const getHomePageStats = async () => {
+  try {
+    const response = await api.get("/api/getHomePageStats");
+    return response;
+  } catch (error) {
+    console.error("❌ Error fetching home page stats:", error);
+    throw error;
+  }
+};
+
+export const getTrendingSearches = async () => {
+  try {
+    const response = await api.get("/api/getTrendingSearches");
+    return response;
+  } catch (error) {
+    console.error("❌ Error fetching trending searches:", error);
+    throw error;
+  }
+};
+
+export const getUniqueCompanies = async () => {
+  try {
+    const response = await api.get("/api/getUniqueCompanies");
+    return response;
+  } catch (error) {
+    console.error("❌ Error fetching unique companies:", error);
     throw error;
   }
 };

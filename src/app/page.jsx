@@ -1,4 +1,4 @@
-import LandingPage from '@/JobPortal/LandingPage';
+import HomePage from '@/JobPortal/HomePage';
 
 export const metadata = {
   title: "CareerFast | Find Jobs & Internships - Your Career Growth Partner",
@@ -24,6 +24,6 @@ export const metadata = {
 };
 
 export default function Home() {
-  return <LandingPage />;
+  return <HomePage />;
 }
 

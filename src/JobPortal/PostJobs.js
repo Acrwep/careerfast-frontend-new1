@@ -208,6 +208,21 @@ export default function PostJobs() {
   ];
 
   useEffect(() => {
+    const stored = localStorage.getItem("loginDetails");
+    const token = localStorage.getItem("AccessToken");
+    if (!stored || !token) {
+      navigate("/login");
+      message.error("Please login to access this page.");
+    } else {
+      const details = JSON.parse(stored);
+      if (details.role_id === 2) {
+        navigate("/");
+        message.error("Candidates are not allowed to post jobs.");
+      }
+    }
+  }, [navigate]);
+
+  useEffect(() => {
     document.title = "CareerFast | Post Jobs";
   }, []);
 
@@ -775,7 +790,7 @@ export default function PostJobs() {
                     >
                       {logoUrl ? (
                         <img
-                          src={logoUrl}
+                          src={getImageUrl(logoUrl)}
                           alt="Company Logo"
                           style={{
                             width: "100%",

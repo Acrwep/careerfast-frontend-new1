@@ -297,10 +297,14 @@ export default function JobPortalLandingPage() {
   useEffect(() => {
     try {
       const stored = localStorage.getItem("loginDetails");
-      if (stored) {
+      const token = localStorage.getItem("AccessToken");
+      if (stored && token) {
         const loginDetails = JSON.parse(stored);
         setLoginUserId(loginDetails.id);
         setRoleId(loginDetails.role_id);
+      } else {
+        setLoginUserId(null);
+        setRoleId(null);
       }
     } catch (error) {
       console.error("Invalid JSON in localStorage", error);

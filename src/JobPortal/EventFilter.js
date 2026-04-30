@@ -198,6 +198,7 @@ const FilterFields = ({
           setSortBy("");
           setMinPrize(null);
           setMaxPrize(null);
+          message.info("Filters cleared");
         }}
         icon={<FcCancel />}
         style={{
@@ -289,7 +290,7 @@ export default function EventFilter() {
       const response = await getUserProfile(payload);
       console.log("getuserprofile", response);
     } catch (error) {
-      console.log("getuserprofile error", error);
+      // silent
     }
   };
 

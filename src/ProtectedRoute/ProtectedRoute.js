@@ -1,37 +1,118 @@
 'use client';
 import { message } from "antd";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useLayoutEffect } from "react";
 import { useNavigate } from "@/routing-shim";
-
+import { motion } from "framer-motion";
+import logo from "../images/careerfastlogofinal.png";
+import { getImageUrl } from "../utils/getImageUrl";
 
 const ProtectedRoute = ({ children, allowedRoles }) => {
     const navigate = useNavigate();
+    const [isAuthenticated, setIsAuthenticated] = useState(null); // null: checking, true: auth, false: unauth
     const [roleId, setRoleId] = useState(null);
 
-    useEffect(() => {
-        try {
-            const stored = localStorage.getItem("loginDetails");
-            if (stored) {
-                const loginDetails = JSON.parse(stored);
-                setRoleId(loginDetails.role_id);
+    useLayoutEffect(() => {
+        const checkAuth = () => {
+            try {
+                const stored = localStorage.getItem("loginDetails");
+                const token = localStorage.getItem("AccessToken");
+                
+                // Extremely strict check for truthy values
+                if (stored && stored !== "null" && stored !== "undefined" && token && token !== "null" && token !== "undefined") {
+                    const loginDetails = JSON.parse(stored);
+                    
+                    if (loginDetails && typeof loginDetails === 'object' && loginDetails.role_id) {
+                        const rid = Number(loginDetails.role_id);
+                        
+                        if (!allowedRoles || allowedRoles.map(Number).includes(rid)) {
+                            setRoleId(rid);
+                            setIsAuthenticated(true);
+                            return;
+                        }
+                    }
+                }
+                
+                // If any check fails
+                setIsAuthenticated(false);
+                setRoleId(null);
+            } catch (error) {
+                console.error("Auth check error:", error);
+                setIsAuthenticated(false);
             }
-        } catch (error) {
-            console.error("Invalid JSON in localStorage", error);
-        }
-    }, []);
+        };
+
+        checkAuth();
+    }, [allowedRoles]);
 
     useEffect(() => {
-        if (roleId !== null && !allowedRoles.includes(roleId)) {
-            navigate("/", { replace: true });
-            message.error("Unauthorized access. This section is reserved for recruiter accounts only.");
+        if (isAuthenticated === false) {
+            if (!localStorage.getItem("loginDetails") || !localStorage.getItem("AccessToken")) {
+                navigate("/login", { replace: true });
+                message.warning("Please login to access this section.");
+            } else if (allowedRoles && !allowedRoles.includes(roleId)) {
+                navigate("/", { replace: true });
+                message.error("Unauthorized access. This section is reserved for specific accounts only.");
+            }
         }
-    }, [roleId, navigate, allowedRoles]);
+    }, [isAuthenticated, roleId, navigate, allowedRoles]);
 
-    if (roleId === null) {
+    // Show premium loader while checking
+    if (isAuthenticated === null) {
+        return (
+            <div style={{ 
+                position: 'fixed',
+                top: 0,
+                left: 0,
+                width: '100%',
+                height: '100%',
+                background: 'rgba(255, 255, 255, 1)',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'center',
+                alignItems: 'center',
+                zIndex: 10000,
+                backdropFilter: 'blur(10px)'
+            }}>
+                <motion.div
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.5 }}
+                    style={{ textAlign: 'center' }}
+                >
+                    <img 
+                        src={getImageUrl(logo)} 
+                        alt="CareerFast Logo" 
+                        style={{ width: 180, marginBottom: 24, objectFit: 'contain' }} 
+                    />
+                    <div style={{ display: 'flex', gap: 8, justifyContent: 'center' }}>
+                        {[0, 1, 2].map((i) => (
+                            <motion.div
+                                key={i}
+                                style={{
+                                    width: 10,
+                                    height: 10,
+                                    background: '#5f2eea',
+                                    borderRadius: '50%'
+                                }}
+                                animate={{ y: [0, -10, 0] }}
+                                transition={{ 
+                                    duration: 0.6, 
+                                    repeat: Infinity, 
+                                    delay: i * 0.2 
+                                }}
+                            />
+                        ))}
+                    </div>
+                </motion.div>
+            </div>
+        );
+    }
+
+    if (isAuthenticated === false) {
         return null;
     }
 
-    return children;
+    return <>{children}</>;
 };
 
 export default ProtectedRoute;

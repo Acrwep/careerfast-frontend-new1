@@ -1,9 +1,7 @@
-@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap");
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&family=Raleway:ital,wght@0,100..900;1,100..900&display=swap');
 
 * {
-  font-family: "Inter", sans-serif;
+  font-family: "Outfit", sans-serif;
 }
 
 h1,
@@ -16,7 +14,7 @@ span,
 label,
 p,
 button {
-  font-family: "Inter", sans-serif !important;
+  font-family: "Outfit", sans-serif !important;
 }
 
 .loginpage_container {
@@ -33,7 +31,7 @@ button {
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
-  height: 700px;
+  height: 730px;
   place-content: center;
   border-radius: 0px 40px 40px 0px;
 }
@@ -517,7 +515,7 @@ label::after {
   border: none !important;
   border-radius: 20px !important;
   padding: 6px 25px !important;
-  font-weight: 600 !important;
+  font-weight: 500 !important;
   display: flex;
   align-items: center;
   gap: 6px;

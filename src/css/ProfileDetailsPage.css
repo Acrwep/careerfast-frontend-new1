@@ -264,10 +264,19 @@ body {
 
 .ant-select.premium-input,
 .ant-picker.premium-input {
-  padding: 0 !important;
+  padding: 8px 10px !important;
   height: 48px !important;
   display: flex !important;
   align-items: center !important;
+}
+
+.ant-select-dropdown .ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
+  color: #6a5cff !important;
+  background: #e8e6ff !important;
+}
+
+.ant-select-dropdown .ant-select-item-option-selected:not(.ant-select-item-option-disabled) .ant-select-item-option-state {
+  color: #6a5cff !important;
 }
 
 .ant-select.premium-input .ant-select-selector,

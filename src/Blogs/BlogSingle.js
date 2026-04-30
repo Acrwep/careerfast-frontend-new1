@@ -5,6 +5,14 @@ import { useParams, useNavigate } from "@/routing-shim";
 import SEO from "../Components/SEO/SEO";
 import { getBlogById, deleteBlog, updateBlog, getBlogs } from "../ApiService/action";
 import { message, Modal, Tooltip } from "antd";
+import {
+    ClockCircleOutlined,
+    LinkedinOutlined,
+    TwitterOutlined,
+    WhatsAppOutlined,
+    SendOutlined,
+    GlobalOutlined
+} from "@ant-design/icons";
 
 import "../css/Blogs.css";
 import Header from "../Header/Header";
@@ -22,6 +30,7 @@ export default function BlogSingle({ initialData, serverSlug }) {
     const [blog, setBlog] = useState(initialData || null);
     const [loading, setLoading] = useState(!initialData);
     const [editMode, setEditMode] = useState(false);
+    const [scrollProgress, setScrollProgress] = useState(0);
     const loginDetails = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem("loginDetails")) : null;
     const loggedInUserId = loginDetails?.id;
     const [latestBlogs, setLatestBlogs] = useState([]);
@@ -41,6 +50,19 @@ export default function BlogSingle({ initialData, serverSlug }) {
             .replace(/[^a-z0-9]+/g, "-")
             .replace(/^-+|-+$/g, "");
     };
+
+    // Reading progress bar logic
+    useEffect(() => {
+        const updateScrollProgress = () => {
+            const currentScrollY = window.scrollY;
+            const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = (currentScrollY / totalHeight) * 100;
+            setScrollProgress(progress);
+        };
+
+        window.addEventListener("scroll", updateScrollProgress);
+        return () => window.removeEventListener("scroll", updateScrollProgress);
+    }, []);
 
     // Fetch blog + latest blogs
     const fetchBlog = async () => {
@@ -104,7 +126,7 @@ export default function BlogSingle({ initialData, serverSlug }) {
                         .sort((a, b) => new Date(b.createdDate) - new Date(a.createdDate))
                         .slice(0, 5);
                     setLatestBlogs(sortedLatest);
-                } catch (e) {}
+                } catch (e) { }
             };
             fetchLatest();
         } else if (slug) {
@@ -152,6 +174,23 @@ export default function BlogSingle({ initialData, serverSlug }) {
         });
     };
 
+    const shareOnLinkedIn = () => {
+        const url = window.location.href;
+        window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`, '_blank');
+    };
+
+    const shareOnTwitter = () => {
+        const url = window.location.href;
+        const text = `Check out this interesting article: ${blog?.blogTitle}`;
+        window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, '_blank');
+    };
+
+    const shareOnWhatsApp = () => {
+        const url = window.location.href;
+        const text = `Check out this interesting article: ${blog?.blogTitle} ${url}`;
+        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+    };
+
     if (loading)
         return (
             <div className="singleblog-container">
@@ -169,9 +208,9 @@ export default function BlogSingle({ initialData, serverSlug }) {
                                 <Skeleton.Button active size="small" />
                             </div>
 
-                            <Skeleton.Image active style={{ width: "600px", height: 350, borderRadius: 10 }} />
+                            <Skeleton.Image active style={{ width: "100%", height: 450, borderRadius: 20 }} />
 
-                            <Skeleton active paragraph={{ rows: 8 }} style={{ marginTop: 30 }} />
+                            <Skeleton active paragraph={{ rows: 12 }} style={{ marginTop: 30 }} />
 
                         </div>
                     </div>
@@ -187,7 +226,7 @@ export default function BlogSingle({ initialData, serverSlug }) {
                             <div key={i} className="latest-item">
                                 <Skeleton.Image
                                     active
-                                    style={{ width: 90, height: 70, marginRight: 12 }}
+                                    style={{ width: 90, height: 70, marginRight: 12, borderRadius: 10 }}
                                 />
                                 <div style={{ flex: 1 }}>
                                     <Skeleton.Input active style={{ width: "90%" }} />
@@ -204,6 +243,8 @@ export default function BlogSingle({ initialData, serverSlug }) {
 
     return (
         <>
+            {/* Reading Progress Bar */}
+            <div className="reading-progress-bar" style={{ width: `${scrollProgress}%` }}></div>
 
             {!initialData && (
                 <SEO
@@ -242,200 +283,308 @@ export default function BlogSingle({ initialData, serverSlug }) {
             )}
             <Header />
 
-            <div className="singleblog-container">
-                <div className="singleblog-layout">
+            <div className="singleblog-page-wrapper">
+                <div className="singleblog-container">
+                    <div className="singleblog-layout">
 
-                    {/* ========== LEFT SIDE (MAIN BLOG) ========== */}
-                    <div className="singleblog-main">
-                        <div className="singleblog-card">
+                        {/* ========== LEFT SIDE (MAIN BLOG) ========== */}
+                        <div className="singleblog-main">
+                            <div className="singleblog-card-premium">
 
-                            {!editMode ? (
-                                <>
-                                    {/* Blog Header */}
-                                    <div className="singleblog-header">
-                                        <h1 className="singleblog-title">{blog.blogTitle}</h1>
+                                {!editMode ? (
+                                    <>
+                                        {/* Blog Header */}
+                                        <div className="singleblog-header-premium">
+                                            <nav className="breadcrumb-premium">
+                                                <span onClick={() => navigate('/')}>Home</span>
+                                                <span className="separator">/</span>
+                                                <span onClick={() => navigate('/blogs')}>Blogs</span>
+                                                <span className="separator">/</span>
+                                                <span className="current">Article</span>
+                                            </nav>
 
-                                        <div className="singleblog-info">
-                                            <span className="singleblog-meta-pill">✍ {blog.author || "Unknown"}</span>
-                                            <span className="singleblog-meta-pill">⏱ {blog.readingTime || "N/A"} read</span>
-                                            <span className="singleblog-meta-pill">📅 {blog.createdDate?.slice(0, 10)}</span>
-                                        </div>
-                                    </div>
+                                            <h1 className="singleblog-title-premium">{blog.blogTitle}</h1>
 
-                                    {/* Buttons */}
-                                    {loggedInUserId && (
-                                        <div className="singleblog-actions">
-                                            <Tooltip title="Edit blog">
-                                                <Edit
-                                                    size={24}
-                                                    onClick={() => setEditMode(true)}
-                                                    className="singleblog-edit-icon"
-                                                />
-                                            </Tooltip>
-
-                                            <Tooltip title="Delete blog">
-                                                <Trash
-                                                    size={24}
-                                                    onClick={handleDelete}
-                                                    className="singleblog-dlt-icon"
-                                                />
-                                            </Tooltip>
-                                        </div>
-                                    )}
-
-                                    {/* Blog Image */}
-                                    {blog.blogImage && (
-                                        <img
-                                            src={getImageUrl(blog.blogImage)}
-                                            alt="Blog"
-                                            className="singleblog-img"
-                                        />
-                                    )}
-
-                                    {/* Blog Description */}
-                                    <div
-                                        className="singleblog-description"
-                                        dangerouslySetInnerHTML={{
-                                            __html: blog.blogDescription,
-                                        }}
-                                    />
-                                </>
-
-                            ) : (
-                                <>
-                                    {/* EDIT MODE */}
-                                    <div style={{ width: 950, margin: "0 auto" }}>
-                                        <h2 className="addblog-title">Edit Blog</h2>
-
-                                        <div className="addblog-grid">
-                                            <input
-                                                type="text"
-                                                name="blogTitle"
-                                                placeholder="Blog Title *"
-                                                className="addblog-input"
-                                                value={form.blogTitle}
-                                                onChange={handleInput}
-                                            />
-
-                                            <input
-                                                type="text"
-                                                name="author"
-                                                placeholder="Author Name"
-                                                className="addblog-input"
-                                                value={form.author}
-                                                onChange={handleInput}
-                                            />
-
-                                            <input
-                                                type="text"
-                                                name="readingTime"
-                                                placeholder="Reading Time (e.g., 3 min)"
-                                                className="addblog-input"
-                                                value={form.readingTime}
-                                                onChange={handleInput}
-                                            />
+                                            <div className="singleblog-meta-premium">
+                                                <div className="author-details">
+                                                    <div className="author-avatar-premium">{blog.author?.[0] || 'A'}</div>
+                                                    <div className="author-info-text">
+                                                        <span className="author-name">{blog.author || "CareerFast Team"}</span>
+                                                        <span className="post-date">Published on {new Date(blog.createdDate || Date.now()).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</span>
+                                                    </div>
+                                                </div>
+                                                <div className="meta-stats">
+                                                    <div className="meta-stat-item">
+                                                        <ClockCircleOutlined />
+                                                        <span>{blog.readingTime || "5 min"} read</span>
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
 
-                                        <div style={{ marginBottom: 15 }}>
-                                            <textarea
-                                                style={{ width: "100%" }}
-                                                type="text"
-                                                name="overview"
-                                                placeholder="Short Overview *"
-                                                className="addblog-input"
-                                                value={form.overview}
-                                                onChange={handleInput}
-                                            />
-                                        </div>
+                                        {/* Actions for Admin (Only owner can edit/delete) */}
+                                        {loggedInUserId && blog.userId && loggedInUserId === blog.userId && (
+                                            <div className="singleblog-admin-actions">
+                                                <Tooltip title="Edit blog">
+                                                    <button className="admin-btn edit" onClick={() => setEditMode(true)}>
+                                                        <Edit size={16} /> Edit
+                                                    </button>
+                                                </Tooltip>
 
-                                        <div className="addblog-editor">
-                                            <ReactQuill
-                                                value={form.blogDescription}
-                                                onChange={(value) =>
-                                                    setForm({ ...form, blogDescription: value })
-                                                }
-                                                theme="snow"
-                                                placeholder="Write blog description..."
-                                            />
-                                        </div>
-
-                                        <label className="addblog-upload-label">Update Blog Image *</label><br />
-                                        <button className="addblog-file-input">
-                                            <Upload /> Upload Image
-                                            <input
-                                                className="upload_blog_img"
-                                                type="file"
-                                                accept="image/*"
-                                                onChange={(e) => {
-                                                    const file = e.target.files[0];
-                                                    if (!file) return;
-
-                                                    if (file.size > 700 * 1024) {
-                                                        return message.error("Image must be less than 700 KB");
-                                                    }
-
-                                                    const reader = new FileReader();
-                                                    reader.onloadend = () => {
-                                                        setForm({ ...form, blogImage: reader.result });
-                                                    };
-                                                    reader.readAsDataURL(file);
-                                                }}
-                                            />
-                                        </button><br />
-
-                                        {form.blogImage && (
-                                            <img
-                                                src={getImageUrl(form.blogImage)}
-                                                alt="Preview"
-                                                className="addblog-preview"
-                                            />
+                                                <Tooltip title="Delete blog">
+                                                    <button className="admin-btn delete" onClick={handleDelete}>
+                                                        <Trash size={16} /> Delete
+                                                    </button>
+                                                </Tooltip>
+                                            </div>
                                         )}
 
-                                        <div style={{ display: "flex", gap: 20, marginTop: 55, justifyContent: "end" }}>
-                                            <button className="edit-blog-btn" onClick={handleUpdate}>
-                                                Save Changes
-                                            </button>
+                                        {/* Blog Image */}
+                                        {blog.blogImage && (
+                                            <div className="singleblog-featured-image">
+                                                <img
+                                                    src={getImageUrl(blog.blogImage)}
+                                                    alt={blog.blogTitle}
+                                                    className="main-img"
+                                                />
+                                            </div>
+                                        )}
 
-                                            <button
-                                                className="singleblog-cancel-btn"
-                                                onClick={() => setEditMode(false)}
-                                            >
-                                                Cancel
-                                            </button>
+                                        {/* Blog Content */}
+                                        <div className="singleblog-content-wrapper">
+                                            {/* Sticky Share Sidebar (Inside Content for Desktop) */}
+                                            <div className="share-sidebar">
+                                                <div className="share-label">SHARE</div>
+                                                <div className="share-icons">
+                                                    <button onClick={shareOnLinkedIn} className="share-icon linkedin" title="Share on LinkedIn">
+                                                        <LinkedinOutlined />
+                                                    </button>
+                                                    <button onClick={shareOnTwitter} className="share-icon twitter" title="Share on Twitter">
+                                                        <TwitterOutlined />
+                                                    </button>
+                                                    <button onClick={shareOnWhatsApp} className="share-icon whatsapp" title="Share on WhatsApp">
+                                                        <WhatsAppOutlined />
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            <article className="singleblog-article">
+                                                <div
+                                                    className="blog-inner-content"
+                                                    dangerouslySetInnerHTML={{
+                                                        __html: blog.blogDescription,
+                                                    }}
+                                                />
+                                            </article>
                                         </div>
-                                    </div>
-                                </>
-                            )}
+
+                                        {/* Author Box at End */}
+                                        <div className="author-box-footer">
+                                            <div className="author-avatar-large">{blog.author?.[0] || 'C'}</div>
+                                            <div className="author-bio">
+                                                <h4>{blog.author || "CareerFast Team"}</h4>
+                                                <p>Passionate about helping individuals find their dream careers and stay updated with the latest industry trends. Follow CareerFast for more career advice and professional insights.</p>
+                                                <div className="author-socials">
+                                                    <a href="#"><LinkedinOutlined /></a>
+                                                    <a href="#"><TwitterOutlined /></a>
+                                                    <a href="#"><GlobalOutlined /></a>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Newsletter Signup in Blog */}
+                                        <div className="blog-newsletter-card">
+                                            <div className="newsletter-icon">
+                                                <SendOutlined />
+                                            </div>
+                                            <div className="newsletter-info">
+                                                <h3>Stay updated with CareerFast</h3>
+                                                <p>Get the latest career tips, job market insights, and professional growth strategies delivered to your inbox.</p>
+                                                <div className="newsletter-inline-form">
+                                                    <input type="email" placeholder="Your email address" />
+                                                    <button>Subscribe</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </>
+
+                                ) : (
+                                    <>
+                                        {/* EDIT MODE */}
+                                        <div className="edit-blog-container">
+                                            <h2 className="edit-title">Edit Blog Post</h2>
+
+                                            <div className="edit-grid">
+                                                <div className="input-group">
+                                                    <label>Blog Title</label>
+                                                    <input
+                                                        type="text"
+                                                        name="blogTitle"
+                                                        placeholder="Enter title..."
+                                                        className="edit-input"
+                                                        value={form.blogTitle}
+                                                        onChange={handleInput}
+                                                    />
+                                                </div>
+
+                                                <div className="input-group">
+                                                    <label>Author Name</label>
+                                                    <input
+                                                        type="text"
+                                                        name="author"
+                                                        placeholder="Enter author name..."
+                                                        className="edit-input"
+                                                        value={form.author}
+                                                        onChange={handleInput}
+                                                    />
+                                                </div>
+
+                                                <div className="input-group">
+                                                    <label>Reading Time</label>
+                                                    <input
+                                                        type="text"
+                                                        name="readingTime"
+                                                        placeholder="e.g. 5 min"
+                                                        className="edit-input"
+                                                        value={form.readingTime}
+                                                        onChange={handleInput}
+                                                    />
+                                                </div>
+                                            </div>
+
+                                            <div className="input-group full">
+                                                <label>Short Overview</label>
+                                                <textarea
+                                                    name="overview"
+                                                    placeholder="A brief summary of the blog..."
+                                                    className="edit-textarea"
+                                                    value={form.overview}
+                                                    onChange={handleInput}
+                                                />
+                                            </div>
+
+                                            <div className="input-group full">
+                                                <label>Content</label>
+                                                <div className="quill-editor-wrapper">
+                                                    <ReactQuill
+                                                        value={form.blogDescription}
+                                                        onChange={(value) =>
+                                                            setForm({ ...form, blogDescription: value })
+                                                        }
+                                                        theme="snow"
+                                                        placeholder="Write your amazing content here..."
+                                                    />
+                                                </div>
+                                            </div>
+
+                                            <div className="input-group full">
+                                                <label>Featured Image</label>
+                                                <div className="image-upload-zone">
+                                                    <button className="upload-trigger">
+                                                        <Upload size={20} /> Change Image
+                                                        <input
+                                                            className="hidden-file-input"
+                                                            type="file"
+                                                            accept="image/*"
+                                                            onChange={(e) => {
+                                                                const file = e.target.files[0];
+                                                                if (!file) return;
+
+                                                                if (file.size > 700 * 1024) {
+                                                                    return message.error("Image must be less than 700 KB");
+                                                                }
+
+                                                                const reader = new FileReader();
+                                                                reader.onloadend = () => {
+                                                                    setForm({ ...form, blogImage: reader.result });
+                                                                };
+                                                                reader.readAsDataURL(file);
+                                                            }}
+                                                        />
+                                                    </button>
+                                                    {form.blogImage && (
+                                                        <div className="image-preview-box">
+                                                            <img
+                                                                src={getImageUrl(form.blogImage)}
+                                                                alt="Preview"
+                                                            />
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </div>
+
+                                            <div className="edit-actions">
+                                                <button className="save-btn" onClick={handleUpdate}>
+                                                    Save Changes
+                                                </button>
+
+                                                <button
+                                                    className="cancel-btn"
+                                                    onClick={() => setEditMode(false)}
+                                                >
+                                                    Cancel
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </>
+                                )}
+                            </div>
                         </div>
-                    </div>
 
-                    {/* ========== RIGHT SIDE (LATEST BLOGS SIDEBAR) ========== */}
-                    <div className="singleblog-right">
-                        <h3 className="latest-title">Latest Blogs</h3>
+                        {/* ========== RIGHT SIDE (STICKY SIDEBAR) ========== */}
+                        <aside className="singleblog-sidebar">
+                            <div className="sticky-sidebar-content">
+                                <div className="sidebar-widget latest-blogs-widget">
+                                    <h3 className="widget-title">Latest Articles</h3>
+                                    <div className="latest-list">
+                                        {latestBlogs.map((item) => (
+                                            <div
+                                                key={item.id}
+                                                className="sidebar-blog-item"
+                                                onClick={() =>
+                                                    navigate(`/blog/${generateSlug(item.blogTitle)}`)
+                                                }
+                                            >
+                                                <div className="item-img">
+                                                    <img
+                                                        src={getImageUrl(item.blogImage)}
+                                                        alt=""
+                                                    />
+                                                </div>
+                                                <div className="item-info">
+                                                    <h4 className="item-title">{item.blogTitle}</h4>
+                                                    <span className="item-date">
+                                                        {new Date(item.createdDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <button className="view-all-btn" onClick={() => navigate('/blogs')}>View All Articles</button>
+                                </div>
 
-                        {latestBlogs.map((item) => (
-                            <div
-                                key={item.id}
-                                className="latest-item"
-                                onClick={() =>
-                                    navigate(`/blog/${generateSlug(item.blogTitle)}`)
-                                }
-                            >
-                                <img
-                                    src={getImageUrl(item.blogImage)}
-                                    alt=""
-                                    className="latest-thumb"
-                                />
-                                <div>
-                                    <h4 className="latest-head">{item.blogTitle}</h4>
-                                    <p className="latest-date">
-                                        {item.createdDate?.slice(0, 10)}
-                                    </p>
+                                <div className="sidebar-widget categories-widget">
+                                    <h3 className="widget-title">Top Categories</h3>
+                                    <div className="category-list">
+                                        <span className="cat-pill">Career Tips</span>
+                                        <span className="cat-pill">Interview Prep</span>
+                                        <span className="cat-pill">Resume Building</span>
+                                        <span className="cat-pill">Industry News</span>
+                                        <span className="cat-pill">Skills Development</span>
+                                    </div>
+                                </div>
+
+                                <div className="sidebar-widget ad-widget">
+                                    <div className="sidebar-promo">
+                                        <h4>Find Your Next Job</h4>
+                                        <p>Explore thousands of job opportunities across top companies.</p>
+                                        <button onClick={() => navigate('/jobs')}>Search Jobs</button>
+                                    </div>
                                 </div>
                             </div>
-                        ))}
-                    </div>
+                        </aside>
 
+                    </div>
                 </div>
             </div>
         </>

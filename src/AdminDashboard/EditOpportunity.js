@@ -523,7 +523,7 @@ const EditOpportunity = () => {
     const timeDiff = today - postedDate;
     const daysPassed = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
 
-    const totalActiveDays = 15;
+    const totalActiveDays = 355;
     const daysLeft = totalActiveDays - daysPassed;
     setCurrentPostId(job.id);
 

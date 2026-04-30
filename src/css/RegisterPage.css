@@ -76,7 +76,7 @@
 }
 
 .register-image-side img {
-  max-width: 85%;
+  max-width: 145%;
   height: auto;
   z-index: 2;
   filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.2));
@@ -84,14 +84,21 @@
 }
 
 @keyframes floatIllustration {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-20px); }
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-20px);
+  }
 }
 
 .join-title {
   font-family: 'Outfit', sans-serif !important;
   font-size: 36px !important;
-  font-weight: 800 !important;
+  font-weight: 600 !important;
   color: #1a202c !important;
   margin-bottom: 8px !important;
   letter-spacing: -0.5px;
@@ -215,9 +222,26 @@
   border-radius: 10px !important;
   height: 48px !important;
   border: 1px solid #e2e8f0 !important;
+  display: flex !important;
+  align-items: center !important;
 }
 
-.register-form-side .premium-input:focus {
+.register-form-side .premium-input .ant-select-selector {
+  height: 100% !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+.register-form-side .premium-input .ant-select-selection-placeholder,
+.register-form-side .premium-input .ant-select-selection-item {
+  line-height: 46px !important;
+}
+
+.register-form-side .premium-input:focus,
+.register-form-side .premium-input:focus-within {
   border-color: #5f2eea !important;
   box-shadow: 0 0 0 2px rgba(95, 46, 234, 0.1) !important;
 }
@@ -234,24 +258,24 @@
     border-radius: 0;
     box-shadow: none;
   }
-  
+
   .register-image-side {
     display: none;
   }
-  
+
   .register-form-side {
     padding: 30px 20px;
     min-height: auto;
   }
-  
+
   .form-grid-row {
     grid-template-columns: 1fr;
   }
-  
+
   .full-width-field {
     grid-column: span 1;
   }
-  
+
   .join-title {
     font-size: 28px !important;
   }

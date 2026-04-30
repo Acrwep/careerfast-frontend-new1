@@ -472,6 +472,7 @@ export default function WorkshopFilter() {
                   setLocationFilter("");
                   setDateFilter(null);
                   setSortBy("");
+                  message.info("Filters cleared");
                 }}
                 icon={<FcCancel />}
                 style={{

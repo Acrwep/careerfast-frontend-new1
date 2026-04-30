@@ -434,7 +434,7 @@ export default function AdminDashboard() {
     const diffDays = Math.floor(
       (currentDate - createdDate) / (1000 * 60 * 60 * 24)
     );
-    return diffDays <= 15;
+    return diffDays <= 355;
   });
 
   const expiredJobs = postDetails.filter((job) => {
@@ -443,7 +443,7 @@ export default function AdminDashboard() {
     const diffDays = Math.floor(
       (currentDate - createdDate) / (1000 * 60 * 60 * 24)
     );
-    return diffDays >= 15;
+    return diffDays >= 355;
   });
 
   return (
