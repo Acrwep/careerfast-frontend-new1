@@ -22,13 +22,14 @@ import {
     StarOutlined,
     EditOutlined,
     SolutionOutlined,
+    ClockCircleOutlined,
 } from "@ant-design/icons";
 import { message, Select, Row, Col } from "antd";
 import dynamic from "next/dynamic";
 const ParticlesBg = dynamic(() => import("particles-bg"), { ssr: false });
 
 import "../css/HomePage.css";
-import { getJobCategoryData, getJobPosts, getHomePageStats, getTrendingSearches } from "../ApiService/action";
+import { getJobCategoryData, getJobPosts, getHomePageStats, getTrendingSearches, getBlogs } from "../ApiService/action";
 import { getImageUrl } from "../utils/getImageUrl";
 import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
@@ -121,6 +122,7 @@ export default function HomePage() {
         totalApplications: 0
     });
     const [trendingSearches, setTrendingSearches] = useState([]);
+    const [recentBlogs, setRecentBlogs] = useState([]);
 
     useEffect(() => {
         fetchInitialData();
@@ -232,6 +234,11 @@ export default function HomePage() {
             const trendingRes = await getTrendingSearches();
             setTrendingSearches(trendingRes?.data?.data || []);
 
+            // Fetch Recent Blogs
+            const blogRes = await getBlogs();
+            const blogs = blogRes?.data || [];
+            setRecentBlogs(blogs.slice(0, 3));
+
         } catch (err) {
             console.error("Failed to fetch initial data", err);
         } finally {
@@ -282,6 +289,11 @@ export default function HomePage() {
         const experienceRequired = safeSlug(job.experience_required);
 
         return `/job-details/${jobNature}-${jobTitle}-${companyName}-${locationSlug}-${workplaceType}-${experienceType}-${experienceRequired}-${job.id}`;
+    };
+
+    const generateBlogUrl = (blog) => {
+        const slug = blog.blogTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+        return `/blog/${slug}`;
     };
 
     const rolesSliderRef = useRef(null);
@@ -1105,6 +1117,56 @@ export default function HomePage() {
                     </Row>
                 </div>
             </section>
+
+            {/* Recent Blogs Section */}
+            {recentBlogs.length > 0 && (
+                <section className="hp-blogs-section">
+                    <div className="hp-fresher-header">
+                        <h2 style={{ textAlign: "center" }}>Career Advice & Industry Insights</h2>
+                        <h3 style={{ textAlign: "center" }}>Stay ahead with the latest trends and tips</h3>
+                    </div>
+
+                    <div className="hp-blogs-grid">
+                        {recentBlogs.map((blog) => (
+                            <div
+                                key={blog.id}
+                                className="hp-blog-card"
+                                onClick={() => navigate(generateBlogUrl(blog))}
+                            >
+                                <div className="hp-blog-image">
+                                    <img
+                                        src={getImageUrl(blog.blogImage)}
+                                        alt={blog.blogTitle}
+                                        onError={(e) => e.target.src = "https://via.placeholder.com/400x250?text=CareerFast+Blog"}
+                                    />
+                                    <div className="hp-blog-date">
+                                        {new Date(blog.createdDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                                    </div>
+                                </div>
+                                <div className="hp-blog-content">
+                                    <div className="hp-blog-meta">
+                                        <ClockCircleOutlined /> {blog.readingTime || "5 min"} read
+                                    </div>
+                                    <h4 className="hp-blog-title">{blog.blogTitle}</h4>
+                                    <p className="hp-blog-excerpt">
+                                        {blog.overview?.substring(0, 100)}...
+                                    </p>
+                                    <div className="hp-blog-footer">
+                                        <span className="hp-blog-author">By {blog.author || "Team CareerFast"}</span>
+                                        <span className="hp-blog-link">Read More <RightOutlined style={{ fontSize: 10 }} /></span>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className="hp-view-all-container">
+                        <button className="hp-view-all-btn" onClick={() => navigate('/blogs')}>
+                            View All Articles <RightOutlined />
+                        </button>
+                    </div>
+                </section>
+            )}
 
             {/* Employer Banner Section */}
             <section className="hp-employer-section">
