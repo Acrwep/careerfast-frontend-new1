@@ -165,7 +165,7 @@ export default function Blogs() {
                         ) : (
                             <AnimatePresence mode="popLayout">
                                 {paginatedBlogs.map((tip, index) => (
-                                    <Col xs={24} sm={12} lg={8} key={tip._id || index}>
+                                    <Col xs={24} sm={12} lg={8} key={tip.id || index}>
                                         <motion.div
                                             variants={cardVariants}
                                             initial="hidden"

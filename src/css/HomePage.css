@@ -1020,6 +1020,7 @@
 
 .hp-prm-role-info {
   flex: 1;
+  min-width: 0;
 }
 
 .hp-prm-role-info h4 {
@@ -1028,6 +1029,9 @@
   color: #1e1e1e;
   margin: 0 0 2px 0;
   font-family: "Outfit", sans-serif !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .hp-prm-role-info p {

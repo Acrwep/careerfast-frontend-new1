@@ -3,6 +3,7 @@ import { getImageUrl } from "../utils/getImageUrl";
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "@/routing-shim";
 import SEO from "../Components/SEO/SEO";
+import { CommonToaster } from "../Common/CommonToaster";
 import { getBlogById, deleteBlog, updateBlog, getBlogs } from "../ApiService/action";
 import { message, Modal, Tooltip } from "antd";
 import {
@@ -30,6 +31,8 @@ export default function BlogSingle({ initialData, serverSlug }) {
     const [blog, setBlog] = useState(initialData || null);
     const [loading, setLoading] = useState(!initialData);
     const [editMode, setEditMode] = useState(false);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [deleteLoading, setDeleteLoading] = useState(false);
     const [scrollProgress, setScrollProgress] = useState(0);
     const loginDetails = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem("loginDetails")) : null;
     const loggedInUserId = loginDetails?.id;
@@ -146,33 +149,46 @@ export default function BlogSingle({ initialData, serverSlug }) {
     const handleUpdate = async () => {
         try {
             await updateBlog(blog.id, form);
-            message.success("Blog updated successfully!");
+            CommonToaster("Blog updated successfully! ✨", "success");
             setEditMode(false);
             fetchBlog();
         } catch {
-            message.error("Error updating blog");
+            CommonToaster("Error updating blog", "error");
         }
     };
 
     // Delete blog
-    const handleDelete = () => {
-        Modal.confirm({
-            title: "Delete Blog?",
-            content: "Are you sure you want to delete this blog?",
-            okType: "danger",
-            centered: true,
+    const handleDelete = async () => {
+        const blogId = blog?.id || blog?._id;
+        if (!blogId) return CommonToaster("Blog ID not found", "error");
 
-            onOk: async () => {
-                try {
-                    await deleteBlog(blog.id);
-                    message.success("Blog deleted");
+        setDeleteLoading(true);
+        console.log("Starting deletion for ID:", blogId);
+        try {
+            const res = await deleteBlog(blogId);
+            console.log("Delete response received:", res);
+
+            if (res && (res.status === 200 || res.status === 204)) {
+                CommonToaster("Blog deleted successfully 🗑️", "success");
+                setIsDeleteModalOpen(false);
+                setTimeout(() => {
                     navigate("/blogs");
-                } catch {
-                    message.error("Failed to delete blog");
-                }
-            },
-        });
+                }, 1000);
+            } else {
+                CommonToaster("Unexpected response from server", "error");
+            }
+        } catch (err) {
+            console.error("Delete process failed:", err);
+            const errorMsg = err.response?.data?.message || "Failed to delete blog. Please try again.";
+            CommonToaster(errorMsg, "error");
+        } finally {
+            setDeleteLoading(false);
+        }
     };
+
+
+
+
 
     const shareOnLinkedIn = () => {
         const url = window.location.href;
@@ -321,9 +337,14 @@ export default function BlogSingle({ initialData, serverSlug }) {
                                                 </div>
                                             </div>
                                         </div>
+                                        {blog.overview && (
+                                            <div className="singleblog-overview-premium">
+                                                {blog.overview}
+                                            </div>
+                                        )}
 
                                         {/* Actions for Admin (Only owner can edit/delete) */}
-                                        {loggedInUserId && blog.userId && loggedInUserId === blog.userId && (
+                                        {loggedInUserId && blog?.userId && Number(loggedInUserId) === Number(blog.userId) && (
                                             <div className="singleblog-admin-actions">
                                                 <Tooltip title="Edit blog">
                                                     <button className="admin-btn edit" onClick={() => setEditMode(true)}>
@@ -332,12 +353,14 @@ export default function BlogSingle({ initialData, serverSlug }) {
                                                 </Tooltip>
 
                                                 <Tooltip title="Delete blog">
-                                                    <button className="admin-btn delete" onClick={handleDelete}>
+                                                    <button className="admin-btn delete" onClick={() => setIsDeleteModalOpen(true)}>
                                                         <Trash size={16} /> Delete
                                                     </button>
                                                 </Tooltip>
+
                                             </div>
                                         )}
+
 
                                         {/* Blog Image */}
                                         {blog.blogImage && (
@@ -490,8 +513,8 @@ export default function BlogSingle({ initialData, serverSlug }) {
                                                                 const file = e.target.files[0];
                                                                 if (!file) return;
 
-                                                                if (file.size > 700 * 1024) {
-                                                                    return message.error("Image must be less than 700 KB");
+                                                                if (file.size > 1.5 * 1024 * 1024) {
+                                                                    return CommonToaster("Image must be less than 1.5 MB", "error");
                                                                 }
 
                                                                 const reader = new FileReader();
@@ -587,6 +610,21 @@ export default function BlogSingle({ initialData, serverSlug }) {
                     </div>
                 </div>
             </div>
+            {/* Delete Confirmation Modal */}
+            <Modal
+                title="Delete Blog?"
+                open={isDeleteModalOpen}
+                onOk={handleDelete}
+                onCancel={() => setIsDeleteModalOpen(false)}
+                okText="Yes, Delete"
+                cancelText="Cancel"
+                okType="danger"
+                centered
+                confirmLoading={deleteLoading}
+            >
+                <p>Are you sure you want to delete this blog? This action cannot be undone.</p>
+            </Modal>
         </>
     );
 }
+

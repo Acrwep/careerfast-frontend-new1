@@ -1,7 +1,7 @@
 'use client';
 import { getImageUrl } from "../utils/getImageUrl";
 import React, { useState } from "react";
-import { message } from "antd";
+import { CommonToaster } from "../Common/CommonToaster";
 import { addBlog } from "../ApiService/action";
 import ReactQuill from "react-quill-new";
 import "react-quill-new/dist/quill.snow.css";
@@ -17,6 +17,7 @@ export default function AddBlogs() {
         blogDescription: "",
         blogImage: "",
     });
+    const [loading, setLoading] = useState(false);
 
     const handleInput = (e) => {
         setForm({
@@ -32,8 +33,8 @@ export default function AddBlogs() {
     const handleImageUpload = (e) => {
         const file = e.target.files[0];
         if (!file) return;
-        if (file.size > 700 * 1024) {
-            message.error("Image size must be less than 700 KB");
+        if (file.size > 1.5 * 1024 * 1024) {
+            CommonToaster("Image size must be less than 1.5 MB", "error");
             return;
         }
         const reader = new FileReader();
@@ -45,40 +46,52 @@ export default function AddBlogs() {
 
 
     const handleSubmit = async () => {
-        if (!form.blogTitle || !form.blogDescription || !form.blogImage) {
-            return message.error("Please fill all required fields");
+        if (!form.blogTitle || !form.blogDescription || !form.blogImage || !form.overview) {
+            return CommonToaster("Please fill all required fields (*)", "warning");
         }
 
         const loginDetails = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem("loginDetails")) : null;
         const userId = loginDetails?.id;
 
+        if (!userId) {
+            return CommonToaster("User session not found. Please login again.", "error");
+        }
+
+        setLoading(true);
         try {
             const res = await addBlog({ ...form, userId });
-            message.success("Blog added successfully!");
+            if (res.status === 200) {
+                CommonToaster("Blog added successfully! 🚀", "success");
+                setForm({
+                    blogTitle: "",
+                    overview: "",
+                    author: "",
+                    readingTime: "",
+                    blogDescription: "",
+                    blogImage: "",
+                });
 
-            setForm({
-                blogTitle: "",
-                author: "",
-                readingTime: "",
-                blogDescription: "",
-                blogImage: "",
-            });
-
-            setTimeout(() => {
-                window.location.reload();
-            }, 200);
-
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1000);
+            } else {
+                CommonToaster(res.data?.message || "Error adding blog", "error");
+            }
         } catch (err) {
-            message.error("Error adding blog");
+            console.error("Add Blog Error:", err);
+            CommonToaster(err.response?.data?.message || "Error adding blog. Please try again.", "error");
+        } finally {
+            setLoading(false);
         }
     };
+
 
     return (
         <>
             <Header />
             <div className="addblog-container">
                 <div className="addblog-card">
-                    <h1 className="addblog-title">Create New Blog</h1>
+                    <h1 className="addblog-title">Create a New Post</h1>
 
                     <div className="addblog-grid">
                         <input
@@ -109,13 +122,12 @@ export default function AddBlogs() {
                         />
                     </div>
 
-                    <div style={{ marginBottom: 15 }}>
+                    <div style={{ marginBottom: 25 }}>
                         <textarea
-                            style={{ width: "100%" }}
-                            type="text"
                             name="overview"
-                            placeholder="Short Overview *"
+                            placeholder="Short Overview * (Appears on blog cards)"
                             className="addblog-input"
+                            style={{ minHeight: "100px", resize: "vertical" }}
                             value={form.overview}
                             onChange={handleInput}
                         />
@@ -126,35 +138,45 @@ export default function AddBlogs() {
                             value={form.blogDescription}
                             onChange={handleDescriptionChange}
                             theme="snow"
-                            placeholder="Write blog description..."
+                            placeholder="Write your blog content here... *"
                         />
                     </div>
 
-                    <label className="addblog-upload-label">Upload Blog Image *</label><br></br>
-                    <button className="addblog-file-input">
-                        <Upload /> Upload Image
-                        <input
-                            className="upload_blog_img"
-                            type="file"
-                            accept="image/*"
-                            onChange={handleImageUpload}
-                        />
-                    </button>
-                    <br />
+                    <div style={{ marginTop: 20 }}>
+                        <label className="addblog-upload-label">Featured Image *</label>
+                        <div className="addblog-file-input">
+                            <Upload size={20} /> 
+                            <span>{form.blogImage ? "Change Image" : "Upload Image"}</span>
+                            <input
+                                className="upload_blog_img"
+                                type="file"
+                                accept="image/*"
+                                onChange={handleImageUpload}
+                            />
+                        </div>
+                    </div>
+
                     {form.blogImage && (
-                        <img
-                            src={getImageUrl(form.blogImage)}
-                            alt="Preview"
-                            className="addblog-preview"
-                        />
+                        <div className="preview-container">
+                            <label className="addblog-upload-label">Preview</label>
+                            <img
+                                src={getImageUrl(form.blogImage)}
+                                alt="Preview"
+                                className="addblog-preview"
+                            />
+                        </div>
                     )}
 
-                    <button className="addblog-btn" onClick={handleSubmit}>
-                        Add Blog
+                    <button 
+                        className="addblog-btn" 
+                        onClick={handleSubmit}
+                        disabled={loading}
+                    >
+                        {loading ? "Posting Blog..." : "Publish Blog Post"}
                     </button>
                 </div>
             </div>
         </>
-
     );
 }
+
