@@ -46,7 +46,7 @@
   align-items: center;
   background: #fff;
   border-radius: 60px;
-  padding: 8px 10px 8px 24px;
+  padding: 8px 10px 8px 10px;
   max-width: 950px;
   margin: 0 auto 24px;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
@@ -909,23 +909,26 @@
   border-radius: 32px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 50px;
+  /* Fixed gap for reliability */
   width: 100%;
   min-height: 420px;
-  padding: 34px 40px;
+  padding: 40px;
   position: relative;
-  overflow: hidden;
+  overflow: visible;
+  /* Prevent clipping of buttons */
   margin: 0 auto;
 }
 
 .hp-prm-left {
-  flex: 0 0 35%;
-  /* Fixed width for left side */
+  flex: 0 0 320px;
+  /* Fixed width to accommodate illustration */
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  z-index: 2;
+  align-items: flex-start;
+  /* Better alignment for text */
+  text-align: left;
+  z-index: 1;
 }
 
 .hp-prm-illustration-container {
@@ -960,9 +963,8 @@
 
 .hp-prm-right {
   flex: 1;
-  margin-left: 40px;
   position: relative;
-  z-index: 3;
+  z-index: 1;
   min-width: 0;
   /* Critical for slider in flexbox */
 }
@@ -1151,7 +1153,7 @@
   }
 
   .hp-prm-next-btn {
-    right: -10px;
+    right: -24px;
   }
 }
 

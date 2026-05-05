@@ -2,10 +2,11 @@
 import { getImageUrl } from "../utils/getImageUrl";
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "@/routing-shim";
+import { motion } from "framer-motion";
 import SEO from "../Components/SEO/SEO";
 import { CommonToaster } from "../Common/CommonToaster";
 import { getBlogById, deleteBlog, updateBlog, getBlogs } from "../ApiService/action";
-import { message, Modal, Tooltip } from "antd";
+import { Modal, Tooltip } from "antd";
 import {
     ClockCircleOutlined,
     LinkedinOutlined,
@@ -18,10 +19,11 @@ import {
 import "../css/Blogs.css";
 import Header from "../Header/Header";
 import { Edit, Trash } from "lucide-react";
-import ReactQuill from "react-quill-new";
+import dynamic from 'next/dynamic';
+const ReactQuill = dynamic(() => import("react-quill-new"), { ssr: false });
 import "react-quill-new/dist/quill.snow.css";
 import { Upload } from "lucide-react";
-import { Skeleton } from "antd";
+import logo from "../images/careerfastlogofinal.png";
 
 export default function BlogSingle({ initialData, serverSlug }) {
     const { slug: clientSlug } = useParams();
@@ -29,7 +31,7 @@ export default function BlogSingle({ initialData, serverSlug }) {
     const navigate = useNavigate();
 
     const [blog, setBlog] = useState(initialData || null);
-    const [loading, setLoading] = useState(!initialData);
+    const [loading, setLoading] = useState(true);
     const [editMode, setEditMode] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [deleteLoading, setDeleteLoading] = useState(false);
@@ -54,6 +56,16 @@ export default function BlogSingle({ initialData, serverSlug }) {
             .replace(/^-+|-+$/g, "");
     };
 
+    // Helper function to clean and process blog content HTML
+    const processContent = (html) => {
+        if (!html) return "";
+        return html
+            .replace(/\u00AD/g, '')
+            .replace(/\u200B/g, '')
+            .replace(/&nbsp;/g, ' ')
+            .trim();
+    };
+
     // Reading progress bar logic
     useEffect(() => {
         const updateScrollProgress = () => {
@@ -76,7 +88,8 @@ export default function BlogSingle({ initialData, serverSlug }) {
             // Set latest blogs (sorted by date)
             const sortedLatest = blogs
                 .sort((a, b) => new Date(b.createdDate) - new Date(a.createdDate))
-                .slice(0, 5);
+                .slice(0, 5)
+                .map(b => ({ ...b, blogTitle: processContent(b.blogTitle) }));
 
             setLatestBlogs(sortedLatest);
 
@@ -92,7 +105,11 @@ export default function BlogSingle({ initialData, serverSlug }) {
 
             const res = await getBlogById(found.id);
 
-            setBlog(res.data);
+            setBlog({
+                ...res.data,
+                blogDescription: processContent(res.data.blogDescription),
+                blogTitle: processContent(res.data.blogTitle)
+            });
             setForm({
                 blogTitle: res.data.blogTitle,
                 overview: res.data.overview,
@@ -102,7 +119,10 @@ export default function BlogSingle({ initialData, serverSlug }) {
                 blogImage: res.data.blogImage,
             });
 
-            setLoading(false);
+            // Artificial delay to ensure the premium loader is seen and transition is smooth
+            setTimeout(() => {
+                setLoading(false);
+            }, 800);
         } catch (error) {
             console.error("Unable to fetch blog", error);
             setLoading(false);
@@ -111,7 +131,11 @@ export default function BlogSingle({ initialData, serverSlug }) {
 
     useEffect(() => {
         if (initialData) {
-            setBlog(initialData);
+            setBlog({
+                ...initialData,
+                blogDescription: processContent(initialData.blogDescription),
+                blogTitle: processContent(initialData.blogTitle)
+            });
             setForm({
                 blogTitle: initialData.blogTitle,
                 overview: initialData.overview,
@@ -120,6 +144,11 @@ export default function BlogSingle({ initialData, serverSlug }) {
                 blogDescription: initialData.blogDescription,
                 blogImage: initialData.blogImage,
             });
+
+            // Artificial delay to ensure the premium loader is seen and transition is smooth
+            setTimeout(() => {
+                setLoading(false);
+            }, 800);
             // Still fetch latest blogs
             const fetchLatest = async () => {
                 try {
@@ -127,7 +156,8 @@ export default function BlogSingle({ initialData, serverSlug }) {
                     const blogs = allBlogs.data || [];
                     const sortedLatest = blogs
                         .sort((a, b) => new Date(b.createdDate) - new Date(a.createdDate))
-                        .slice(0, 5);
+                        .slice(0, 5)
+                        .map(b => ({ ...b, blogTitle: processContent(b.blogTitle) }));
                     setLatestBlogs(sortedLatest);
                 } catch (e) { }
             };
@@ -207,54 +237,38 @@ export default function BlogSingle({ initialData, serverSlug }) {
         window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
     };
 
-    if (loading)
+    if (loading) {
         return (
-            <div className="singleblog-container">
-                <div className="singleblog-layout">
+            <div className="hp-loader-container">
+                <motion.div
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.5 }}
+                    className="hp-loader-content"
+                >
+                    <img src={getImageUrl(logo)} alt="CareerFast Logo" className="hp-loader-logo" />
 
-                    {/* LEFT SIDE SKELETON */}
-                    <div className="singleblog-main">
-                        <div className="singleblog-card">
-
-                            <Skeleton.Input active style={{ width: "80%", height: 40, marginBottom: 20 }} />
-
-                            <div style={{ display: "flex", gap: 10, marginBottom: 25 }}>
-                                <Skeleton.Button active size="small" />
-                                <Skeleton.Button active size="small" />
-                                <Skeleton.Button active size="small" />
-                            </div>
-
-                            <Skeleton.Image active style={{ width: "100%", height: 450, borderRadius: 20 }} />
-
-                            <Skeleton active paragraph={{ rows: 12 }} style={{ marginTop: 30 }} />
-
-                        </div>
-                    </div>
-
-                    {/* RIGHT SIDE SKELETON (LATEST BLOGS) */}
-                    <div className="singleblog-right">
-                        <Skeleton.Input
-                            active
-                            style={{ width: 150, height: 25, marginBottom: 20 }}
+                    <div className="hp-loader-dots">
+                        <motion.div
+                            className="hp-loader-dot"
+                            animate={{ y: [0, -10, 0] }}
+                            transition={{ duration: 0.6, repeat: Infinity, delay: 0 }}
                         />
-
-                        {[1, 2, 3, 4, 5].map((i) => (
-                            <div key={i} className="latest-item">
-                                <Skeleton.Image
-                                    active
-                                    style={{ width: 90, height: 70, marginRight: 12, borderRadius: 10 }}
-                                />
-                                <div style={{ flex: 1 }}>
-                                    <Skeleton.Input active style={{ width: "90%" }} />
-                                    <Skeleton.Input active style={{ width: "60%", marginTop: 10 }} />
-                                </div>
-                            </div>
-                        ))}
+                        <motion.div
+                            className="hp-loader-dot"
+                            animate={{ y: [0, -10, 0] }}
+                            transition={{ duration: 0.6, repeat: Infinity, delay: 0.2 }}
+                        />
+                        <motion.div
+                            className="hp-loader-dot"
+                            animate={{ y: [0, -10, 0] }}
+                            transition={{ duration: 0.6, repeat: Infinity, delay: 0.4 }}
+                        />
                     </div>
-
-                </div>
+                </motion.div>
             </div>
         );
+    }
     if (!blog) return <div className="singleblog-notfound">Blog not found</div>;
 
     return (

@@ -5,6 +5,7 @@ import { store } from "../Redux/store";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import { HelmetProvider } from "react-helmet-async";
 import { ToastContainer } from "react-toastify";
+import { App } from "antd";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { requestForToken, messaging } from "../firebase/fireBase";
@@ -115,7 +116,9 @@ export function Providers({ children }) {
     <HelmetProvider>
       <GoogleOAuthProvider clientId={CLIENT_ID}>
         <Provider store={store}>
-          {children}
+          <App>
+            {children}
+          </App>
           <ToastContainer
             position="top-right"
             autoClose={1500}

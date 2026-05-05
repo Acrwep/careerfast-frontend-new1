@@ -1,6 +1,8 @@
 'use client';
 import React, { useState, useEffect } from "react";
 import { useParams } from "@/routing-shim";
+import { motion } from "framer-motion";
+import { getImageUrl } from "../utils/getImageUrl";
 import {
   Row,
   Col,
@@ -39,21 +41,11 @@ import SEO from "../Components/SEO/SEO";
 import "../css/JobFilter.css";
 import "../css/ProfileDetailsPage.css";
 import "../css/naukri-job-details.css";
-
-// ✅ Dynamically generate tab list based on job type
-const getTabs = (jobType) => {
-  const tabs = ["Job Description"];
-  if (jobType !== "Scholarship") {
-    tabs.push("Additional Informations");
-  }
-  tabs.push("FAQs & Discussions");
-  return tabs;
-};
+import logo from "../images/careerfastlogofinal.png";
 
 const generateSlug = (text = "") =>
   String(text).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 
-// Helper function to convert currency code to symbol
 const getCurrencySymbol = (currencyCode) => {
   const currencyMap = {
     'INR': '₹',
@@ -65,6 +57,16 @@ const getCurrencySymbol = (currencyCode) => {
     'CAD': 'C$',
   };
   return currencyMap[currencyCode] || currencyCode;
+};
+
+// Helper function to clean and process job description HTML
+const processDescription = (html) => {
+  if (!html) return "";
+  return html
+    .replace(/\u00AD/g, '')
+    .replace(/\u200B/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .trim();
 };
 
 const transformJob = (job) => {
@@ -83,7 +85,7 @@ const transformJob = (job) => {
     company: job.company_name,
     logo: job.company_logo,
     created_date: job.created_at,
-    job_description: job.job_description,
+    job_description: processDescription(job.job_description),
     seo_description: job.seo_description,
     benefits: job.benefits,
     openings: job.openings,
@@ -138,7 +140,7 @@ export default function JobDetails({ initialData, serverSlug }) {
   const [isSaved, setIsSaved] = useState({});
   const [wishlistedJobs, setWishlistedJobs] = useState({});
   const [savedJobMap, setSavedJobMap] = useState({});
-  const [loading, setLoading] = useState(!initialData);
+  const [loading, setLoading] = useState(true);
 
   const { slug: clientSlug } = useParams();
   const slug = serverSlug || clientSlug;
@@ -149,7 +151,11 @@ export default function JobDetails({ initialData, serverSlug }) {
       const transformed = transformJob(initialData);
       setPostDetails([transformed]);
       setBackendJobs([initialData]);
-      setLoading(false);
+      // Artificial delay to ensure the premium loader is seen and transition is smooth
+      const timer = setTimeout(() => {
+        setLoading(false);
+      }, 800);
+      return () => clearTimeout(timer);
     } else if (jobId) {
       fetchJobs(jobId);
     }
@@ -403,16 +409,37 @@ export default function JobDetails({ initialData, serverSlug }) {
 
   if (loading) {
     return (
-      <>
-        <SEO title="Job Details" description="View job details on CareerFast." />
-        <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "100vh", background: "#fff" }}>
-          <Spin size="large" tip="Loading details...">
-            <div style={{ minHeight: '100px' }} />
-          </Spin>
-        </div>
-      </>
+      <div className="hp-loader-container">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.5 }}
+          className="hp-loader-content"
+        >
+          <img src={getImageUrl(logo)} alt="CareerFast Logo" className="hp-loader-logo" />
+
+          <div className="hp-loader-dots">
+            <motion.div
+              className="hp-loader-dot"
+              animate={{ y: [0, -10, 0] }}
+              transition={{ duration: 0.6, repeat: Infinity, delay: 0 }}
+            />
+            <motion.div
+              className="hp-loader-dot"
+              animate={{ y: [0, -10, 0] }}
+              transition={{ duration: 0.6, repeat: Infinity, delay: 0.2 }}
+            />
+            <motion.div
+              className="hp-loader-dot"
+              animate={{ y: [0, -10, 0] }}
+              transition={{ duration: 0.6, repeat: Infinity, delay: 0.4 }}
+            />
+          </div>
+        </motion.div>
+      </div>
     );
   }
+
 
   const job = postDetails[0];
 

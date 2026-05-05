@@ -1,112 +1,120 @@
 'use client';
-import React, { useState, useEffect } from "react";
-import { useParams } from "react-router-dom";
+import React, { useState } from "react";
 import Header from "../Header/Header";
 import Footer from "../Footer/Footer";
 import "../css/CourseSingle.css";
 import {
     FaCheckCircle,
-    FaClock,
-    FaAward,
     FaRocket,
     FaLaptopCode,
     FaChevronDown,
     FaChevronUp,
-    FaStar,
     FaCalendarAlt,
-    FaFileDownload,
     FaLightbulb,
     FaUsers,
-    FaMobileAlt,
     FaUserTie,
     FaFileAlt,
     FaWhatsapp,
     FaArrowRight,
-    FaHammer,
     FaTimesCircle,
     FaQuestionCircle,
-    FaShieldAlt,
     FaCertificate,
     FaComments,
     FaBriefcase,
-    FaBars,
     FaChartLine
 } from "react-icons/fa";
+import { useParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import SEO from "../Components/SEO/SEO";
+import logo from "../images/careerfastlogofinal.png";
+import { getImageUrl } from "../utils/getImageUrl";
 
 export default function CourseSingle() {
+    const params = useParams();
+    const { slug } = params;
     const [activeModule, setActiveModule] = useState(0);
+    const [courseData, setCourseData] = useState(null);
+    const [loading, setLoading] = useState(true);
 
-    // Dummy data for the Web Developer Launchpad
-    const courseData = {
-        title: "Web Developer Launchpad",
-        subtitle: "Serious about getting hired? Get everything you need to start applying.",
-        rating: 4.8,
-        students: "1,24,532+",
-        originalPrice: "3999",
-        discountedPrice: "3499",
-        offerExpiry: "4th May",
-        highlights: [
-            { icon: <FaCheckCircle />, text: "Learn the concepts", subtext: "Enough to start building" },
-            { icon: <FaCheckCircle />, text: "Build your profile", subtext: "ATS friendly resume + real-world project portfolio" },
-            { icon: <FaCheckCircle />, text: "Prepare for interviews", subtext: "Practice with AI tools" },
-            { icon: <FaCheckCircle />, text: "Start applying with confidence", subtext: "With priority visibility on Internshala" }
-        ],
-        curriculum: [
-            {
-                title: "Frontend Development with HTML, CSS & Bootstrap",
-                content: "Master the building blocks of the web. Learn to create responsive, beautiful layouts that work on all devices using modern CSS techniques and the Bootstrap framework."
-            },
-            {
-                title: "Backend Development with PHP & Node.js",
-                content: "Dive into server-side programming. Understand how to handle data, manage sessions, and build robust backends using popular technologies like PHP and Node.js."
-            },
-            {
-                title: "Master JavaScript for Interactive Web Apps",
-                content: "Learn the language of the web. From basics to advanced concepts like ES6, async/await, and DOM manipulation to create highly interactive user experiences."
-            },
-            {
-                title: "Build Dynamic Applications with React",
-                content: "Unlock the power of component-based architecture. Master React hooks, state management, and routing to build fast, scalable modern web applications."
-            },
-            {
-                title: "Database Management with SQL and MongoDB",
-                content: "Learn both relational and non-relational database systems. Understand how to design schemas, write complex queries, and manage data efficiently."
-            }
-        ],
-        projects: [
-            {
-                title: "Launch a Student Accommodation Platform",
-                desc: "Build and deploy a responsive website where users can explore listings, filter options, and send booking inquiries.",
-                icon: "🏠"
-            },
-            {
-                title: "Ship a Functional Shopping UI with React",
-                desc: "Create a polished e-commerce experience with product discovery, cart, and checkout flows using modern React architecture.",
-                icon: "🛒"
-            },
-            {
-                title: "Deploy a Data Analysis App",
-                desc: "Build a backend-powered application to manage data, run CRUD operations, and generate actionable insights.",
-                icon: "📊"
-            }
-        ],
-        reviews: [
-            {
-                name: "Yaswanth Mandapati",
-                role: "Placed in Amazon",
-                text: "I applied to Amazon and got the job! I wanted to get into tech but I was from an electrical background. I learned the skills, which came in handy in my interviews.",
-                img: "https://randomuser.me/api/portraits/men/32.jpg"
-            },
-            {
-                name: "Pankaj",
-                role: "Placed in Star Health",
-                text: "I had no idea how to enter the corporate world. Internshala guided me through the entire process, helping me build the right skills and confidence.",
-                img: "https://randomuser.me/api/portraits/men/44.jpg"
-            }
-        ]
+    // Default icons mapping for dynamic content
+    const iconMap = {
+        FaCheckCircle: <FaCheckCircle />,
+        FaLaptopCode: <FaLaptopCode />,
+        FaUserTie: <FaUserTie />,
+        FaComments: <FaComments />,
+        FaBriefcase: <FaBriefcase />,
+        FaLightbulb: <FaLightbulb />,
+        FaChartLine: <FaChartLine />,
+        FaRocket: <FaRocket />,
+        FaFileAlt: <FaFileAlt />,
+        FaWhatsapp: <FaWhatsapp />
     };
+
+    React.useEffect(() => {
+        const fetchCourse = async () => {
+            try {
+                const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/api/courses/${slug}`);
+                if (response.ok) {
+                    const data = await response.json();
+                    setCourseData(data);
+                } else {
+                    console.error("Failed to fetch course");
+                }
+            } catch (err) {
+                console.error("Error fetching course:", err);
+            } finally {
+                // Artificial delay for smooth transition
+                setTimeout(() => {
+                    setLoading(false);
+                }, 800);
+            }
+        };
+
+        if (slug) fetchCourse();
+    }, [slug]);
+
+    if (loading) {
+        return (
+            <div className="hp-loader-container">
+                <motion.div
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.5 }}
+                    className="hp-loader-content"
+                >
+                    <img src={getImageUrl(logo)} alt="CareerFast Logo" className="hp-loader-logo" />
+
+                    <div className="hp-loader-dots">
+                        <motion.div
+                            className="hp-loader-dot"
+                            animate={{ y: [0, -10, 0] }}
+                            transition={{ duration: 0.6, repeat: Infinity, delay: 0 }}
+                        />
+                        <motion.div
+                            className="hp-loader-dot"
+                            animate={{ y: [0, -10, 0] }}
+                            transition={{ duration: 0.6, repeat: Infinity, delay: 0.2 }}
+                        />
+                        <motion.div
+                            className="hp-loader-dot"
+                            animate={{ y: [0, -10, 0] }}
+                            transition={{ duration: 0.6, repeat: Infinity, delay: 0.4 }}
+                        />
+                    </div>
+                </motion.div>
+            </div>
+        );
+    }
+
+    if (!courseData) {
+        return <div className="not-found" style={{ padding: '100px', textAlign: 'center' }}>Course not found.</div>;
+    }
+
+    // Map content from database to the format used in UI
+    const content = courseData.content || {};
+    const hero = content.hero || {};
+    const highlights = hero.highlights || [];
+    const prices = hero.prices || { original: courseData.originalPrice, discounted: courseData.discountedPrice, expiry: courseData.offerExpiry };
 
     const toggleModule = (index) => {
         setActiveModule(activeModule === index ? null : index);
@@ -116,7 +124,7 @@ export default function CourseSingle() {
         <>
             <SEO
                 title={`${courseData.title} - CareerFast Trainings`}
-                description={courseData.subtitle}
+                description={courseData.description}
             />
             <Header />
 
@@ -132,12 +140,12 @@ export default function CourseSingle() {
                             >
                                 {courseData.title} 🚀
                             </motion.h1>
-                            <p className="hero-subtitle">{courseData.subtitle}</p>
+                            <p className="hero-subtitle">{hero.subtitle}</p>
 
                             <div className="hero-highlights-grid">
-                                {courseData.highlights.map((h, i) => (
+                                {highlights.map((h, i) => (
                                     <div key={i} className="hero-highlight-item">
-                                        <div className="h-check-icon">{h.icon}</div>
+                                        <div className="h-check-icon"><FaCheckCircle /></div>
                                         <div className="h-item-content">
                                             <span className="h-item-title">{h.text}</span>
                                             <span className="h-item-sub">{h.subtext}</span>
@@ -186,9 +194,9 @@ export default function CourseSingle() {
                                     </select>
                                 </div>
                                 <div className="form-pricing">
-                                    <span className="f-current">₹{courseData.discountedPrice}</span>
-                                    <span className="f-original">₹{courseData.originalPrice}</span>
-                                    <span className="f-valid">Valid till {courseData.offerExpiry}</span>
+                                    <span className="f-current">₹{prices.discounted}</span>
+                                    <span className="f-original">₹{prices.original}</span>
+                                    <span className="f-valid">Valid till {prices.expiry}</span>
                                 </div>
                                 <button className="form-enroll-btn">Enroll Now</button>
                                 <p className="form-terms">By enrolling, you agree to our <a href="#">Terms and Conditions</a>.</p>
@@ -216,92 +224,38 @@ export default function CourseSingle() {
                         <section className="section-card why-launchpad-section" id="learn">
                             <div className="section-header-centered">
                                 <span className="section-tag-light">CORE BENEFITS</span>
-                                <h2 className="section-title-large">Why this launchpad?</h2>
-                                <p className="section-desc">Everything you need to go from a beginner to a job-ready professional.</p>
+                                <h2 className="section-title-large">{content.benefits?.title || "Why this launchpad?"}</h2>
+                                <p className="section-desc">{content.benefits?.subtitle || "Everything you need to go from a beginner to a job-ready professional."}</p>
                             </div>
 
                             <div className="benefits-modern-grid">
-                                <motion.div className="benefit-modern-card">
-                                    <div className="b-icon-box orange-soft">
-                                        <FaLaptopCode />
-                                    </div>
-                                    <div className="b-content">
-                                        <h4>Learn the concepts</h4>
-                                        <p>Master industry-standard tools and technologies through hands-on practice.</p>
-                                    </div>
-                                </motion.div>
-
-                                <motion.div className="benefit-modern-card">
-                                    <div className="b-icon-box blue-soft">
-                                        <FaUserTie />
-                                    </div>
-                                    <div className="b-content">
-                                        <h4>Build your profile</h4>
-                                        <p>Create an ATS-friendly resume and a portfolio of real-world projects.</p>
-                                    </div>
-                                </motion.div>
-
-                                <motion.div className="benefit-modern-card">
-                                    <div className="b-icon-box green-soft">
-                                        <FaComments />
-                                    </div>
-                                    <div className="b-content">
-                                        <h4>Prepare for interviews</h4>
-                                        <p>Practice with AI-powered mock interviews and get instant feedback.</p>
-                                    </div>
-                                </motion.div>
-
-                                <motion.div className="benefit-modern-card">
-                                    <div className="b-icon-box purple-soft">
-                                        <FaBriefcase />
-                                    </div>
-                                    <div className="b-content">
-                                        <h4>Start applying</h4>
-                                        <p>Get priority visibility and start applying to top roles with confidence.</p>
-                                    </div>
-                                </motion.div>
-
-                                <motion.div className="benefit-modern-card">
-                                    <div className="b-icon-box yellow-soft">
-                                        <FaLightbulb />
-                                    </div>
-                                    <div className="b-content">
-                                        <h4>Doubt Clearing</h4>
-                                        <p>Get your technical doubts resolved quickly by industry experts.</p>
-                                    </div>
-                                </motion.div>
-
-                                <motion.div className="benefit-modern-card">
-                                    <div className="b-icon-box red-soft">
-                                        <FaChartLine />
-                                    </div>
-                                    <div className="b-content">
-                                        <h4>Career Mentorship</h4>
-                                        <p>1:1 guidance from mentors working at top tech companies.</p>
-                                    </div>
-                                </motion.div>
+                                {(content.benefits?.items || []).map((item, i) => (
+                                    <motion.div key={i} className="benefit-modern-card">
+                                        <div className={`b-icon-box ${['orange-soft', 'blue-soft', 'green-soft', 'purple-soft', 'yellow-soft', 'red-soft'][i % 6]}`}>
+                                            {iconMap[item.icon] || <FaLaptopCode />}
+                                        </div>
+                                        <div className="b-content">
+                                            <h4>{item.title}</h4>
+                                            <p>{item.desc}</p>
+                                        </div>
+                                    </motion.div>
+                                ))}
                             </div>
                         </section>
 
                         {/* Practice Interviews */}
                         <section className="section-card" id="practice">
                             <div className="practice-header">
-                                <h2 className="section-title"><FaUserTie /> Practice Interviews</h2>
-                                <p className="section-subtitle">Use AI tools to prepare and improve</p>
+                                <h2 className="section-title"><FaUserTie /> {content.practice?.title || "Practice Interviews"}</h2>
+                                <p className="section-subtitle">{content.practice?.subtitle || "Use AI tools to prepare and improve"}</p>
                             </div>
                             <div className="practice-features">
-                                <div className="p-feature">
-                                    <div className="p-dot"></div>
-                                    <span>Role & resume-customized questions, just like real interviews</span>
-                                </div>
-                                <div className="p-feature">
-                                    <div className="p-dot"></div>
-                                    <span>Personalised feedback on concepts & soft skills</span>
-                                </div>
-                                <div className="p-feature">
-                                    <div className="p-dot"></div>
-                                    <span>Ideal answers for every question</span>
-                                </div>
+                                {(content.practice?.features || []).map((feature, i) => (
+                                    <div key={i} className="p-feature">
+                                        <div className="p-dot"></div>
+                                        <span>{feature}</span>
+                                    </div>
+                                ))}
                             </div>
                         </section>
 
@@ -316,66 +270,33 @@ export default function CourseSingle() {
                                 >
                                     PRO FEATURE
                                 </motion.div>
-                                <h2 className="workflow-title">3x your chances of getting selected</h2>
-                                <p className="workflow-subtitle">Our automated workflow ensures you stand out at every stage of the hiring process.</p>
+                                <h2 className="workflow-title">{content.workflow?.title || "3x your chances of getting selected"}</h2>
+                                <p className="workflow-subtitle">{content.workflow?.subtitle || "Our automated workflow ensures you stand out."}</p>
                             </div>
 
                             <div className="workflow-container">
                                 <div className="workflow-line"></div>
                                 <div className="workflow-steps">
-                                    <motion.div
-                                        className="workflow-step"
-                                        whileHover={{ y: -5 }}
-                                        transition={{ type: "spring", stiffness: 300 }}
-                                    >
-                                        <div className="step-number">01</div>
-                                        <div className="step-card">
-                                            <div className="step-icon-wrapper resume-bg">
-                                                <FaFileAlt />
+                                    {(content.workflow?.steps || []).map((step, i) => (
+                                        <motion.div
+                                            key={i}
+                                            className="workflow-step"
+                                            whileHover={{ y: -5 }}
+                                            transition={{ type: "spring", stiffness: 300 }}
+                                        >
+                                            <div className="step-number">0{i + 1}</div>
+                                            <div className="step-card">
+                                                <div className={`step-icon-wrapper ${['resume-bg', 'alert-bg', 'rocket-bg'][i % 3]}`}>
+                                                    {iconMap[step.icon] || <FaFileAlt />}
+                                                </div>
+                                                <div className="step-content">
+                                                    <h4>{step.title}</h4>
+                                                    <p>{step.desc}</p>
+                                                    <span className="step-tag">{step.tag}</span>
+                                                </div>
                                             </div>
-                                            <div className="step-content">
-                                                <h4>AI Resume Builder</h4>
-                                                <p>Create an ATS-friendly resume that passes automated screenings with ease.</p>
-                                                <span className="step-tag">Step 1: Preparation</span>
-                                            </div>
-                                        </div>
-                                    </motion.div>
-
-                                    <motion.div
-                                        className="workflow-step"
-                                        whileHover={{ y: -5 }}
-                                        transition={{ type: "spring", stiffness: 300 }}
-                                    >
-                                        <div className="step-number">02</div>
-                                        <div className="step-card">
-                                            <div className="step-icon-wrapper alert-bg">
-                                                <FaWhatsapp />
-                                            </div>
-                                            <div className="step-content">
-                                                <h4>Priority Alerts</h4>
-                                                <p>Instant WhatsApp notifications when a role matches your profile perfectly.</p>
-                                                <span className="step-tag">Step 2: Discovery</span>
-                                            </div>
-                                        </div>
-                                    </motion.div>
-
-                                    <motion.div
-                                        className="workflow-step"
-                                        whileHover={{ y: -5 }}
-                                        transition={{ type: "spring", stiffness: 300 }}
-                                    >
-                                        <div className="step-number">03</div>
-                                        <div className="step-card">
-                                            <div className="step-icon-wrapper rocket-bg">
-                                                <FaRocket />
-                                            </div>
-                                            <div className="step-content">
-                                                <h4>Smart Feedback</h4>
-                                                <p>Get actionable AI-driven feedback to improve every single application.</p>
-                                                <span className="step-tag">Step 3: Optimization</span>
-                                            </div>
-                                        </div>
-                                    </motion.div>
+                                        </motion.div>
+                                    ))}
                                 </div>
                             </div>
                         </section>
@@ -384,7 +305,7 @@ export default function CourseSingle() {
                         <section className="section-card" id="curriculum">
                             <h2 className="section-title"><FaLaptopCode /> Curriculum</h2>
                             <div className="curriculum-list">
-                                {courseData.curriculum.map((module, index) => (
+                                {(content.curriculum || []).map((module, index) => (
                                     <div key={index} className={`curriculum-module ${activeModule === index ? 'active' : ''}`}>
                                         <div
                                             className="module-header"
@@ -417,7 +338,7 @@ export default function CourseSingle() {
                         <section className="section-card" id="projects">
                             <h2 className="section-title"><FaRocket /> Hands-on Projects</h2>
                             <div className="projects-grid">
-                                {courseData.projects.map((project, i) => (
+                                {(content.projects || []).map((project, i) => (
                                     <div key={i} className="project-card">
                                         <div className="project-icon">{project.icon}</div>
                                         <div className="project-details">
@@ -432,27 +353,21 @@ export default function CourseSingle() {
                         {/* Comparison Section (From User Image) */}
                         <section className="section-card" id="comparison">
                             <div className="comparison-header">
-                                <h2 className="section-title"><FaChartLine /> What changes after this program?</h2>
-                                <p className="section-subtitle">You don't just learn, you become ready to apply.</p>
+                                <h2 className="section-title"><FaChartLine /> {content.comparison?.title || "What changes after this program?"}</h2>
+                                <p className="section-subtitle">{content.comparison?.subtitle || "You don't just learn, you become ready to apply."}</p>
                             </div>
                             <div className="comparison-table">
                                 <div className="comp-col before">
                                     <div className="comp-head">Before joining</div>
-                                    <div className="comp-row"><FaTimesCircle className="icon-red" /> No idea where to start</div>
-                                    <div className="comp-row"><FaTimesCircle className="icon-red" /> No projects to show</div>
-                                    <div className="comp-row"><FaTimesCircle className="icon-red" /> Empty or basic resume</div>
-                                    <div className="comp-row"><FaTimesCircle className="icon-red" /> No interview practice</div>
-                                    <div className="comp-row"><FaTimesCircle className="icon-red" /> Applying blindly</div>
-                                    <div className="comp-row"><FaTimesCircle className="icon-red" /> Low confidence</div>
+                                    {(content.comparison?.before || []).map((text, i) => (
+                                        <div key={i} className="comp-row"><FaTimesCircle className="icon-red" /> {text}</div>
+                                    ))}
                                 </div>
                                 <div className="comp-col after">
                                     <div className="comp-head">After completing</div>
-                                    <div className="comp-row"><FaCheckCircle className="icon-green" /> Clear roadmap to follow</div>
-                                    <div className="comp-row"><FaCheckCircle className="icon-green" /> 3-5 real projects in your portfolio</div>
-                                    <div className="comp-row"><FaCheckCircle className="icon-green" /> Resume built with AI tools</div>
-                                    <div className="comp-row"><FaCheckCircle className="icon-green" /> Mock interviews with feedback</div>
-                                    <div className="comp-row"><FaCheckCircle className="icon-green" /> Better visibility on CareerFast</div>
-                                    <div className="comp-row"><FaCheckCircle className="icon-green" /> Ready to apply with confidence</div>
+                                    {(content.comparison?.after || []).map((text, i) => (
+                                        <div key={i} className="comp-row"><FaCheckCircle className="icon-green" /> {text}</div>
+                                    ))}
                                 </div>
                             </div>
                         </section>
@@ -462,28 +377,38 @@ export default function CourseSingle() {
                             <h2 className="section-title"><FaCertificate /> Get Certified</h2>
                             <div className="certificate-layout">
                                 <div className="cert-text">
-                                    <h3>Professional Certification</h3>
-                                    <p>Boost your resume with a verified certificate from CareerFast. Showcase your skills to top employers and gain a competitive edge in the job market.</p>
+                                    <h3>{content.certification?.title || "Professional Certification"}</h3>
+                                    <p>{content.certification?.description || "Boost your resume with a verified certificate from CareerFast. Showcase your skills to top employers and gain a competitive edge in the job market."}</p>
                                     <ul className="cert-features">
-                                        <li><FaCheckCircle /> Shareable on LinkedIn & Resumes</li>
-                                        <li><FaCheckCircle /> Verified Credential ID</li>
-                                        <li><FaCheckCircle /> Recognized by Top Tech Companies</li>
+                                        {(content.certification?.features || [
+                                            "Shareable on LinkedIn & Resumes",
+                                            "Verified Credential ID",
+                                            "Recognized by Top Tech Companies"
+                                        ]).map((feature, i) => (
+                                            <li key={i}><FaCheckCircle /> {feature}</li>
+                                        ))}
                                     </ul>
                                 </div>
                                 <div className="cert-preview">
-                                    <div className="cert-mockup">
-                                        <div className="cert-header">CERTIFICATE OF TRAINING</div>
-                                        <div className="cert-body">
-                                            <p className="cert-small">This is to certify that</p>
-                                            <h4 className="cert-name">YOUR NAME</h4>
-                                            <p className="cert-small">has successfully completed the</p>
-                                            <h5 className="cert-course">Web Developer Launchpad</h5>
-                                            <div className="cert-footer">
-                                                <div className="cert-sign">CareerFast</div>
-                                                <div className="cert-stamp">Verified</div>
+                                    {content.certification?.certificateImage ? (
+                                        <div className="cert-image-wrapper">
+                                            <img src={content.certification.certificateImage} alt="Professional Certificate" className="cert-uploaded-image" />
+                                        </div>
+                                    ) : (
+                                        <div className="cert-mockup">
+                                            <div className="cert-header">CERTIFICATE OF TRAINING</div>
+                                            <div className="cert-body">
+                                                <p className="cert-small">This is to certify that</p>
+                                                <h4 className="cert-name">YOUR NAME</h4>
+                                                <p className="cert-small">has successfully completed the</p>
+                                                <h5 className="cert-course">{courseData.title}</h5>
+                                                <div className="cert-footer">
+                                                    <div className="cert-sign">CareerFast</div>
+                                                    <div className="cert-stamp">Verified</div>
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
+                                    )}
                                 </div>
                             </div>
                         </section>
@@ -492,12 +417,7 @@ export default function CourseSingle() {
                         <section className="section-card" id="faq">
                             <h2 className="section-title"><FaQuestionCircle /> Frequently Asked Questions</h2>
                             <div className="faq-list">
-                                {[
-                                    { q: "Is this course suitable for beginners?", a: "Yes, this course starts from the absolute basics and takes you to an advanced level. No prior coding experience is required." },
-                                    { q: "Will I get placement assistance?", a: "Absolutely! We provide resume building tools, mock interviews, and priority access to jobs and internships on our platform." },
-                                    { q: "How long is the course access?", a: "You will have lifetime access to the course content and all future updates." },
-                                    { q: "Is there a refund policy?", a: "Yes, we offer a 7-day money-back guarantee if you're not satisfied with the course." }
-                                ].map((faq, i) => (
+                                {(content.faqs || []).map((faq, i) => (
                                     <div key={i} className={`faq-item ${activeModule === `faq-${i}` ? 'active' : ''}`}>
                                         <div className="faq-question" onClick={() => toggleModule(`faq-${i}`)}>
                                             <span>{faq.q}</span>
@@ -515,7 +435,7 @@ export default function CourseSingle() {
                         <section className="section-card" id="reviews">
                             <h2 className="section-title"><FaUsers /> Success Stories</h2>
                             <div className="reviews-container">
-                                {courseData.reviews.map((review, i) => (
+                                {(content.reviews || []).map((review, i) => (
                                     <div key={i} className="review-card">
                                         <div className="review-header">
                                             <img src={review.img} alt={review.name} className="reviewer-img" />
@@ -537,28 +457,21 @@ export default function CourseSingle() {
                         <div className="sticky-pricing-card">
                             <div className="pricing-header">
                                 <div className="price-container">
-                                    <span className="current-price">₹{courseData.discountedPrice}</span>
-                                    <span className="original-price">₹{courseData.originalPrice}</span>
-                                    <span className="discount-tag">12% OFF</span>
+                                    <span className="current-price">₹{prices.discounted}</span>
+                                    <span className="original-price">₹{prices.original}</span>
+                                    <span className="discount-tag">OFFER</span>
                                 </div>
                                 <div className="offer-expiry">
-                                    <FaCalendarAlt /> Valid till {courseData.offerExpiry}
+                                    <FaCalendarAlt /> Valid till {prices.expiry}
                                 </div>
                                 <button className="enroll-btn">Enroll Now</button>
                             </div>
                             <div className="card-benefits">
-                                <div className="benefit-item">
-                                    <FaCheckCircle /> <span>Placement Assistance</span>
-                                </div>
-                                <div className="benefit-item">
-                                    <FaCheckCircle /> <span>8-week intense training</span>
-                                </div>
-                                <div className="benefit-item">
-                                    <FaCheckCircle /> <span>Certificate of Training</span>
-                                </div>
-                                <div className="benefit-item">
-                                    <FaCheckCircle /> <span>Hands-on Projects</span>
-                                </div>
+                                {(prices.benefits || ["Placement Assistance", "8-week intense training", "Certificate of Training", "Hands-on Projects"]).map((benefit, i) => (
+                                    <div key={i} className="benefit-item">
+                                        <FaCheckCircle /> <span>{benefit}</span>
+                                    </div>
+                                ))}
                             </div>
                         </div>
                     </div>
@@ -569,8 +482,8 @@ export default function CourseSingle() {
             {/* Mobile Floating Bar */}
             <div className="mobile-enroll-bar">
                 <div className="mobile-price-info">
-                    <div className="m-price">₹{courseData.discountedPrice}</div>
-                    <div className="m-offer">Valid till {courseData.offerExpiry}</div>
+                    <div className="m-price">₹{prices.discounted}</div>
+                    <div className="m-offer">Valid till {prices.expiry}</div>
                 </div>
                 <button className="m-enroll-btn">Enroll Now <FaArrowRight /></button>
             </div>
