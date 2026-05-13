@@ -36,9 +36,20 @@ export default function BlogSingle({ initialData, serverSlug }) {
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [deleteLoading, setDeleteLoading] = useState(false);
     const [scrollProgress, setScrollProgress] = useState(0);
-    const loginDetails = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem("loginDetails")) : null;
-    const loggedInUserId = loginDetails?.id;
+    const [loginDetails, setLoginDetails] = useState(null);
     const [latestBlogs, setLatestBlogs] = useState([]);
+
+    useEffect(() => {
+        const stored = localStorage.getItem("loginDetails");
+        const token = localStorage.getItem("AccessToken");
+        if (stored && token && stored !== "undefined" && stored !== "null") {
+            try {
+                setLoginDetails(JSON.parse(stored));
+            } catch (e) {
+                setLoginDetails(null);
+            }
+        }
+    }, []);
 
     const [form, setForm] = useState({
         blogTitle: "",
@@ -177,8 +188,12 @@ export default function BlogSingle({ initialData, serverSlug }) {
 
     // Update blog
     const handleUpdate = async () => {
+        if (!loginDetails || !blog?.userId || Number(loginDetails.id) !== Number(blog.userId)) {
+            CommonToaster("You are not authorized to edit this blog", "error");
+            return;
+        }
         try {
-            await updateBlog(blog.id, form);
+            await updateBlog(blog.id, { ...form, userId: loginDetails.id });
             CommonToaster("Blog updated successfully! ✨", "success");
             setEditMode(false);
             fetchBlog();
@@ -192,10 +207,15 @@ export default function BlogSingle({ initialData, serverSlug }) {
         const blogId = blog?.id || blog?._id;
         if (!blogId) return CommonToaster("Blog ID not found", "error");
 
+        if (!loginDetails || !blog?.userId || Number(loginDetails.id) !== Number(blog.userId)) {
+            CommonToaster("You are not authorized to delete this blog", "error");
+            return;
+        }
+
         setDeleteLoading(true);
         console.log("Starting deletion for ID:", blogId);
         try {
-            const res = await deleteBlog(blogId);
+            const res = await deleteBlog(blogId, loginDetails.id);
             console.log("Delete response received:", res);
 
             if (res && (res.status === 200 || res.status === 204)) {
@@ -358,7 +378,7 @@ export default function BlogSingle({ initialData, serverSlug }) {
                                         )}
 
                                         {/* Actions for Admin (Only owner can edit/delete) */}
-                                        {loggedInUserId && blog?.userId && Number(loggedInUserId) === Number(blog.userId) && (
+                                        {loginDetails && loginDetails.id && blog?.userId && Number(loginDetails.id) === Number(blog.userId) && (
                                             <div className="singleblog-admin-actions">
                                                 <Tooltip title="Edit blog">
                                                     <button className="admin-btn edit" onClick={() => setEditMode(true)}>
@@ -579,7 +599,7 @@ export default function BlogSingle({ initialData, serverSlug }) {
                                                 key={item.id}
                                                 className="sidebar-blog-item"
                                                 onClick={() =>
-                                                    navigate(`/blog/${generateSlug(item.blogTitle)}`)
+                                                    window.open(`/blog/${generateSlug(item.blogTitle)}`, '_blank')
                                                 }
                                             >
                                                 <div className="item-img">

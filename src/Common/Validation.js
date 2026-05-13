@@ -1,121 +1,86 @@
 'use client';
 const nameRegex = /^[A-Za-z0-9\s.'\-&,/()@#%*!-'"?|{};:]+$/;
-const orgNameRegex = /^[a-zA-Z]+(?: [a-zA-Z]+)*$/;
+const orgNameRegex = /^[A-Za-z0-9\s.'\-&,/()@#%*!-'"?|{};:]+$/;
 const phoneRegex = /^[6-9]\d{9}$/;
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const officialEmailRegex =
-  /^[a-zA-Z0-9._%+-]+@(?!(gmail\.com$))[a-zA-Z0-9-]{2,}\.[a-zA-Z]{2,}$/;
+  /^[a-zA-Z0-9._%+-]+@(?!(gmail\.com$))[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d@$!%*#?&]{6,}$/;
 const pincodeRegex = /^[A-Za-z0-9\s\-]{3,10}$/;
 
 export const nameValidator = (name) => {
-  let error = "";
-  if (!name || name.length <= 0) {
-    error = " is required ";
-  } else if (!nameRegex.test(name) || name.length < 1) {
-    error = " is not valid ";
-  }
-  return error;
+  if (!name || name.trim().length === 0) return "Name is required.";
+  if (!nameRegex.test(name)) return "Invalid name format.";
+  return "";
 };
 
 export const descriptionValidator = (text) => {
-  let error = "";
   const trimmed = text?.trim();
-
-  if (!trimmed || trimmed.length === 0) {
-    error = "Description is required.";
-  } else if (trimmed.length < 10) {
-    error = "Description must be at least 10 characters.";
-  } else if (/^\d+$/.test(trimmed)) {
-    error = "Description cannot be only numbers.";
-  }
-
-  return error;
+  if (!trimmed || trimmed.length === 0) return "Description is required.";
+  if (trimmed.length < 10) return "Description must be at least 10 characters.";
+  if (/^\d+$/.test(trimmed)) return "Description cannot be only numbers.";
+  return "";
 };
 
 export const orgTypeValidation = (orgType) => {
-  if (!orgType || orgType.length <= 0) {
-    return " is required ";
-  } else {
-    return "";
-  }
+  if (!orgType || orgType.length <= 0) return "Organization type is required.";
+  return "";
 };
 
 export const orgNameValidation = (orgName) => {
-  let error = "";
-  if (!orgName || orgName.length <= 0) error = " is required ";
-  else if (!orgNameRegex.test(orgName) || orgName.length < 3)
-    error = " is not valid ";
-  return error;
+  if (!orgName || orgName.trim().length === 0) return "Organization name is required.";
+  if (!orgNameRegex.test(orgName) || orgName.length < 3) return "Invalid organization name.";
+  return "";
 };
 
 export const phoneValidation = (number) => {
-  let error = "";
-  if (!number || number.trim() === "") return " is required.";
-  if (!phoneRegex.test(number)) return " must be in 10-digit.";
-  return error;
+  if (!number || number.trim() === "") return "Phone number is required.";
+  if (!phoneRegex.test(number)) return "Please enter a valid 10-digit phone number.";
+  return "";
 };
 
 export const emailValidator = (email) => {
-  let error = "";
-  if (!email || email.trim() === "") return " is required.";
-  if (!emailRegex.test(email)) return " is not valid";
-  return error;
+  if (!email || email.trim() === "") return "Email address is required.";
+  if (!emailRegex.test(email)) return "Please enter a valid email address.";
+  return "";
 };
 
 export const officialEmailValidator = (officialEmail) => {
-  let error = "";
-  if (!officialEmail || officialEmail.trim() === "") return " is required.";
-  if (!officialEmailRegex.test(officialEmail)) return " is not valid";
-  return error;
+  if (!officialEmail || officialEmail.trim() === "") return "Official email is required.";
+  if (!officialEmailRegex.test(officialEmail)) return "Please enter a valid official email.";
+  return "";
 };
 
 export const passwordValidator = (password) => {
-  let error = "";
-  if (!password || password.trim() === "") return " is required.";
+  if (!password || password.trim() === "") return "Password is required.";
   if (!passwordRegex.test(password))
-    return " must be at least 6 characters, including a letter and a number.";
-  return error;
+    return "Password must be at least 6 characters with a letter and a number.";
+  return "";
 };
 
 export const confirmPasswordValidation = (password, confirmPassword) => {
-  let error = "";
-  if (!confirmPassword || confirmPassword.trim() === "") {
-    return " is required.";
-  }
-  if (password !== confirmPassword) {
-    return " do not match.";
-  }
-  return error;
+  if (!confirmPassword || confirmPassword.trim() === "") return "Please confirm your password.";
+  if (password !== confirmPassword) return "Passwords do not match.";
+  return "";
 };
 
 export const pincodeValidator = (pincode) => {
-  let error = "";
-  if (!pincode || pincode.length <= 0) error = " is required ";
-  else if (!pincodeRegex.test(pincode) || pincode.length < 3)
-    error = " is not valid ";
-  return error;
+  if (!pincode || pincode.trim().length === 0) return "Pincode is required.";
+  if (!pincodeRegex.test(pincode) || pincode.length < 3) return "Invalid pincode.";
+  return "";
 };
 
 export const selectValidator = (selectValue) => {
-  if (!selectValue || selectValue.length <= 0) {
-    return " is required ";
-  } else {
-    return "";
-  }
+  if (!selectValue) return "Selection is required.";
+  return "";
 };
 
 export const genderValidator = (genderValue) => {
-  if (!genderValue || genderValue.trim().length === 0) {
-    return "Gender is required.";
-  }
+  if (!genderValue || genderValue.trim().length === 0) return "Gender is required.";
   return "";
 };
 
 export const userTypeValidator = (userTypeValue) => {
-  if (!userTypeValue || userTypeValue.length <= 0) {
-    return "User type is required.";
-  }
+  if (!userTypeValue || userTypeValue.length <= 0) return "User type is required.";
   return "";
 };
-

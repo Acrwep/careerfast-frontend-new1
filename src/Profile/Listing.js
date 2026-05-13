@@ -431,7 +431,8 @@ export default function ListingDashboard() {
                                       if (item.job_nature === "Internship") basePath = "/internship-details";
                                       if (item.job_nature === "Scholarship") basePath = "/scholarship-details";
 
-                                      navigate(`${basePath}/${jobNature}-${jobTitle}-${companyName}-${locationSlug}-${workplaceType}-${experienceType}-${experienceRequired}-${item.id}`);
+                                      const finalUrl = `${basePath}/${jobNature}-${jobTitle}-${companyName}-${locationSlug}-${workplaceType}-${experienceType}-${experienceRequired}-${item.id}`;
+                                      window.open(finalUrl, "_blank");
                                     }
                                   }}
                                 />

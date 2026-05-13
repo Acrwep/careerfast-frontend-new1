@@ -1,7 +1,7 @@
 'use client';
 import React from "react";
 import { Form, Input } from "antd";
-const { Password } = Input;
+
 export default function CommonPasswordField({
   label,
   mandatory,
@@ -20,17 +20,10 @@ export default function CommonPasswordField({
     <div className="commonpassfield">
       <Form.Item
         layout="vertical"
-        help={error}
-        label={<span style={{ fontWeight: 500 }}>{label}</span>}
+        label={<span className="input-label">{mandatory && <span className="required-mark">*</span>}{label}</span>}
         name={name}
-        rules={[
-          {
-            required: mandatory,
-          },
-          {
-            min: min,
-          },
-        ]}
+        // Removed rules and help to prevent duplicate error UI
+        style={{ marginBottom: 0 }}
       >
         <Input.Password
           prefix={prefix}
@@ -41,14 +34,9 @@ export default function CommonPasswordField({
           onChange={onChange}
         />
       </Form.Item>
-      <div
-        className={
-          error ? "show-premium-input-error" : "hide-premium-input-error"
-        }
-      >
-        <p style={{ color: "red" }}>{label + error}</p>
+      <div className={error ? "show-premium-input-error" : "hide-premium-input-error"}>
+        {error && <p className="premium-error-text">{error}</p>}
       </div>
     </div>
   );
 }
-

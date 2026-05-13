@@ -176,7 +176,7 @@ export default function Blogs() {
                                             className="blog-card-outer"
                                         >
                                             <Card
-                                                onClick={() => navigate(`/blog/${generateSlug(tip.blogTitle)}`)}
+                                                onClick={() => window.open(`/blog/${generateSlug(tip.blogTitle)}`, '_blank')}
                                                 className="premium-blog-card"
                                                 cover={
                                                     <div className="blog-image-wrapper">
@@ -190,7 +190,7 @@ export default function Blogs() {
                                                         </div>
                                                     </div>
                                                 }
-                                                bordered={false}
+                                                variant="borderless"
                                             >
                                                 <div className="blog-card-body">
                                                     <div className="blog-meta">

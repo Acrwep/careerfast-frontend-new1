@@ -666,18 +666,9 @@ export default function HomePage() {
                                 <div key={job.id}>
                                     <div onClick={(e) => {
                                         e.preventDefault();
-                                        navigate(generateJobDetailsUrl(job));
+                                        window.open(generateJobDetailsUrl(job), "_blank");
                                     }} className="hp-fresher-card">
-                                        <div className="hp-card-tag" style={{ color: 'green' }}>
-                                            <ThunderboltFilled style={{ fontSize: 10 }} />
-                                            Actively hiring
-                                        </div>
-
-                                        <h4 className="hp-card-title">{job.job_title}</h4>
-                                        <div className="hp-card-company">
-                                            <div className="hp-company-text">
-                                                <span className="hp-company-name-text">{job.company_name}</span>
-                                            </div>
+                                        <div className="hp-company-violet-box">
                                             <div className="hp-company-logo-wrapper">
                                                 <img
                                                     src={getImageUrl(job.company_logo)}
@@ -685,7 +676,46 @@ export default function HomePage() {
                                                     onError={(e) => e.target.src = "https://via.placeholder.com/100?text=Logo"}
                                                 />
                                             </div>
+
+                                            <div className="hp-card-tag" style={{ color: 'green' }}>
+                                                <ThunderboltFilled style={{ fontSize: 10 }} />
+                                                Actively hiring
+                                            </div>
                                         </div>
+                                        <h4 className="hp-card-title">{job.job_title}</h4>
+                                        <div className="hp-card-company">
+                                            <div className="hp-company-text">
+                                                <span className="hp-company-name-text">{job.company_name}</span>
+                                            </div>
+                                        </div>
+
+                                        {/* <div className="hp-card-specs">
+                                            {job.workplace_type && (
+                                                <div className="hp-spec-item">
+                                                    <HomeOutlined style={{ fontSize: '14px' }} />
+                                                    <span>{Array.isArray(job.workplace_type) ? job.workplace_type[0] : job.workplace_type}</span>
+                                                </div>
+                                            )}
+                                            {job.experience_required && (
+                                                <div className="hp-spec-item">
+                                                    <ClockCircleOutlined style={{ fontSize: '14px' }} />
+                                                    <span>{Array.isArray(job.experience_required) ? job.experience_required.join(", ") : job.experience_required}</span>
+                                                </div>
+                                            )}
+                                        </div> */}
+
+                                        {job.skills && job.skills.length > 0 && (
+                                            <div className="hp-card-skills">
+                                                <div className="hp-skills-track">
+                                                {job.skills.map((skill, idx) => (
+                                                    <span key={idx} className="hp-skill-tag">{skill}</span>
+                                                ))}
+                                                {job.skills.map((skill, idx) => (
+                                                    <span key={`dup-${idx}`} className="hp-skill-tag">{skill}</span>
+                                                ))}
+                                                </div>
+                                            </div>
+                                        )}
 
                                         <div className="hp-card-meta">
                                             <div className="hp-card-meta-item">
@@ -710,9 +740,10 @@ export default function HomePage() {
                                             <a
                                                 href={generateJobDetailsUrl(job)}
                                                 className="hp-card-link"
+                                                target="_blank"
+                                                rel="noopener noreferrer"
                                                 onClick={(e) => {
-                                                    e.preventDefault();
-                                                    navigate(generateJobDetailsUrl(job));
+                                                    // Allow standard browser behavior for target="_blank"
                                                 }}
                                             >
                                                 View details &gt;
@@ -758,18 +789,9 @@ export default function HomePage() {
                                 <div key={job.id}>
                                     <div onClick={(e) => {
                                         e.preventDefault();
-                                        navigate(generateJobDetailsUrl(job));
+                                        window.open(generateJobDetailsUrl(job), "_blank");
                                     }} className="hp-fresher-card">
-                                        <div className="hp-card-tag" style={{ color: 'green' }}>
-                                            <ThunderboltFilled style={{ fontSize: 10 }} />
-                                            Actively hiring
-                                        </div>
-
-                                        <h4 className="hp-card-title">{job.job_title}</h4>
-                                        <div className="hp-card-company">
-                                            <div className="hp-company-text">
-                                                <span className="hp-company-name-text">{job.company_name}</span>
-                                            </div>
+                                        <div className="hp-company-violet-box">
                                             <div className="hp-company-logo-wrapper">
                                                 <img
                                                     src={getImageUrl(job.company_logo)}
@@ -777,7 +799,46 @@ export default function HomePage() {
                                                     onError={(e) => e.target.src = "https://via.placeholder.com/100?text=Logo"}
                                                 />
                                             </div>
+                                            <div className="hp-card-tag" style={{ color: 'green' }}>
+                                                <ThunderboltFilled style={{ fontSize: 10 }} />
+                                                Actively hiring
+                                            </div>
                                         </div>
+
+                                        <h4 className="hp-card-title">{job.job_title}</h4>
+                                        <div className="hp-card-company">
+                                            <div className="hp-company-text">
+                                                <span className="hp-company-name-text">{job.company_name}</span>
+                                            </div>
+                                        </div>
+
+                                        {/* <div className="hp-card-specs">
+                                            {job.workplace_type && (
+                                                <div className="hp-spec-item">
+                                                    <HomeOutlined style={{ fontSize: '14px' }} />
+                                                    <span>{Array.isArray(job.workplace_type) ? job.workplace_type[0] : job.workplace_type}</span>
+                                                </div>
+                                            )}
+                                            {job.experience_required && (
+                                                <div className="hp-spec-item">
+                                                    <ClockCircleOutlined style={{ fontSize: '14px' }} />
+                                                    <span>{Array.isArray(job.experience_required) ? job.experience_required.join(", ") : job.experience_required}</span>
+                                                </div>
+                                            )}
+                                        </div> */}
+
+                                        {job.skills && job.skills.length > 0 && (
+                                            <div className="hp-card-skills">
+                                                <div className="hp-skills-track">
+                                                {job.skills.map((skill, idx) => (
+                                                    <span key={idx} className="hp-skill-tag">{skill}</span>
+                                                ))}
+                                                {job.skills.map((skill, idx) => (
+                                                    <span key={`dup-${idx}`} className="hp-skill-tag">{skill}</span>
+                                                ))}
+                                                </div>
+                                            </div>
+                                        )}
 
                                         <div className="hp-card-meta">
                                             <div className="hp-card-meta-item">
@@ -808,9 +869,10 @@ export default function HomePage() {
                                             <a
                                                 href={generateJobDetailsUrl(job)}
                                                 className="hp-card-link"
+                                                target="_blank"
+                                                rel="noopener noreferrer"
                                                 onClick={(e) => {
-                                                    e.preventDefault();
-                                                    navigate(generateJobDetailsUrl(job));
+                                                    // Allow standard browser behavior for target="_blank"
                                                 }}
                                             >
                                                 View details &gt;

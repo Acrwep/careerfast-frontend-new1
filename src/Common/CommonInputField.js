@@ -21,9 +21,9 @@ export default function CommonInputField({
 }) {
   return (
     <div className="commoninputfield">
-      <div style={{ display: "flex" }}>
-        <p style={{ color: "black" }}>
-          <span style={{ color: "red" }}>{mandatory === true ? "*" : ""}</span>{" "}
+      <div className="input-label-row">
+        <p className="input-label">
+          {mandatory === true && <span className="required-mark">*</span>}
           {label}
         </p>
       </div>
@@ -40,16 +40,8 @@ export default function CommonInputField({
         prefix={prefix}
         onPressEnter={onPressEnter}
       />
-      <div
-        className={
-          error ? "show-premium-input-error" : "hide-premium-input-error"
-        }
-      >
-        {mandatory === true && (
-          <p style={{ color: "red", marginTop: 4, fontSize: 13 }}>
-            {label + error}
-          </p>
-        )}
+      <div className={error ? "show-premium-input-error" : "hide-premium-input-error"}>
+        {error && <p className="premium-error-text">{error}</p>}
       </div>
     </div>
   );

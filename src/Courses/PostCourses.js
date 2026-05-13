@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from "react";
 import Header from "../Header/Header";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { FaPlus, FaTrash, FaSave, FaImage, FaLayerGroup, FaEdit, FaTimes, FaListUl, FaExternalLinkAlt } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { App } from "antd";
@@ -82,12 +83,23 @@ const INITIAL_FORM_STATE = {
                 "Recognized by Top Tech Companies"
             ],
             certificateImage: ""
+        },
+        howItWorks: {
+            title: "How it works?",
+            subtitle: "A simple 4-step process to launch your career.",
+            steps: [
+                { icon: "FaLaptopCode", title: "Learn Concepts", desc: "Learn from industry experts through structured video tutorials and live masterclasses." },
+                { icon: "FaRocket", title: "Build Projects", desc: "Apply your learning by building real-world projects and assignments." },
+                { icon: "FaCertificate", title: "Get Certified", desc: "Clear the final exam to get your verified certificate and showcase your skills." },
+                { icon: "FaBriefcase", title: "Get Placed", desc: "Get access to top internships and jobs with profile boost and placement support." }
+            ]
         }
     }
 };
 
 export default function PostCourses() {
     const { modal } = App.useApp();
+    const router = useRouter();
     const [courses, setCourses] = useState([]);
     const [formMode, setFormMode] = useState("list"); // "list", "create", "edit"
     const [currentCourseId, setCurrentCourseId] = useState(null);
@@ -97,8 +109,31 @@ export default function PostCourses() {
     const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
 
     useEffect(() => {
+        // Protection: Only admin (role_id 1) can access this page
+        const stored = localStorage.getItem("loginDetails");
+        if (stored) {
+            try {
+                const loginDetails = JSON.parse(stored);
+                // Allow both Admins (1) and Recruiters (3)
+                if (loginDetails.role_id !== 1 && loginDetails.role_id !== 3) {
+                    toast.error("Access denied. Authorized personnel only.");
+                    router.push("/");
+                }
+            } catch (err) {
+                toast.error("Please Login to Post Course");
+                setTimeout(() => {
+                    router.push(`/login`);
+                }, 200);
+            }
+        } else {
+            toast.error("Please Login to Post Course");
+            setTimeout(() => {
+                router.push(`/login`);
+            }, 200);
+        }
+
         fetchCourses();
-    }, []);
+    }, [router]);
 
     const fetchCourses = async () => {
         setLoading(true);
@@ -342,20 +377,20 @@ export default function PostCourses() {
                         <div className="courses-grid">
                             {courses.length > 0 ? courses.map(course => (
                                 <div key={course.id} className="course-admin-card">
-                                    <Link href={`/course/${course.slug}`} className="course-card-link">
+                                    <Link href={`/courses/${course.slug}`} className="course-card-link">
                                         <div className="course-card-img">
                                             <img src={course.image || "https://via.placeholder.com/300x150?text=No+Image"} alt={course.title} />
                                         </div>
                                     </Link>
                                     <div className="course-card-info">
-                                        <Link href={`/course/${course.slug}`} className="course-card-title-link">
+                                        <Link href={`/courses/${course.slug}`} className="course-card-title-link">
                                             <h3>{course.title}</h3>
                                         </Link>
                                         <span className="course-card-slug">/{course.slug}</span>
                                         <div className="course-card-btns">
                                             <button className="btn-edit" onClick={() => handleEdit(course)}><FaEdit /> Edit</button>
                                             <button className="btn-delete" onClick={() => handleDelete(course.id)}><FaTrash /> Delete</button>
-                                            <Link href={`/course/${course.slug}`} className="btn-view">
+                                            <Link href={`/courses/${course.slug}`} className="btn-view">
                                                 <FaExternalLinkAlt /> View
                                             </Link>
                                         </div>
@@ -587,6 +622,62 @@ export default function PostCourses() {
                             </div>
                         </div>
 
+                        {/* How it works CMS */}
+                        <div className="cms-section-card">
+                            <h3>How it works?</h3>
+                            <div className="form-group">
+                                <label>Section Title</label>
+                                <input value={courseData.content.howItWorks?.title} onChange={(e) => setCourseData(prev => ({ ...prev, content: { ...prev.content, howItWorks: { ...prev.content.howItWorks, title: e.target.value } } }))} />
+                            </div>
+                            <div className="form-group">
+                                <label>Section Subtitle</label>
+                                <input value={courseData.content.howItWorks?.subtitle} onChange={(e) => setCourseData(prev => ({ ...prev, content: { ...prev.content, howItWorks: { ...prev.content.howItWorks, subtitle: e.target.value } } }))} />
+                            </div>
+                            <div className="dynamic-list">
+                                <label>Steps (Usually 4 steps)</label>
+                                {(courseData.content.howItWorks?.steps || []).map((s, i) => (
+                                    <div key={i} className="list-item-block">
+                                        <div className="block-header">
+                                            <span>Step {i + 1}</span>
+                                            <button type="button" onClick={() => {
+                                                const newSteps = courseData.content.howItWorks.steps.filter((_, idx) => idx !== i);
+                                                setCourseData(prev => ({ ...prev, content: { ...prev.content, howItWorks: { ...prev.content.howItWorks, steps: newSteps } } }));
+                                            }} className="delete-btn"><FaTrash /></button>
+                                        </div>
+                                        <div className="form-grid">
+                                            <input placeholder="Title" value={s.title} onChange={(e) => {
+                                                const newSteps = [...courseData.content.howItWorks.steps];
+                                                newSteps[i].title = e.target.value;
+                                                setCourseData(prev => ({ ...prev, content: { ...prev.content, howItWorks: { ...prev.content.howItWorks, steps: newSteps } } }));
+                                            }} />
+                                            <input placeholder="Icon (FaIconName)" value={s.icon} onChange={(e) => {
+                                                const newSteps = [...courseData.content.howItWorks.steps];
+                                                newSteps[i].icon = e.target.value;
+                                                setCourseData(prev => ({ ...prev, content: { ...prev.content, howItWorks: { ...prev.content.howItWorks, steps: newSteps } } }));
+                                            }} />
+                                        </div>
+                                        <textarea placeholder="Description" value={s.desc} onChange={(e) => {
+                                            const newSteps = [...courseData.content.howItWorks.steps];
+                                            newSteps[i].desc = e.target.value;
+                                            setCourseData(prev => ({ ...prev, content: { ...prev.content, howItWorks: { ...prev.content.howItWorks, steps: newSteps } } }));
+                                        }} rows="2"></textarea>
+                                    </div>
+                                ))}
+                                <button type="button" onClick={() => {
+                                    setCourseData(prev => ({
+                                        ...prev,
+                                        content: {
+                                            ...prev.content,
+                                            howItWorks: {
+                                                ...prev.content.howItWorks,
+                                                steps: [...(prev.content.howItWorks?.steps || []), { title: "", desc: "", icon: "FaRocket" }]
+                                            }
+                                        }
+                                    }));
+                                }} className="add-btn"><FaPlus /> Add Step</button>
+                            </div>
+                        </div>
+
                         {/* Practice CMS */}
                         <div className="cms-section-card">
                             <h3>Practice Interviews</h3>
@@ -730,7 +821,7 @@ export default function PostCourses() {
                                                 <label className="upload-placeholder">
                                                     <FaImage />
                                                     <span>Click to upload certificate mockup</span>
-                                                    <p style={{fontSize: '0.8rem', color: '#94a3b8', marginTop: '5px'}}>Optimal size: 800x600px</p>
+                                                    <p style={{ fontSize: '0.8rem', color: '#94a3b8', marginTop: '5px' }}>Optimal size: 800x600px</p>
                                                     <input type="file" accept="image/*" hidden onChange={(e) => {
                                                         const file = e.target.files[0];
                                                         if (file) {

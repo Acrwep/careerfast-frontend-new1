@@ -730,7 +730,7 @@ export default function JobPortalLandingPage() {
                             const experienceRequired = safeSlug(jobs.experience_required);
 
                             const finalUrl = `/job-details/${jobNature}-${jobTitle}-${companyName}-${locationSlug}-${workplaceType}-${experienceType}-${experienceRequired}-${jobs.id}`;
-                            navigate(finalUrl);
+                            window.open(finalUrl, "_blank");
                           }}
                           className="elite-job-cta"
                           whileHover={{ scale: 1.02 }}
@@ -802,7 +802,7 @@ export default function JobPortalLandingPage() {
                       const experienceRequired = safeSlug(job.experience_required);
 
                       const finalUrl = `/job-details/${jobNature}-${jobTitle}-${companyName}-${locationSlug}-${workplaceType}-${experienceType}-${experienceRequired}-${job.id}`;
-                      navigate(finalUrl);
+                      window.open(finalUrl, "_blank");
                     }}
                     initial="hidden"
                     whileInView="visible"

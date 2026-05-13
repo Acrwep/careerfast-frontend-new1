@@ -573,7 +573,8 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
   position: relative;
   transition: all 0.3s;
-  height: 330px;
+  height: auto;
+  min-height: 340px;
   display: flex;
   flex-direction: column;
   cursor: pointer;
@@ -602,15 +603,34 @@
 }
 
 .hp-card-tag {
-  color: green;
+  color: #22c55e;
   font-size: 11px;
-  font-weight: 500;
+  font-weight: 600;
   border-radius: 4px;
   display: inline-flex;
   align-items: center;
   gap: 4px;
   margin-bottom: 16px;
   font-family: "Outfit", sans-serif !important;
+  animation: hp-glow-pulse 2s ease-in-out infinite;
+  letter-spacing: 0.5px;
+}
+
+@keyframes hp-glow-pulse {
+  0% {
+    opacity: 0.7;
+    text-shadow: 0 0 0px rgba(34, 197, 94, 0);
+  }
+
+  50% {
+    opacity: 1;
+    text-shadow: 0 0 8px rgba(34, 197, 94, 0.6);
+  }
+
+  100% {
+    opacity: 0.7;
+    text-shadow: 0 0 0px rgba(34, 197, 94, 0);
+  }
 }
 
 .hp-card-title {
@@ -630,6 +650,12 @@
   align-items: flex-start;
   margin-bottom: 10px;
   gap: 10px;
+}
+
+.hp-company-violet-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .hp-company-text {
@@ -669,6 +695,82 @@
   object-fit: contain;
 }
 
+.hp-card-specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.hp-spec-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #64748b;
+  background: #f8fafc;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-family: "Outfit", sans-serif !important;
+}
+
+.hp-card-skills {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 16px;
+  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+}
+
+.hp-skills-track {
+  display: flex;
+  gap: 8px;
+  width: max-content;
+  animation: marquee 30s linear infinite;
+  padding: 4px 0;
+  margin-top: 8px;
+}
+
+@keyframes marquee {
+  0% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.hp-card-skills:hover .hp-skills-track {
+  animation-play-state: paused;
+}
+
+.hp-skill-tag {
+  font-size: 11px;
+  color: #5f2eea;
+  background: #f5f3ff;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-weight: 500;
+  font-family: "Outfit", sans-serif !important;
+  white-space: nowrap;
+  flex-shrink: 0;
+  border: 1px solid #e0e7ff;
+}
+
+.hp-internship-section .hp-skill-tag {
+  font-size: 11px;
+  color: #FF7300;
+  background: #fff0e2;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-weight: 500;
+  font-family: "Outfit", sans-serif !important;
+  white-space: nowrap;
+  flex-shrink: 0;
+  border: 1px solid #ffedd5;
+}
+
 .hp-card-meta {
   margin-top: auto;
   border-top: 1px solid #f0f3f7;
@@ -706,12 +808,26 @@
   font-family: "Outfit", sans-serif !important;
 }
 
+.hp-internship-section .hp-card-link {
+  color: #FF7300;
+}
+
 .hp-card-link {
   font-size: 13px;
   font-weight: 500;
   color: var(--naukri-blue);
   text-decoration: none;
   font-family: "Outfit", sans-serif !important;
+}
+
+.hp-card-link:hover {
+  color: var(--naukri-blue) !important;
+  text-decoration: underline !important;
+}
+
+.hp-internship-section .hp-card-link:hover {
+  color: #FF7300 !important;
+  text-decoration: underline !important;
 }
 
 /* Slick adjustments */
@@ -740,6 +856,11 @@
 .hp-fresher-slider .slick-prev:before,
 .hp-fresher-slider .slick-next:before {
   color: var(--naukri-blue);
+}
+
+.hp-internship-section .slick-prev:before,
+.hp-internship-section .slick-next:before {
+  color: #FF7300 !important;
 }
 
 @media (max-width: 768px) {
@@ -1049,7 +1170,7 @@
 }
 
 .hp-prm-footer {
-  margin-top: 12px;
+  margin-top: 22px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1084,7 +1205,7 @@
   font-size: 15px;
   font-weight: 500;
   color: #5f2eea;
-  text-decoration: underline;
+  text-decoration: underline !important;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1890,8 +2011,13 @@
   color: #ff7300;
   font-weight: 500;
   font-size: 15px;
-  text-decoration: underline;
+  text-decoration: underline !important;
   font-family: "Outfit", sans-serif !important;
+}
+
+.hp-ip-view-all:hover {
+  color: #ff7300 !important;
+  text-decoration: underline !important;
 }
 
 .hp-ip-role-list {

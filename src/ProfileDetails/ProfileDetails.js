@@ -906,48 +906,51 @@ const ProfileDetails = () => {
                   label={<span style={{ fontWeight: 500 }}>Gender</span>}
                   required
                 >
-                  <div className="job_nature">
-                    {genderOptions.map((item) => {
-                      return (
-                        <button
-                          type="button"
-                          className={
-                            activeButton === item.name
-                              ? "job_nature_button_active"
-                              : "job_nature_button"
-                          }
-                          onClick={() => {
-                            handleButtonClick(item.name);
-                            setGender(item.name);
-                            setGenderError("");
-                          }}
-                        >
-                          {item.name === "Male" ? (
-                            <IoIosMale />
-                          ) : item.name === "Female" ? (
-                            <IoFemaleOutline />
-                          ) : item.name === "Transgender" ? (
-                            <PiGenderTransgender />
-                          ) : item.name === "Intersex" ? (
-                            <PiGenderIntersex />
-                          ) : item.name === "Non-binary" ? (
-                            <PiGenderNonbinary />
-                          ) : item.name === "Others" ? (
-                            <MdNotInterested />
-                          ) : (
-                            ""
-                          )}{" "}
-                          {item.name}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {genderError && (
-                    <div style={{ color: "red", marginTop: 6, fontSize: 13 }}>
-                      {genderError}
+                  <div>
+                    <div className="job_nature">
+                      {genderOptions.map((item) => {
+                        return (
+                          <button
+                            key={item.name}
+                            type="button"
+                            className={
+                              activeButton === item.name
+                                ? "job_nature_button_active"
+                                : "job_nature_button"
+                            }
+                            onClick={() => {
+                              handleButtonClick(item.name);
+                              setGender(item.name);
+                              setGenderError("");
+                            }}
+                          >
+                            {item.name === "Male" ? (
+                              <IoIosMale />
+                            ) : item.name === "Female" ? (
+                              <IoFemaleOutline />
+                            ) : item.name === "Transgender" ? (
+                              <PiGenderTransgender />
+                            ) : item.name === "Intersex" ? (
+                              <PiGenderIntersex />
+                            ) : item.name === "Non-binary" ? (
+                              <PiGenderNonbinary />
+                            ) : item.name === "Others" ? (
+                              <MdNotInterested />
+                            ) : (
+                              ""
+                            )}{" "}
+                            {item.name}
+                          </button>
+                        );
+                      })}
                     </div>
-                  )}
+
+                    {genderError && (
+                      <div style={{ color: "red", marginTop: 6, fontSize: 13 }}>
+                        {genderError}
+                      </div>
+                    )}
+                  </div>
                 </Form.Item>
               </div>
 
@@ -963,44 +966,47 @@ const ProfileDetails = () => {
                     },
                   ]}
                 >
-                  <div className="job_nature">
-                    {userTypeData.map((item) => {
-                      return (
-                        <button
-                          type="button"
-                          className={
-                            userTypeactiveButton === item.id
-                              ? "job_nature_button_active"
-                              : "job_nature_button"
-                          }
-                          onClick={() => {
-                            handleUserTypeClick(item.id);
-                            setUserType(item.id);
-                            // setUserTypeData(item.id);
-                            setUserTypeError(selectValidator(item.name));
-                          }}
-                        >
-                          {item.id === 1 ? (
-                            <LuGraduationCap />
-                          ) : item.id === 2 ? (
-                            <GiOfficeChair />
-                          ) : item.id === 3 ? (
-                            <FaBuildingUser />
-                          ) : item.id === 4 ? (
-                            <GiNewShoot />
-                          ) : (
-                            ""
-                          )}{" "}
-                          {item.name}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {userTypeError && (
-                    <div style={{ color: "red", marginTop: 6, fontSize: 13 }}>
-                      {userTypeError}
+                  <div>
+                    <div className="job_nature">
+                      {userTypeData.map((item) => {
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            className={
+                              userTypeactiveButton === item.id
+                                ? "job_nature_button_active"
+                                : "job_nature_button"
+                            }
+                            onClick={() => {
+                              handleUserTypeClick(item.id);
+                              setUserType(item.id);
+                              // setUserTypeData(item.id);
+                              setUserTypeError(selectValidator(item.name));
+                            }}
+                          >
+                            {item.id === 1 ? (
+                              <LuGraduationCap />
+                            ) : item.id === 2 ? (
+                              <GiOfficeChair />
+                            ) : item.id === 3 ? (
+                              <FaBuildingUser />
+                            ) : item.id === 4 ? (
+                              <GiNewShoot />
+                            ) : (
+                              ""
+                            )}{" "}
+                            {item.name}
+                          </button>
+                        );
+                      })}
                     </div>
-                  )}
+                    {userTypeError && (
+                      <div style={{ color: "red", marginTop: 6, fontSize: 13 }}>
+                        {userTypeError}
+                      </div>
+                    )}
+                  </div>
                 </Form.Item>
               </div>
 

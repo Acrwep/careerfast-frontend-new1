@@ -1,6 +1,7 @@
 'use client';
 import React from "react";
 import { Select } from "antd";
+import "./commonstyles.css";
 
 export default function CommonSelectField({
   label,
@@ -22,9 +23,10 @@ export default function CommonSelectField({
   return (
     <div className="commonselectfield">
       {label && (
-        <div style={{ display: "flex", marginBottom: 8 }}>
-          <p style={{ color: "black", margin: 0, fontWeight: 600, fontSize: "14px" }}>
-            {mandatory && <span style={{ color: "red" }}>*</span>} {label}
+        <div className="input-label-row">
+          <p className="input-label">
+            {mandatory && <span className="required-mark">*</span>}
+            {label}
           </p>
         </div>
       )}
@@ -32,7 +34,7 @@ export default function CommonSelectField({
         {prefix && (
           <div className="select-prefix-icon" style={{
             position: "absolute",
-            left: "12px",
+            left: "16px",
             top: "50%",
             transform: "translateY(-50%)",
             zIndex: 2,
@@ -40,19 +42,12 @@ export default function CommonSelectField({
             alignItems: "center",
             pointerEvents: "none",
             color: "#a0aec0",
-            fontSize: "16px"
+            fontSize: "18px"
           }}>
             {prefix}
           </div>
         )}
         <Select
-          styles={{
-            popup: {
-              root: {
-                zIndex: 9999,
-              },
-            },
-          }}
           showSearch={showSearch}
           placeholder={placeholder}
           optionFilterProp={optionFilterProp}
@@ -71,17 +66,9 @@ export default function CommonSelectField({
         />
       </div>
 
-      {mandatory === true && (
-        <div
-          className={
-            error ? "show-premium-input-error" : "hide-premium-input-error"
-          }
-        >
-          <p style={{ color: "red", marginTop: 6, fontSize: 13 }}>
-            {label + error}
-          </p>
-        </div>
-      )}
+      <div className={error ? "show-premium-input-error" : "hide-premium-input-error"}>
+        {error && <p className="premium-error-text">{error}</p>}
+      </div>
     </div>
   );
 }

@@ -1227,9 +1227,9 @@ export const getBlogById = async (id) => {
 };
 
 // Delete Blog
-export const deleteBlog = async (id) => {
+export const deleteBlog = async (id, userId) => {
   try {
-    const response = await api.delete(`/api/blogs/delete/${id}`);
+    const response = await api.delete(`/api/blogs/delete/${id}`, { data: { userId } });
     return response;
   } catch (error) {
     console.error("❌ Error deleting blog:", error);

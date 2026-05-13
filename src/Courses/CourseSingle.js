@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import Header from "../Header/Header";
 import Footer from "../Footer/Footer";
 import "../css/CourseSingle.css";
+import Loader from "../Components/Loader";
 import {
     FaCheckCircle,
     FaRocket,
@@ -47,7 +48,8 @@ export default function CourseSingle() {
         FaChartLine: <FaChartLine />,
         FaRocket: <FaRocket />,
         FaFileAlt: <FaFileAlt />,
-        FaWhatsapp: <FaWhatsapp />
+        FaWhatsapp: <FaWhatsapp />,
+        FaCertificate: <FaCertificate />
     };
 
     React.useEffect(() => {
@@ -74,36 +76,7 @@ export default function CourseSingle() {
     }, [slug]);
 
     if (loading) {
-        return (
-            <div className="hp-loader-container">
-                <motion.div
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.5 }}
-                    className="hp-loader-content"
-                >
-                    <img src={getImageUrl(logo)} alt="CareerFast Logo" className="hp-loader-logo" />
-
-                    <div className="hp-loader-dots">
-                        <motion.div
-                            className="hp-loader-dot"
-                            animate={{ y: [0, -10, 0] }}
-                            transition={{ duration: 0.6, repeat: Infinity, delay: 0 }}
-                        />
-                        <motion.div
-                            className="hp-loader-dot"
-                            animate={{ y: [0, -10, 0] }}
-                            transition={{ duration: 0.6, repeat: Infinity, delay: 0.2 }}
-                        />
-                        <motion.div
-                            className="hp-loader-dot"
-                            animate={{ y: [0, -10, 0] }}
-                            transition={{ duration: 0.6, repeat: Infinity, delay: 0.4 }}
-                        />
-                    </div>
-                </motion.div>
-            </div>
-        );
+        return <Loader />;
     }
 
     if (!courseData) {
@@ -210,6 +183,7 @@ export default function CourseSingle() {
                     <div className="sub-nav-container">
                         <a href="#learn" onClick={(e) => { e.preventDefault(); document.getElementById('curriculum').scrollIntoView({ behavior: 'smooth' }) }}>Learn</a>
                         <a href="#build" onClick={(e) => { e.preventDefault(); document.getElementById('projects').scrollIntoView({ behavior: 'smooth' }) }}>Build</a>
+                        <a href="#how-it-works" onClick={(e) => { e.preventDefault(); document.getElementById('how-it-works').scrollIntoView({ behavior: 'smooth' }) }}>How it works</a>
                         <a href="#practice" onClick={(e) => { e.preventDefault(); document.getElementById('practice').scrollIntoView({ behavior: 'smooth' }) }}>Practice</a>
                         <a href="#certificate" onClick={(e) => { e.preventDefault(); document.getElementById('certificate').scrollIntoView({ behavior: 'smooth' }) }}>Certificate</a>
                         <a href="#faq" onClick={(e) => { e.preventDefault(); document.getElementById('faq').scrollIntoView({ behavior: 'smooth' }) }}>FAQ</a>
@@ -240,6 +214,45 @@ export default function CourseSingle() {
                                         </div>
                                     </motion.div>
                                 ))}
+                            </div>
+                        </section>
+
+                        {/* How it works */}
+                        <section className="section-card how-it-works-section" id="how-it-works">
+                            <div className="section-header-centered">
+                                <span className="section-tag-light">THE JOURNEY</span>
+                                <h2 className="section-title-large">{content.howItWorks?.title || "How it works?"}</h2>
+                                <p className="section-desc">{content.howItWorks?.subtitle || "A simple 4-step process to launch your career."}</p>
+                            </div>
+
+                            <div className="how-it-works-container">
+                                <div className="hiw-line-connector"></div>
+                                <div className="hiw-steps-grid">
+                                    {(content.howItWorks?.steps || [
+                                        { icon: "FaLaptopCode", title: "Learn Concepts", desc: "Learn from industry experts through structured video tutorials and live masterclasses." },
+                                        { icon: "FaRocket", title: "Build Projects", desc: "Apply your learning by building real-world projects and assignments." },
+                                        { icon: "FaCertificate", title: "Get Certified", desc: "Clear the final exam to get your verified certificate and showcase your skills." },
+                                        { icon: "FaBriefcase", title: "Get Placed", desc: "Get access to top internships and jobs with profile boost and placement support." }
+                                    ]).map((step, i) => (
+                                        <div key={i} className="hiw-step">
+                                            <div className={`hiw-icon-wrapper step-${i + 1}`}>
+                                                {iconMap[step.icon] || <FaRocket />}
+                                                <span className="hiw-number">{i + 1}</span>
+                                            </div>
+                                            <div className="hiw-content">
+                                                <h4>{step.title}</h4>
+                                                <p>{step.desc}</p>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="hiw-footer-action">
+                                <button className="hiw-video-btn">
+                                    <div className="play-icon-circle"><div className="play-triangle"></div></div>
+                                    <span>How it works in 2 mins</span>
+                                </button>
                             </div>
                         </section>
 
@@ -493,7 +506,7 @@ export default function CourseSingle() {
             {/* Inline styles for quick fixes/specific tweaks not in CSS file */}
             <style jsx>{`
         .hero-subtitle {
-          font-size: 20px;
+          font-size: 18px;
           color: #555;
           max-width: 800px;
           margin-bottom: 30px;

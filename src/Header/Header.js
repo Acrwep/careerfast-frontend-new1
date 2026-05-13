@@ -7,6 +7,7 @@ import Navbar from "react-bootstrap/Navbar";
 import Offcanvas from "react-bootstrap/Offcanvas";
 import logo from "../images/careerfastlogofinal.png";
 import { useNavigate } from "@/routing-shim";
+import GlobalSearch from "./GlobalSearch";
 // Header.css already in layout.jsx
 import { useDispatch, useSelector } from "react-redux";
 import { storeLoginStatus } from "../Redux/Slice";
@@ -82,6 +83,19 @@ export default function Header() {
   const navigate = useNavigate();
   const [headerProgress, setHeaderProgress] = useState(0);
   const [megaTab, setMegaTab] = useState("locations");
+  const COURSE_URL = process.env.NEXT_PUBLIC_COURSE_URL || "";
+
+  const smartNavigate = (path) => {
+    const externalPrefixes = [];
+    const isExternal = externalPrefixes.some(p => path.startsWith(p));
+
+    if (!isExternal || !COURSE_URL) {
+      navigate(path);
+    } else {
+      // Redirect to the Course project
+      window.location.href = `${COURSE_URL}${path}`;
+    }
+  };
 
   useEffect(() => {
     const saved = localStorage.getItem("profileProgress");
@@ -99,8 +113,29 @@ export default function Header() {
 
 
   useEffect(() => {
-    const stored = localStorage.getItem("loginDetails");
-    const token = localStorage.getItem("AccessToken");
+    const getCookie = (name) => {
+      const value = `; ${document.cookie}`;
+      const parts = value.split(`; ${name}=`);
+      if (parts.length === 2) return parts.pop().split(';').shift();
+      return null;
+    };
+
+    let stored = localStorage.getItem("loginDetails");
+    let token = localStorage.getItem("AccessToken");
+
+    // Sync from cookies if localStorage is empty (in case logged in via course app)
+    if (!token) {
+      const cookieToken = getCookie("AccessToken");
+      const cookieDetails = getCookie("loginDetails");
+      if (cookieToken && cookieDetails) {
+        localStorage.setItem("AccessToken", cookieToken);
+        localStorage.setItem("loginDetails", decodeURIComponent(cookieDetails));
+        token = cookieToken;
+        stored = decodeURIComponent(cookieDetails);
+        dispatch(storeLoginStatus(true));
+      }
+    }
+
     if (stored && token) {
       try {
         const loginDetails = JSON.parse(stored);
@@ -113,13 +148,20 @@ export default function Header() {
       setLoginUserId(null);
       setRoleId(null);
     }
-  }, []);
+  }, [dispatch]);
 
   const handleLogOut = () => {
     localStorage.removeItem("loginDetails");
+    localStorage.removeItem("AccessToken");
+    localStorage.removeItem("profileProgress");
+
+    // Clear sync cookies
+    document.cookie = "AccessToken=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+    document.cookie = "loginDetails=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+
     dispatch(storeLoginStatus(false));
     setRoleId(null);
-    navigate("/login");
+    smartNavigate("/login");
     message.error("Your'e logged out");
   };
 
@@ -271,7 +313,7 @@ export default function Header() {
 
     const finalUrl = `${basePath}/${jobNature}-${jobTitle}-${companyName}-${locationSlug}-${workplaceType}-${experienceType}-${experienceRequired}-${job.id}`;
 
-    navigate(finalUrl);
+    smartNavigate(finalUrl);
   };
 
   const jobsMenuContent = (
@@ -299,37 +341,37 @@ export default function Header() {
       <div className="mega-content">
         {megaTab === "locations" && (
           <ul className="mega-list">
-            <li onClick={() => { navigate("/jobs/work-from-home"); setOpen(false); }}>Work from home</li>
-            <li onClick={() => { navigate("/jobs/bangalore"); setOpen(false); }}>Jobs in Bangalore</li>
-            <li onClick={() => { navigate("/jobs/delhi"); setOpen(false); }}>Jobs in Delhi</li>
-            <li onClick={() => { navigate("/jobs/hyderabad"); setOpen(false); }}>Jobs in Hyderabad</li>
-            <li onClick={() => { navigate("/jobs/gurgaon"); setOpen(false); }}>Jobs in Gurgaon</li>
-            <li onClick={() => { navigate("/jobs/kolkata"); setOpen(false); }}>Jobs in Kolkata</li>
-            <li onClick={() => { navigate("/jobs/mumbai"); setOpen(false); }}>Jobs in Mumbai</li>
-            <li onClick={() => { navigate("/jobs/pune"); setOpen(false); }}>Jobs in Pune</li>
-            <li onClick={() => { navigate("/jobs/noida"); setOpen(false); }}>Jobs in Noida</li>
-            <li onClick={() => { navigate("/jobs/jaipur"); setOpen(false); }}>Jobs in Jaipur</li>
-            <li onClick={() => { navigate("/jobs/coimbatore"); setOpen(false); }}>Jobs in Coimbatore</li>
-            <li onClick={() => { navigate("/jobs/lucknow"); setOpen(false); }}>Jobs in Lucknow</li>
-            <li onClick={() => { navigate("/jobs/chennai"); setOpen(false); }}>Jobs in Chennai</li>
+            <li onClick={() => { smartNavigate("/jobs/work-from-home"); setOpen(false); }}>Work from home</li>
+            <li onClick={() => { smartNavigate("/jobs/jobs-in-bangalore"); setOpen(false); }}>Jobs in Bangalore</li>
+            <li onClick={() => { smartNavigate("/jobs/jobs-in-delhi"); setOpen(false); }}>Jobs in Delhi</li>
+            <li onClick={() => { smartNavigate("/jobs/jobs-in-hyderabad"); setOpen(false); }}>Jobs in Hyderabad</li>
+            <li onClick={() => { smartNavigate("/jobs/jobs-in-gurgaon"); setOpen(false); }}>Jobs in Gurgaon</li>
+            <li onClick={() => { smartNavigate("/jobs/jobs-in-kolkata"); setOpen(false); }}>Jobs in Kolkata</li>
+            <li onClick={() => { smartNavigate("/jobs/jobs-in-mumbai"); setOpen(false); }}>Jobs in Mumbai</li>
+            <li onClick={() => { smartNavigate("/jobs/jobs-in-pune"); setOpen(false); }}>Jobs in Pune</li>
+            <li onClick={() => { smartNavigate("/jobs/jobs-in-noida"); setOpen(false); }}>Jobs in Noida</li>
+            <li onClick={() => { smartNavigate("/jobs/jobs-in-jaipur"); setOpen(false); }}>Jobs in Jaipur</li>
+            <li onClick={() => { smartNavigate("/jobs/jobs-in-coimbatore"); setOpen(false); }}>Jobs in Coimbatore</li>
+            <li onClick={() => { smartNavigate("/jobs/jobs-in-lucknow"); setOpen(false); }}>Jobs in Lucknow</li>
+            <li onClick={() => { smartNavigate("/jobs/jobs-in-chennai"); setOpen(false); }}>Jobs in Chennai</li>
           </ul>
         )}
         {megaTab === "categories" && (
           <ul className="mega-list">
-            <li onClick={() => { navigate("/jobs/full-stack-development-jobs"); setOpen(false); }}>Full Stack Development</li>
-            <li onClick={() => { navigate("/jobs/devops-cloud-computing-jobs"); setOpen(false); }}>DevOps & Cloud Computing</li>
-            <li onClick={() => { navigate("/jobs/data-science-analytics-jobs"); setOpen(false); }}>Data Science & Analytics</li>
-            <li onClick={() => { navigate("/jobs/frontend-development-jobs"); setOpen(false); }}>Frontend Development</li>
-            <li onClick={() => { navigate("/jobs/hr-analytics-jobs"); setOpen(false); }}>HR Analytics</li>
-            <li onClick={() => { navigate("/jobs/software-development-jobs"); setOpen(false); }}>Software Development</li>
-            <li onClick={() => { navigate("/jobs/ui-ux-design-jobs"); setOpen(false); }}>UI/UX Design</li>
+            <li onClick={() => { smartNavigate("/jobs/full-stack-development-jobs"); setOpen(false); }}>Full Stack Development</li>
+            <li onClick={() => { smartNavigate("/jobs/devops-cloud-computing-jobs"); setOpen(false); }}>DevOps & Cloud Computing</li>
+            <li onClick={() => { smartNavigate("/jobs/data-science-analytics-jobs"); setOpen(false); }}>Data Science & Analytics</li>
+            <li onClick={() => { smartNavigate("/jobs/frontend-development-jobs"); setOpen(false); }}>Frontend Development</li>
+            <li onClick={() => { smartNavigate("/jobs/hr-analytics-jobs"); setOpen(false); }}>HR Analytics</li>
+            <li onClick={() => { smartNavigate("/jobs/software-development-jobs"); setOpen(false); }}>Software Development</li>
+            <li onClick={() => { smartNavigate("/jobs/ui-ux-design-jobs"); setOpen(false); }}>UI/UX Design</li>
           </ul>
         )}
         {megaTab === "fresher" && (
           <ul className="mega-list">
-            <li onClick={() => { navigate("/jobs/fresher-work-from-home-jobs"); setOpen(false); }}>Work from home</li>
-            <li onClick={() => { navigate("/jobs/fresher-jobs-in-chennai"); setOpen(false); }}>Freshers job in Chennai</li>
-            <li onClick={() => { navigate("/jobs/fresher-jobs-in-bangalore"); setOpen(false); }}>Freshers job in Bangalore</li>
+            <li onClick={() => { smartNavigate("/jobs/fresher-work-from-home-jobs"); setOpen(false); }}>Work from home</li>
+            <li onClick={() => { smartNavigate("/jobs/fresher-jobs-in-chennai"); setOpen(false); }}>Freshers job in Chennai</li>
+            <li onClick={() => { smartNavigate("/jobs/fresher-jobs-in-bangalore"); setOpen(false); }}>Freshers job in Bangalore</li>
           </ul>
         )}
       </div>
@@ -361,37 +403,37 @@ export default function Header() {
       <div className="mega-content">
         {megaTab === "locations" && (
           <ul className="mega-list">
-            <li onClick={() => { navigate("/internship/work-from-home"); setOpen(false); }}>Work from home</li>
-            <li onClick={() => { navigate("/internship/bangalore"); setOpen(false); }}>Internships in Bangalore</li>
-            <li onClick={() => { navigate("/internship/delhi"); setOpen(false); }}>Internships in Delhi</li>
-            <li onClick={() => { navigate("/internship/hyderabad"); setOpen(false); }}>Internships in Hyderabad</li>
-            <li onClick={() => { navigate("/internship/gurgaon"); setOpen(false); }}>Internships in Gurgaon</li>
-            <li onClick={() => { navigate("/internship/kolkata"); setOpen(false); }}>Internships in Kolkata</li>
-            <li onClick={() => { navigate("/internship/mumbai"); setOpen(false); }}>Internships in Mumbai</li>
-            <li onClick={() => { navigate("/internship/pune"); setOpen(false); }}>Internships in Pune</li>
-            <li onClick={() => { navigate("/internship/noida"); setOpen(false); }}>Internships in Noida</li>
-            <li onClick={() => { navigate("/internship/jaipur"); setOpen(false); }}>Internships in Jaipur</li>
-            <li onClick={() => { navigate("/internship/coimbatore"); setOpen(false); }}>Internships in Coimbatore</li>
-            <li onClick={() => { navigate("/internship/lucknow"); setOpen(false); }}>Internships in Lucknow</li>
-            <li onClick={() => { navigate("/internship/chennai"); setOpen(false); }}>Internships in Chennai</li>
+            <li onClick={() => { smartNavigate("/internships/work-from-home"); setOpen(false); }}>Work from home</li>
+            <li onClick={() => { smartNavigate("/internships/internships-in-bangalore"); setOpen(false); }}>Internships in Bangalore</li>
+            <li onClick={() => { smartNavigate("/internships/internships-in-delhi"); setOpen(false); }}>Internships in Delhi</li>
+            <li onClick={() => { smartNavigate("/internships/internships-in-hyderabad"); setOpen(false); }}>Internships in Hyderabad</li>
+            <li onClick={() => { smartNavigate("/internships/internships-in-gurgaon"); setOpen(false); }}>Internships in Gurgaon</li>
+            <li onClick={() => { smartNavigate("/internships/internships-in-kolkata"); setOpen(false); }}>Internships in Kolkata</li>
+            <li onClick={() => { smartNavigate("/internships/internships-in-mumbai"); setOpen(false); }}>Internships in Mumbai</li>
+            <li onClick={() => { smartNavigate("/internships/internships-in-pune"); setOpen(false); }}>Internships in Pune</li>
+            <li onClick={() => { smartNavigate("/internships/internships-in-noida"); setOpen(false); }}>Internships in Noida</li>
+            <li onClick={() => { smartNavigate("/internships/internships-in-jaipur"); setOpen(false); }}>Internships in Jaipur</li>
+            <li onClick={() => { smartNavigate("/internships/internships-in-coimbatore"); setOpen(false); }}>Internships in Coimbatore</li>
+            <li onClick={() => { smartNavigate("/internships/internships-in-lucknow"); setOpen(false); }}>Internships in Lucknow</li>
+            <li onClick={() => { smartNavigate("/internships/internships-in-chennai"); setOpen(false); }}>Internships in Chennai</li>
           </ul>
         )}
         {megaTab === "categories" && (
           <ul className="mega-list">
-            <li onClick={() => { navigate("/internship/full-stack-development-jobs"); setOpen(false); }}>Full Stack Development</li>
-            <li onClick={() => { navigate("/internship/devops-cloud-computing-jobs"); setOpen(false); }}>DevOps & Cloud Computing</li>
-            <li onClick={() => { navigate("/internship/data-science-analytics-jobs"); setOpen(false); }}>Data Science & Analytics</li>
-            <li onClick={() => { navigate("/internship/frontend-development-jobs"); setOpen(false); }}>Frontend Development</li>
-            <li onClick={() => { navigate("/internship/hr-analytics-jobs"); setOpen(false); }}>HR Analytics</li>
-            <li onClick={() => { navigate("/internship/software-development-jobs"); setOpen(false); }}>Software Development</li>
-            <li onClick={() => { navigate("/internship/ui-ux-design-jobs"); setOpen(false); }}>UI/UX Design</li>
+            <li onClick={() => { smartNavigate("/internships/full-stack-development-jobs"); setOpen(false); }}>Full Stack Development</li>
+            <li onClick={() => { smartNavigate("/internships/devops-cloud-computing-jobs"); setOpen(false); }}>DevOps & Cloud Computing</li>
+            <li onClick={() => { smartNavigate("/internships/data-science-analytics-jobs"); setOpen(false); }}>Data Science & Analytics</li>
+            <li onClick={() => { smartNavigate("/internships/frontend-development-jobs"); setOpen(false); }}>Frontend Development</li>
+            <li onClick={() => { smartNavigate("/internships/hr-analytics-jobs"); setOpen(false); }}>HR Analytics</li>
+            <li onClick={() => { smartNavigate("/internships/software-development-jobs"); setOpen(false); }}>Software Development</li>
+            <li onClick={() => { smartNavigate("/internships/ui-ux-design-jobs"); setOpen(false); }}>UI/UX Design</li>
           </ul>
         )}
         {megaTab === "fresher" && (
           <ul className="mega-list">
-            <li onClick={() => { navigate("/internship/fresher-work-from-home-jobs"); setOpen(false); }}>Work from home</li>
-            <li onClick={() => { navigate("/internship/fresher-jobs-in-chennai"); setOpen(false); }}>Freshers internship in Chennai</li>
-            <li onClick={() => { navigate("/internship/fresher-jobs-in-bangalore"); setOpen(false); }}>Freshers internship in Bangalore</li>
+            <li onClick={() => { smartNavigate("/internships/fresher-work-from-home-jobs"); setOpen(false); }}>Work from home</li>
+            <li onClick={() => { smartNavigate("/internships/fresher-jobs-in-chennai"); setOpen(false); }}>Freshers internship in Chennai</li>
+            <li onClick={() => { smartNavigate("/internships/fresher-jobs-in-bangalore"); setOpen(false); }}>Freshers internship in Bangalore</li>
           </ul>
         )}
       </div>
@@ -421,7 +463,7 @@ export default function Header() {
           <span>Scholarships</span>
         </div>
       ),
-      onClick: () => navigate("/scholarship"),
+      onClick: () => smartNavigate("/scholarship"),
     },
     {
       key: "events",
@@ -432,7 +474,7 @@ export default function Header() {
           <span>Events</span>
         </div>
       ),
-      onClick: () => navigate("/event-filter"),
+      onClick: () => smartNavigate("/event-filter"),
     },
     {
       key: "workshop",
@@ -443,18 +485,18 @@ export default function Header() {
           <span>Workshop</span>
         </div>
       ),
-      onClick: () => navigate("/workshop-filter"),
+      onClick: () => smartNavigate("/workshop-filter"),
     },
     {
       key: "courses",
-      path: "/course",
+      path: "/courses",
       label: (
         <div className="menu-item">
           <FaBookOpen className="menu-icon" />
           <span>Courses</span>
         </div>
       ),
-      onClick: () => navigate("/course"),
+      onClick: () => smartNavigate("/courses"),
     },
     {
       key: "Blogs",
@@ -465,7 +507,7 @@ export default function Header() {
           <span>Blogs</span>
         </div>
       ),
-      onClick: () => navigate("/blogs"),
+      onClick: () => smartNavigate("/blogs"),
     },
   ];
 
@@ -500,58 +542,14 @@ export default function Header() {
           <div className="d-flex gap-1 global_search">
             <Navbar.Brand>
               <img
-                onClick={() => navigate("/")}
+                onClick={() => smartNavigate("/")}
                 src={getImageUrl(logo)}
                 style={{ cursor: "pointer" }}
                 alt="CareerFast Logo"
                 className="main-logo"
               />
             </Navbar.Brand>
-            <AutoComplete
-              options={suggestions}
-              popupMatchSelectWidth={520}
-              onSearch={handleSearch}
-              onSelect={(value, option) => handleSelect(value, option)}
-              style={{ width: "100%" }}
-              classNames={{ popup: { root: "elite-search-dropdown" } }}
-              notFoundContent={
-                loading ? (
-                  <div className="elite-loading-container">
-                    <div className="elite-loading-animation">
-                      <div className="elite-loading-dot"></div>
-                      <div className="elite-loading-dot"></div>
-                      <div className="elite-loading-dot"></div>
-                    </div>
-                    <div className="elite-loading-text">Finding the best opportunities for you</div>
-                  </div>
-                ) : (
-                  <div className="elite-no-results-container">
-                    <div className="elite-no-results-icon">
-                      <SearchOutlined />
-                    </div>
-                    <div className="elite-no-results-title">No matching opportunities found</div>
-                    <div className="elite-no-results-subtitle">
-                      Try different keywords or explore our curated collections
-                    </div>
-                    <Button onClick={() => {
-                      navigate("/job-filter")
-                    }} type="primary" className="elite-explore-btn">
-                      Explore Featured Jobs
-                    </Button>
-                  </div>
-                )
-              }
-            >
-              <Input
-                value={searchText}
-                onChange={(e) => setSearchText(e.target.value)}
-                placeholder="Search opportunities, companies, or skills"
-                prefix={<SearchOutlined className="elite-search-icon" />}
-                allowClear
-                className="elite-search-input"
-                size="large"
-              />
-            </AutoComplete>
+            <GlobalSearch smartNavigate={smartNavigate} />
           </div>
 
           <Navbar.Toggle aria-controls="offcanvasNavbar-expand-md" />
@@ -578,7 +576,7 @@ export default function Header() {
                     >
                       <Nav.Link
                         className={`nav-item ${currentPath === item.path ? "active" : ""}`}
-                        onClick={() => navigate(item.path)}
+                        onClick={() => smartNavigate(item.path)}
                       >
                         {item.label} <IoChevronDownOutline style={{ fontSize: "12px", marginLeft: "4px" }} />
                       </Nav.Link>
@@ -590,7 +588,7 @@ export default function Header() {
                       key={item.key}
                       onClick={() => {
                         onClose();
-                        navigate(item.path);
+                        smartNavigate(item.path);
                       }}
                       to={item.path}
                       active={currentPath === item.path}
@@ -657,7 +655,7 @@ export default function Header() {
                         </Tooltip>
                         {isLoggedIn === false ? (
                           <Button
-                            onClick={() => navigate("/login")}
+                            onClick={() => smartNavigate("/login")}
                             className="host-button"
                           >
                             Login
@@ -673,12 +671,14 @@ export default function Header() {
                             placement="bottomRight"
                             trigger="click"
                             content={
-                              <div style={{ width: 260 }}>
+                              <div className="host-popup-container">
                                 <div
-                                  onClick={() => navigate("/post-jobs")}
+                                  onClick={() => smartNavigate("/post-jobs")}
                                   className="host-popup-item"
                                 >
-                                  <ShoppingOutlined style={{ color: "#ef4444", fontSize: 18, marginTop: 2 }} />
+                                  <div className="host-icon-wrapper" style={{ background: 'rgba(239, 68, 68, 0.1)', color: '#ef4444' }}>
+                                    <ShoppingOutlined />
+                                  </div>
                                   <div className="host-popup-text">
                                     <div className="host-popup-title">Jobs, Internships</div>
                                     <div className="host-popup-sub">Hire the Right Talent</div>
@@ -686,20 +686,24 @@ export default function Header() {
                                 </div>
 
                                 <div
-                                  onClick={() => navigate("/post-events")}
+                                  onClick={() => smartNavigate("/post-events")}
                                   className="host-popup-item"
                                 >
-                                  <TrophyOutlined style={{ color: "#f59e0b", fontSize: 18, marginTop: 2 }} />
+                                  <div className="host-icon-wrapper" style={{ background: 'rgba(245, 158, 11, 0.1)', color: '#f59e0b' }}>
+                                    <TrophyOutlined />
+                                  </div>
                                   <div className="host-popup-text">
                                     <div className="host-popup-title">Cultural Events</div>
                                     <div className="host-popup-sub">Engage your target audience</div>
                                   </div>
                                 </div>
                                 <div
-                                  onClick={() => navigate("/post-course")}
+                                  onClick={() => smartNavigate("/post-course")}
                                   className="host-popup-item"
                                 >
-                                  <ReadOutlined style={{ color: "#c60bf5ff", fontSize: 18, marginTop: 2 }} />
+                                  <div className="host-icon-wrapper" style={{ background: 'rgba(198, 11, 245, 0.1)', color: '#c60bf5' }}>
+                                    <ReadOutlined />
+                                  </div>
                                   <div className="host-popup-text">
                                     <div className="host-popup-title">Post a New Course</div>
                                     <div className="host-popup-sub">
@@ -708,37 +712,43 @@ export default function Header() {
                                   </div>
                                 </div>
                                 <div
-                                  onClick={() => navigate("/post-workshop")}
+                                  onClick={() => smartNavigate("/post-workshop")}
                                   className="host-popup-item"
                                 >
-                                  <GrWorkshop style={{ color: "#0b0ff5ff", fontSize: 18, marginTop: 2 }} />
+                                  <div className="host-icon-wrapper" style={{ background: 'rgba(11, 15, 245, 0.1)', color: '#0b0ff5' }}>
+                                    <GrWorkshop />
+                                  </div>
                                   <div className="host-popup-text">
                                     <div className="host-popup-title">Host a Workshop</div>
                                     <div className="host-popup-sub">
-                                      Share your expertise and connect with participants through hands-on learning sessions.
+                                      Hands-on learning sessions
                                     </div>
                                   </div>
                                 </div>
                                 <div
-                                  onClick={() => navigate("/add-blog")}
+                                  onClick={() => smartNavigate("/add-blog")}
                                   className="host-popup-item"
                                 >
-                                  <BookAlert size={20} style={{ color: "#005603", marginTop: 2 }} />
+                                  <div className="host-icon-wrapper" style={{ background: 'rgba(0, 86, 3, 0.1)', color: '#005603' }}>
+                                    <BookAlert size={18} />
+                                  </div>
                                   <div className="host-popup-text">
                                     <div className="host-popup-title">Post a Blog</div>
                                     <div className="host-popup-sub">
-                                      Share insights, stories, and updates to engage your audience and grow your community.
+                                      Insights & community stories
                                     </div>
                                   </div>
                                 </div>
-                                <div className="host-popup-item" style={{ opacity: 0.6 }}>
-                                  <ProfileOutlined style={{ color: "#6366f1", fontSize: 18, marginTop: 2 }} />
+                                <div className="host-popup-item" style={{ opacity: 0.6, cursor: 'not-allowed' }}>
+                                  <div className="host-icon-wrapper" style={{ background: 'rgba(99, 102, 241, 0.1)', color: '#6366f1' }}>
+                                    <ProfileOutlined />
+                                  </div>
                                   <div className="host-popup-text">
                                     <div className="host-popup-title">Assessments</div>
                                     <div className="host-popup-sub">Evaluate candidates</div>
-                                  </div>
-                                  <div className="host-popup-upgrade">
-                                    <LockOutlined /> Upgrade
+                                    <div className="host-popup-upgrade">
+                                      <LockOutlined /> Upgrade
+                                    </div>
                                   </div>
                                 </div>
                               </div>
@@ -760,7 +770,7 @@ export default function Header() {
 
                         {isLoggedIn === false ? (
                           <Button
-                            onClick={() => navigate("/login")}
+                            onClick={() => smartNavigate("/login")}
                             className="host-button"
                           >
                             Login
@@ -773,7 +783,7 @@ export default function Header() {
 
                     {roleId === 3 ? (
                       <Button
-                        onClick={() => navigate("/all-candidates")}
+                        onClick={() => smartNavigate("/all-candidates")}
                         className="host-button find-candidates-btn"
                       >
                         <SearchOutlined /> Find Candidates
@@ -795,267 +805,126 @@ export default function Header() {
         onClose={onClose}
         open={open}
         closable={false}
-        style={{ padding: 0, zIndex: 1022 }}
+        zIndex={2000}
       >
         {/* Premium Header */}
-        <div
-          className="premium-profile-header"
-          style={{
-            background: "linear-gradient(135deg, #4f46e5 0%, #8b5cf6 100%)",
-            padding: "24px 24px 32px",
-            color: "white",
-            position: "relative",
-          }}
-        >
-          <button
-            onClick={onClose}
-            style={{
-              position: "absolute",
-              top: 16,
-              right: 16,
-              background: "rgba(255,255,255,0.2)",
-              border: "none",
-              width: 32,
-              height: 32,
-              borderRadius: "50%",
-              color: "white",
-              cursor: "pointer",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
+        <div className="premium-profile-header">
+          <button onClick={onClose} className="close-drawer-btn">
             <CloseOutlined />
           </button>
 
-          <Space align="start" size={16} style={{ width: "100%" }}>
-            <div style={{ position: "relative" }}>
+          <Space align="center" size={16} style={{ width: "100%" }}>
+            <div className="profile-avatar-container">
               <Avatar
                 size={72}
                 src={getImageUrl(profileImage)}
-                style={{ border: "3px solid white" }}
+                className="profile-avatar"
               />
               <Progress
                 type="circle"
                 percent={headerProgress}
-                size={84}
-                strokeColor="#0cd10c"
-                trailColor="#fff"
-                strokeWidth={8}
-                format={() => (
-                  <span style={{ color: "white", fontSize: 12, fontWeight: 600 }}>
-                    {headerProgress}%
-                  </span>
-                )}
-                style={{
-                  position: "absolute",
-                  top: -6,
-                  left: -6,
-                  zIndex: 1,
-                  background: "rgba(37, 148, 4, 0.1)",
-                  borderRadius: "50%",
-                }}
+                size={80}
+                strokeColor="#22c55e"
+                trailColor="rgba(255,255,255,0.2)"
+                strokeWidth={4}
+                showInfo={false}
+                className="profile-progress-ring"
               />
-
+              <div style={{
+                position: 'absolute',
+                bottom: -2,
+                right: -2,
+                background: '#22c55e',
+                color: 'white',
+                fontSize: '10px',
+                fontWeight: 'bold',
+                padding: '2px 6px',
+                borderRadius: '10px',
+                border: '2px solid #6366f1',
+                zIndex: 2
+              }}>
+                {headerProgress}%
+              </div>
             </div>
 
-            <div>
-              <Title level={4} style={{ color: "white", margin: "4px 0" }}>
-                {fname} {""}
-                {lname}
+            <div className="profile-info-content">
+              <Title level={4} style={{ color: "white", margin: 0, fontFamily: 'Outfit', fontWeight: 600 }}>
+                {fname} {lname}
               </Title>
-              <Text style={{ color: "rgba(255,255,255,0.8)", fontSize: 13 }}>
+              <Text style={{ color: "rgba(255,255,255,0.8)", fontSize: 13, display: 'block', marginBottom: 4 }}>
                 {email}
               </Text>
-              <div style={{ marginTop: 12 }}>
-                <Button
-                  onClick={() => {
-                    navigate("/admin-profile/mainprofile");
-                  }}
-                  type="text"
-                  style={{
-                    color: "#8d3ffb",
-                    padding: 6,
-                    height: "auto",
-                    fontWeight: 500,
-                    background: "#fff",
-                    border: "none",
-                  }}
-                  icon={<ArrowRightOutlined style={{ fontSize: 12 }} />}
-                >
-                  View Profile
-                </Button>
-              </div>
+              <button
+                onClick={() => {
+                  onClose();
+                  smartNavigate("/admin-profile/mainprofile");
+                }}
+                className="view-profile-link"
+              >
+                View Profile <ArrowRightOutlined style={{ fontSize: 12 }} />
+              </button>
             </div>
           </Space>
         </div>
 
         {/* Premium Content */}
-        <div style={{ padding: "24px" }}>
-          {/* Menu Sections */}
+        <div className="drawer-content-scroll">
           <div className="premium-menu-section">
-            <Text
-              type="secondary"
-              style={{
-                fontSize: 11,
-                textTransform: "uppercase",
-                letterSpacing: 1,
-                marginBottom: 12,
-                display: "block",
-              }}
-            >
-              {roleId === 2 ? " For Users" : "For Organizers"}
+            <Text className="menu-section-title">
+              {roleId === 2 ? "Candidate Dashboard" : "Organizer Dashboard"}
             </Text>
 
             <List
-              size="large"
-              itemLayout="horizontal"
+              split={false}
               dataSource={[
                 ...(roleId !== 2
                   ? [
                     {
-                      title: (
-                        <span
-                          style={{ cursor: "pointer", color: "#4f46e5" }}
-                          onClick={() => {
-                            localStorage.setItem("listingOrder", "topBottom");
-                            navigate("/admin-profile/listing");
-                          }}
-                        >
-                          Manage Listings
-                        </span>
-                      ),
-                      icon: <AppstoreOutlined style={{ color: "#4f46e5" }} />,
+                      title: "Manage Listings",
+                      path: "/admin-profile/listing",
+                      icon: <AppstoreOutlined />,
+                      onClick: () => localStorage.setItem("listingOrder", "topBottom"),
                     },
                   ]
                   : []),
                 {
-                  title: (
-                    <span
-                      style={{ cursor: "pointer", color: "#4f46e5" }}
-                      onClick={() => {
-                        navigate("/admin-profile/wishlist");
-                      }}
-                    >
-                      Wishlist
-                    </span>
-                  ),
-                  icon: <HeartOutlined style={{ color: "#4f46e5" }} />,
+                  title: "Wishlist",
+                  path: "/admin-profile/wishlist",
+                  icon: <HeartOutlined />,
                 },
                 {
-                  title: (
-                    <span
-                      style={{ cursor: "pointer", color: "#4f46e5" }}
-                      onClick={() => {
-                        navigate("/admin-profile/accountsettings");
-                      }}
-                    >
-                      Account Settings
-                    </span>
-                  ),
-                  icon: <SettingOutlined style={{ color: "#4f46e5" }} />,
+                  title: "Account Settings",
+                  path: "/admin-profile/accountsettings",
+                  icon: <SettingOutlined />,
                 },
                 {
-                  title: (
-                    <span
-                      style={{ cursor: "pointer", color: "#4f46e5" }}
-                      onClick={() => {
-                        navigate("/admin-profile/prosubscription");
-                      }}
-                    >
-                      Pro Subscription
-                    </span>
-                  ),
-                  icon: <FcApproval style={{ color: "#4f46e5" }} />,
+                  title: "Pro Subscription",
+                  path: "/admin-profile/prosubscription",
+                  icon: <FcApproval />,
+                },
+                {
+                  title: "Applied Jobs",
+                  path: "/admin-profile/applied",
+                  icon: <UserAddOutlined />,
+                  showArrow: true,
                 },
               ]}
               renderItem={(item) => (
                 <List.Item
                   className="premium-menu-item"
-                  style={{
-                    padding: "12px 0",
-                    borderBottom: "1px solid #f0f0f0",
-                    cursor: "pointer",
-                    transition: "all 0.2s",
+                  onClick={() => {
+                    if (item.onClick) item.onClick();
+                    onClose();
+                    smartNavigate(item.path);
                   }}
                 >
-                  <List.Item.Meta
-                    avatar={
-                      <div
-                        style={{
-                          width: 36,
-                          height: 36,
-                          background: "rgba(79, 70, 229, 0.1)",
-                          borderRadius: 8,
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                        }}
-                      >
-                        {item.icon}
-                      </div>
-                    }
-                    title={
-                      <Text style={{ fontWeight: 500 }}>{item.title}</Text>
-                    }
-                    style={{ alignItems: "center" }}
-                  />
-                </List.Item>
-              )}
-            />
-          </div>
-
-          <div className="premium-menu-section" style={{ marginTop: 0 }}>
-            <List
-              size="large"
-              itemLayout="horizontal"
-              dataSource={[
-                {
-                  title: (
-                    <span
-                      style={{ cursor: "pointer", color: "#4f46e5" }}
-                      onClick={() => {
-                        navigate("/admin-profile/applied");
-                      }}
-                    >
-                      Applied Jobs
-                    </span>
-                  ),
-                  icon: <UserAddOutlined style={{ color: "#4f46e5" }} />,
-                },
-              ]}
-              renderItem={(item) => (
-                <List.Item
-                  className="premium-menu-item"
-                  style={{
-                    padding: "12px 0",
-                    borderBottom: "1px solid #f0f0f0",
-                    cursor: "pointer",
-                    transition: "all 0.2s",
-                  }}
-                >
-                  <List.Item.Meta
-                    avatar={
-                      <div
-                        style={{
-                          width: 36,
-                          height: 36,
-                          background: "rgba(79, 70, 229, 0.1)",
-                          borderRadius: 8,
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                        }}
-                      >
-                        {item.icon}
-                      </div>
-                    }
-                    title={
-                      <Text style={{ fontWeight: 500 }}>{item.title}</Text>
-                    }
-                    style={{ alignItems: "center" }}
-                  />
-                  <RightOutlined style={{ color: "#d9d9d9" }} />
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '16px', width: '100%' }}>
+                    <div className="menu-icon-wrapper">
+                      {item.icon}
+                    </div>
+                    <Text className="menu-item-text">{item.title}</Text>
+                    {item.showArrow && <RightOutlined style={{ marginLeft: 'auto', fontSize: '12px', color: '#94a3b8' }} />}
+                  </div>
                 </List.Item>
               )}
             />
@@ -1063,27 +932,11 @@ export default function Header() {
         </div>
 
         {/* Premium Footer */}
-        <div
-          style={{
-            padding: "16px 24px",
-            borderTop: "1px solid #f0f0f0",
-            background: "#fafafa",
-          }}
-        >
+        <div className="drawer-footer">
           <AntButton
-            type="text"
             onClick={handleLogOut}
-            danger
+            className="logout-btn"
             icon={<LogoutOutlined />}
-            style={{
-              fontWeight: 500,
-              background:
-                "linear-gradient(180deg, #fa1414e8 0%, #ff1c1cb0 100%)",
-              border: "none",
-              padding: "10px 20px",
-              height: "auto",
-              color: "white"
-            }}
           >
             Log Out
           </AntButton>
@@ -1571,6 +1424,10 @@ export default function Header() {
             width: 4px;
           }
 
+              .navbar-expand-md .offcanvas .offcanvas-body {
+        align-items: center;
+    }
+
           .mega-list::-webkit-scrollbar-thumb {
             background: rgba(141, 63, 251, 0.2);
             border-radius: 10px;
@@ -1693,6 +1550,272 @@ export default function Header() {
           .nav-item {
             transition: all 0.3s ease;
             padding: 8px 12px !important;
+          }
+
+          /* --- Premium Header Drawer Styles --- */
+          .header-drawer .ant-drawer-content {
+            background-color: #ffffff;
+            border-radius: 24px 0 0 24px;
+            overflow: hidden;
+          }
+
+          .header-drawer .ant-drawer-body {
+            padding: 0 !important;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+          }
+
+          .premium-profile-header {
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            padding: 40px 30px;
+            position: relative;
+            color: white;
+            box-shadow: 0 4px 20px rgba(79, 70, 229, 0.2);
+          }
+
+          .close-drawer-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+          }
+
+          .close-drawer-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(90deg);
+          }
+
+          .profile-avatar-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 80px;
+            height: 80px;
+            flex-shrink: 0;
+          }
+
+          .profile-avatar {
+            border: 2px solid rgba(255, 255, 255, 0.3) !important;
+            background: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 1;
+          }
+
+          .profile-progress-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 2;
+          }
+
+          .view-profile-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 6px 14px;
+            border-radius: 50px;
+            color: white;
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            border: none;
+            outline: none;
+          }
+
+          .view-profile-link:hover {
+            background: white;
+            color: #6366f1;
+            transform: translateX(4px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+          }
+
+          .drawer-content-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+          }
+
+          .premium-menu-section {
+            margin-bottom: 30px;
+          }
+
+          .menu-section-title {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 16px;
+            padding-left: 12px;
+          }
+
+          .premium-menu-item {
+            padding: 12px !important;
+            border-radius: 12px !important;
+            cursor: pointer;
+            transition: all 0.2s ease !important;
+            border: 1px solid transparent !important;
+            margin-bottom: 4px;
+            background: transparent !important;
+          }
+
+          .premium-menu-item:hover {
+            background: #f8fafc !important;
+            border-color: #e2e8f0 !important;
+            transform: translateX(4px);
+          }
+
+          .menu-icon-wrapper {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6366f1;
+            font-size: 18px;
+            transition: all 0.3s ease;
+          }
+
+          .premium-menu-item:hover .menu-icon-wrapper {
+            background: #6366f1;
+            color: white;
+          }
+
+          .menu-item-text {
+            font-size: 15px;
+            font-weight: 500;
+            color: #334155;
+            font-family: 'Outfit', sans-serif;
+          }
+
+          .drawer-footer {
+            padding: 24px;
+            border-top: 1px solid #f1f5f9;
+            background: #fff;
+          }
+
+          .logout-btn {
+            width: 100%;
+            height: 48px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 8px !important;
+            background: #ffffff !important;
+            color: #ef4444 !important;
+            border: 1px solid #fee2e2 !important;
+            border-radius: 12px !important;
+            font-weight: 600 !important;
+            font-size: 15px !important;
+            transition: all 0.3s ease !important;
+          }
+
+          .logout-btn:hover {
+            background: #ef4444 !important;
+            color: white !important;
+            border-color: #ef4444 !important;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
+          }
+
+          /* --- Premium Host Popover Styles --- */
+          .host-popup-container {
+            width: 280px;
+            padding: 4px;
+          }
+
+          .host-popup-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            padding: 10px;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-bottom: 6px;
+            border: 1px solid transparent;
+            background: transparent;
+          }
+
+          .host-popup-item:hover {
+            background: #f8fafc;
+            border-color: rgba(99, 102, 241, 0.1);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.04);
+          }
+
+          .host-icon-wrapper {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+          }
+
+          .host-popup-item:hover .host-icon-wrapper {
+            transform: scale(1.1);
+          }
+
+          .host-popup-text {
+            flex: 1;
+            padding-top: 2px;
+          }
+
+          .host-popup-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 2px;
+            font-family: 'Outfit', sans-serif;
+            letter-spacing: -0.01em;
+          }
+
+          .host-popup-sub {
+            font-size: 12px;
+            color: #64748b;
+            line-height: 1.5;
+            font-weight: 400;
+          }
+
+          .host-popup-upgrade {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #f1f5f9;
+            color: #64748b;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            margin-top: 8px;
           }
         `}
       </style>

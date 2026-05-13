@@ -24,7 +24,18 @@ import {
   SyncOutlined,
   LeftOutlined,
   RightOutlined,
+  CodeOutlined,
+  DesktopOutlined,
+  DatabaseOutlined,
+  RocketOutlined,
+  MobileOutlined,
+  CloudServerOutlined,
+  BarChartOutlined,
+  FormatPainterOutlined,
+  GlobalOutlined,
+  BulbOutlined,
 } from "@ant-design/icons";
+import { motion, AnimatePresence } from "framer-motion";
 import { useLocation, useNavigate, useParams } from "@/routing-shim";
 
 import Header from "../Header/Header";
@@ -330,11 +341,14 @@ export default function JobFilter() {
     const userType = overrides.hasOwnProperty('userType') ? overrides.userType : selectedUserType;
     const companies = overrides.hasOwnProperty('companies') ? overrides.companies : selectedCompanies;
 
-    const baseMap = { "Job": "jobs", "Internship": "internship", "Scholarship": "scholarship" };
+    const baseMap = { "Job": "jobs", "Internship": "internships", "Scholarship": "scholarship" };
     const base = baseMap[nature] || "jobs";
 
     let slug = "";
     const topCities = ["Bangalore", "Delhi", "Hyderabad", "Gurgaon", "Kolkata", "Mumbai", "Chennai"];
+
+    const prefixMap = { "Job": "jobs-in-", "Internship": "internships-in-", "Scholarship": "scholarships-in-" };
+    const prefix = prefixMap[nature] || "jobs-in-";
 
     // Hierarchy of Slugs (Priority: UserType > WorkMode > Location > Category)
     if (userType === "Fresher") {
@@ -343,7 +357,7 @@ export default function JobFilter() {
     } else if (userType === "Experienced") slug = "experienced-jobs";
     else if (userType === "College Students") slug = "college-students-jobs";
     else if (types.includes("Work From Home") && types.length === 1) slug = "work-from-home";
-    else if (locations.length === 1 && topCities.includes(locations[0])) slug = generateSlug(locations[0]);
+    else if (locations.length === 1 && topCities.includes(locations[0])) slug = `${prefix}${generateSlug(locations[0])}`;
     else if (categories.length === 1) slug = `${generateSlug(categories[0])}-jobs`;
 
     // Handle Query Params for Multi-select
@@ -858,43 +872,100 @@ export default function JobFilter() {
   /** -------------------- COMPONENTS -------------------- **/
   const TopRolesCarousel = () => {
     const roles = [
-      "Software Development", "Frontend Development", "Backend Development",
-      "Full Stack Development", "Mobile App Development", "DevOps & Cloud Computing",
-      "Data Science & Analytics", "UI / UX", "Digital Marketing", "Marketing"
+      { name: "Software Development", icon: <CodeOutlined /> },
+      { name: "Frontend Development", icon: <DesktopOutlined /> },
+      { name: "Backend Development", icon: <DatabaseOutlined /> },
+      { name: "Full Stack Development", icon: <RocketOutlined /> },
+      { name: "Mobile App Development", icon: <MobileOutlined /> },
+      { name: "DevOps & Cloud Computing", icon: <CloudServerOutlined /> },
+      { name: "Data Science & Analytics", icon: <BarChartOutlined /> },
+      { name: "UI / UX", icon: <FormatPainterOutlined /> },
+      { name: "Digital Marketing", icon: <GlobalOutlined /> },
+      { name: "Marketing", icon: <BulbOutlined /> }
     ];
 
     const scrollRef = React.useRef(null);
+    const [showLeftArrow, setShowLeftArrow] = useState(false);
+    const [showRightArrow, setShowRightArrow] = useState(true);
+
+    const handleScroll = () => {
+      if (scrollRef.current) {
+        const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current;
+        setShowLeftArrow(scrollLeft > 20);
+        setShowRightArrow(scrollLeft < scrollWidth - clientWidth - 20);
+      }
+    };
 
     const scroll = (direction) => {
       if (scrollRef.current) {
-        const { scrollLeft, clientWidth } = scrollRef.current;
-        const scrollTo = direction === 'left' ? scrollLeft - clientWidth / 2 : scrollLeft + clientWidth / 2;
+        const { clientWidth } = scrollRef.current;
+        const scrollAmount = clientWidth * 0.6;
+        const scrollTo = direction === 'left' 
+          ? scrollRef.current.scrollLeft - scrollAmount 
+          : scrollRef.current.scrollLeft + scrollAmount;
+        
         scrollRef.current.scrollTo({ left: scrollTo, behavior: 'smooth' });
       }
     };
 
     return (
-      <div className="naukri-top-roles-section">
-        <button className="naukri-carousel-nav prev" onClick={() => scroll('left')}><LeftOutlined /></button>
-        <div className="naukri-top-roles-scroll" ref={scrollRef}>
-          {roles.map((role) => (
-            <div
-              key={role}
-              className={`naukri-role-card ${selectedCategories.includes(role) ? 'active' : ''}`}
+      <div className="naukri-top-roles-wrapper">
+        <AnimatePresence>
+          {showLeftArrow && (
+            <motion.button 
+              initial={{ opacity: 0, x: -10 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -10 }}
+              className="naukri-carousel-nav prev" 
+              onClick={() => scroll('left')}
+            >
+              <LeftOutlined />
+            </motion.button>
+          )}
+        </AnimatePresence>
+
+        <div 
+          className="naukri-top-roles-scroll" 
+          ref={scrollRef}
+          onScroll={handleScroll}
+        >
+          {roles.map((role, idx) => (
+            <motion.div
+              key={role.name}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: idx * 0.05 }}
+              whileHover={{ y: -4, scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              className={`naukri-role-card ${selectedCategories.includes(role.name) ? 'active' : ''}`}
               onClick={() => {
                 setSelectedCategories(prev => {
-                  const isSelected = prev.includes(role);
-                  const newCats = isSelected ? prev.filter(c => c !== role) : [...prev, role];
+                  const isSelected = prev.includes(role.name);
+                  const newCats = isSelected ? prev.filter(c => c !== role.name) : [...prev, role.name];
                   syncFilterUrl({ categories: newCats });
                   return newCats;
                 });
               }}
             >
-              {role}
-            </div>
+              <span className="naukri-role-icon">{role.icon}</span>
+              <span className="naukri-role-name">{role.name}</span>
+            </motion.div>
           ))}
         </div>
-        <button className="naukri-carousel-nav next" onClick={() => scroll('right')}><RightOutlined /></button>
+
+        <AnimatePresence>
+          {showRightArrow && (
+            <motion.button 
+              initial={{ opacity: 0, x: 10 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 10 }}
+              className="naukri-carousel-nav next" 
+              onClick={() => scroll('right')}
+            >
+              <RightOutlined />
+            </motion.button>
+          )}
+        </AnimatePresence>
       </div>
     );
   };
@@ -930,7 +1001,7 @@ export default function JobFilter() {
         else if (job.type === "Scholarship") basePath = "/scholarship-details";
 
         const finalUrl = `${basePath}/${jobNature}-${jobTitle}-${companyName}-${locationSlug}-${workplaceType}-${experienceType}-${experienceRequired}-${job.id}`;
-        navigate(finalUrl);
+        window.open(finalUrl, "_blank");
       }}
     >
       <div className="naukri-job-header">

@@ -75,7 +75,8 @@ const OpportunityCard = ({ opportunity, status }) => {
         if (opportunity.job_nature === "Internship") basePath = "/internship-details";
         if (opportunity.job_nature === "Scholarship") basePath = "/scholarship-details";
 
-        navigate(`${basePath}/${jobNature}-${jobTitle}-${companyName}-${locationSlug}-${workplaceType}-${experienceType}-${experienceRequired}-${opportunity.post_id}`);
+        const finalUrl = `${basePath}/${jobNature}-${jobTitle}-${companyName}-${locationSlug}-${workplaceType}-${experienceType}-${experienceRequired}-${opportunity.post_id}`;
+        window.open(finalUrl, "_blank");
       }}
 
       style={{

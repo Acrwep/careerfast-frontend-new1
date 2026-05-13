@@ -15,17 +15,38 @@ export async function generateMetadata({ params }) {
   }
 
   const siteName = 'CareerFast';
-  const fullTitle = `${job.job_title} Internship at ${job.company_name} | ${siteName}`;
-  const cleanDescription = job.seo_description || (job.job_description ? 
-    job.job_description.replace(/<[^>]*>?/gm, '').substring(0, 200) : 
-    `Apply for ${job.job_title} internship at ${job.company_name}. Build your career with top companies on CareerFast.`);
+  
+  const location = (() => {
+    let locStr = "";
+    if (job.work_location) {
+      try {
+        const parsed = JSON.parse(job.work_location);
+        locStr = Array.isArray(parsed) ? parsed.join(", ") : job.work_location;
+      } catch {
+        locStr = job.work_location;
+      }
+    }
+    return `${job.workplace_type || ""}${locStr ? ` • ${locStr}` : ""}`.trim();
+  })();
+
+  const experience = Array.isArray(job.experience_required) 
+    ? job.experience_required.join(", ") 
+    : (job.experience_required || "");
+
+  const fullTitle = `${job.job_title} - ${location} - ${job.company_name} - ${experience}`;
+  
+  const baseDescription = job.seo_description || (job.job_description ? 
+    job.job_description.replace(/<[^>]*>?/gm, ' ').substring(0, 200).trim() : 
+    `Apply for ${job.job_title} internship at ${job.company_name}.`);
+
+  const fullDescription = `${baseDescription} - ${location} - ${experience}`;
 
   return {
     title: fullTitle,
-    description: cleanDescription,
+    description: fullDescription,
     openGraph: {
       title: fullTitle,
-      description: cleanDescription,
+      description: fullDescription,
       url: `https://careerfast.in/internship-details/${slug}`,
       siteName: siteName,
       images: [
@@ -42,7 +63,7 @@ export async function generateMetadata({ params }) {
     twitter: {
       card: "summary_large_image",
       title: fullTitle,
-      description: cleanDescription,
+      description: fullDescription,
       images: [job.company_logo || "https://careerfast.in/og-image.png"],
     },
     alternates: {

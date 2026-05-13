@@ -1,39 +1,45 @@
 'use client';
 import React, { useEffect, useState } from "react";
 import {
-  Tabs,
   Form,
-  Input,
   Button,
   Checkbox,
   Typography,
-  Card,
-  Divider,
-  message,
   Col,
   Row,
   Modal,
+  Divider,
+  Input,
 } from "antd";
-import { LockOutlined } from "@ant-design/icons";
-import "../css/LoginPage.css";
-import loginImage from "../images/login_image.png";
-import loginBg from "../images/login_bg.png";
-import { useNavigate, Link as NextLink } from "@/routing-shim"; // For navigation
+import { CommonToaster } from "../Common/CommonToaster";
 import {
-  confirmPasswordValidation,
+  LockOutlined,
+  MailOutlined,
+  GoogleOutlined,
+  ThunderboltFilled,
+  ArrowRightOutlined,
+} from "@ant-design/icons";
+import { motion, AnimatePresence } from "framer-motion";
+import "../css/LoginPage.css";
+import loginImage from "../images/hire-fresher.png";
+import { useNavigate, Link as NextLink } from "@/routing-shim";
+import {
   emailValidator,
   officialEmailValidator,
   passwordValidator,
+  confirmPasswordValidation,
 } from "../Common/Validation";
 import CommonInputField from "../Common/CommonInputField";
 import CommonPasswordField from "../Common/CommonPasswordField";
 import { getImageUrl } from "../utils/getImageUrl";
-import { googleLogin, isProfileUpdated, login } from "../ApiService/action";
 import {
+  googleLogin,
+  isProfileUpdated,
+  login,
   verifyOtp,
   forgotPassword,
   sendOtp,
-  getRoles,
+  getRoles
 } from "../ApiService/action";
 import { GoogleLogin } from "@react-oauth/google";
 import { jwtDecode } from "jwt-decode";
@@ -42,658 +48,395 @@ import { requestForToken } from "../firebase/fireBase";
 const { Title, Text, Link } = Typography;
 
 const LoginPage = () => {
-  const [email, setEmail] = useState("");
-  const [emailError, setEmailError] = useState("");
-  const [officialEmail, setOfficialEmail] = useState("");
-  const [officialEmailError, setOfficialEmailError] = useState("");
-  const [password, setPassword] = useState("");
-  const [passwordError, setPasswordError] = useState("");
   const [form] = Form.useForm();
-
-  const [step, setStep] = useState(1);
-  const [otpEmail, setOtpEmail] = useState("");
-  const [otpEmailError, setOtpEmailError] = useState("");
-  const [otp, setOtp] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [newPasswordError, setNewPasswordError] = useState("");
-  const [confirmNewPassword, setConfirmNewPassword] = useState("");
-  const [confirmNewPasswordError, setConfirmNewPasswordError] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-
-  const [activeTab, setActiveTab] = useState("candidate");
-  const [open, setOpen] = React.useState(false);
-  const [loading, setLoading] = React.useState(true);
-  const [rememberMe, setRememberMe] = useState(false);
-  const [roleOptions, setRoleOptions] = useState([]);
-  const [roleId, setRoleId] = useState(null);
   const navigate = useNavigate();
 
-  useEffect(() => {
-    // handled by Helmet
-    setEmail("");
-  }, [activeTab]);
+  // States
+  const [activeTab, setActiveTab] = useState("candidate");
+  const [formData, setFormData] = useState({
+    email: "",
+    officialEmail: "",
+    password: "",
+  });
+  const [errors, setErrors] = useState({});
+  const [rememberMe, setRememberMe] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [roleOptions, setRoleOptions] = useState([]);
+  const [roleId, setRoleId] = useState(null);
+
+  // Forgot Password Modal States
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modalStep, setModalStep] = useState(1);
+  const [modalData, setModalData] = useState({
+    email: "",
+    otp: "",
+    newPassword: "",
+    confirmPassword: "",
+  });
+  const [modalLoading, setModalLoading] = useState(false);
 
   useEffect(() => {
+    fetchRoles();
     const storedEmail = localStorage.getItem("rememberedEmail");
     if (storedEmail) {
-      console.log("remember me", storedEmail);
-      setEmail(storedEmail);
+      setFormData(prev => ({ ...prev, email: storedEmail }));
       setRememberMe(true);
     }
   }, []);
 
   useEffect(() => {
-    getRoleSData();
-  }, []);
+    updateRoleId();
+  }, [activeTab, roleOptions]);
 
-  useEffect(() => {
-    getRoleId();
-  }, [activeTab]);
-
-  const showLoading = () => {
-    setOpen(true);
-    setLoading(false);
-  };
-
-  const closeModal = () => {
-    setOpen(false);
-  };
-
-  const handleModalClose = () => {
-    setOpen(false);
-    setStep(1);
-    setOtpEmail("");
-    setNewPassword("");
-    setOtp("");
-    setNewPasswordError("");
-  };
-
-  const getRoleSData = async () => {
+  const fetchRoles = async () => {
     try {
       const response = await getRoles();
-      const roles = response.data.data || [];
-      console.log("role id", roles);
-      setRoleOptions(roles);
-      const candidate = roles.find((role) => role.name === "CANDIDATE");
-      const recruiter = roles.find((role) => role.name === "RECRUITER");
-      console.log("recruiter", recruiter);
-      if (activeTab === "candidate" && candidate) setRoleId(candidate.id);
-      else if (activeTab === "recruiter" && recruiter) {
-        setRoleId(recruiter.id);
-      }
+      setRoleOptions(response.data.data || []);
     } catch (error) {
-      console.log("Role id error", error);
+      console.error("Roles fetch error", error);
     }
   };
 
-  const getRoleId = () => {
-    if (roleOptions.length >= 1) {
-      const candidate = roleOptions.find((role) => role.name === "CANDIDATE");
-      const recruiter = roleOptions.find((role) => role.name === "RECRUITER");
-      console.log("recruiter", recruiter);
-      if (activeTab === "candidate" && candidate) setRoleId(candidate.id);
-      else if (activeTab === "recruiter" && recruiter) {
-        setRoleId(recruiter.id);
-      }
+  const updateRoleId = () => {
+    if (roleOptions.length) {
+      const role = roleOptions.find(r => r.name === (activeTab === "candidate" ? "CANDIDATE" : "RECRUITER"));
+      if (role) setRoleId(role.id);
     }
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleInputChange = (field, value, validator) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+    if (validator) {
+      setErrors(prev => ({ ...prev, [field]: validator(value) }));
+    }
+  };
 
-    const emailValidate =
-      activeTab === "recruiter"
-        ? officialEmailValidator(officialEmail)
-        : emailValidator(email);
-    const passwordValidate = passwordValidator(password);
+  const handleSubmit = async (values) => {
+    if (values && typeof values.preventDefault === 'function') {
+      values.preventDefault();
+    }
+
+    const emailKey = activeTab === "recruiter" ? "officialEmail" : "email";
+    const emailVal = activeTab === "recruiter" ? officialEmailValidator(formData.officialEmail) : emailValidator(formData.email);
+    const passVal = passwordValidator(formData.password);
+
+    if (emailVal || passVal) {
+      setErrors({ [emailKey]: emailVal, password: passVal });
+      return;
+    }
 
     if (rememberMe) {
-      localStorage.setItem("rememberedEmail", email);
+      localStorage.setItem("rememberedEmail", formData.email);
     } else {
       localStorage.removeItem("rememberedEmail");
     }
 
-    if (emailValidate || passwordValidate) {
-      setEmailError(emailValidate);
-      setPasswordError(passwordValidate);
-      setOfficialEmailError(emailValidate);
-      return;
-    }
-
     try {
-      // ✅ Get FCM token correctly
+      setIsLoading(true);
       const fcm_token = await requestForToken();
-      if (fcm_token) {
-        localStorage.setItem("fcm_token", fcm_token);
-      }
+      if (fcm_token) localStorage.setItem("fcm_token", fcm_token);
 
       const payload = {
-        email: activeTab === "recruiter" ? officialEmail : email,
-        password: password,
+        email: formData[emailKey],
+        password: formData.password,
         role_id: roleId,
-        fcm_token: fcm_token || localStorage.getItem("fcm_token"), // send to backend
+        fcm_token: fcm_token || localStorage.getItem("fcm_token"),
       };
 
       const response = await login(payload);
-      console.log("login response", response);
-
       const token = response.data.token;
-      localStorage.setItem("AccessToken", token);
-
       const loginDetails = response.data.data[0];
+
+      localStorage.setItem("AccessToken", token);
       localStorage.setItem("loginDetails", JSON.stringify(loginDetails));
 
-      setIsLoading(true);
-      setTimeout(() => {
-        setIsLoading(false);
-        message.success(
-          `${activeTab === "candidate" ? "Candidate" : "Recruiter"
-          } Login successfully!`
-        );
-      }, 1500);
+      // Set cookies for cross-app synchronization (shared across ports on localhost)
+      document.cookie = `AccessToken=${token}; path=/; max-age=86400`; // 24 hours
+      document.cookie = `loginDetails=${encodeURIComponent(JSON.stringify(loginDetails))}; path=/; max-age=86400`;
+
+      CommonToaster("Logged in successfully!", "success");
+
+      const profileCheck = await isProfileUpdated({ email: payload.email });
+      navigate(profileCheck?.data?.data === true ? "/" : "/profiledetails");
     } catch (error) {
-      console.log("login error", error);
-      message.error(error?.response?.data?.details);
+      console.error("Login error", error);
+      const msg = error?.response?.data?.details || error?.response?.data?.message || "Login failed.";
+      CommonToaster(msg, "error");
     } finally {
-      setTimeout(() => {
-        isProfileUpdatedData();
-      }, 1500);
+      setIsLoading(false);
     }
   };
 
-  const isProfileUpdatedData = async () => {
-    const payload = {
-      email: activeTab === "recruiter" ? officialEmail : email,
-    };
+  const handleGoogleLogin = async (res) => {
     try {
-      const response = await isProfileUpdated(payload);
-      console.log("Redirecting", response);
-      if (response?.data?.data === true) {
-        navigate("/");
-      } else {
-        navigate("/profiledetails");
-      }
-    } catch (error) {
-      console.log("not directing", error);
-    }
-  };
+      const decoded = jwtDecode(res.credential);
+      const response = await googleLogin({ token: res.credential });
 
-  // Step 1: Send OTP
-  const handleSendOtp = async () => {
-    const otpEmailValidate = emailValidator(otpEmail);
-    if (otpEmailValidate) {
-      setOtpEmailError(otpEmailValidate);
-      return;
-    }
-    try {
-      const payload = {
-        email: otpEmail,
-      };
-      setLoading(true);
-      const res = await sendOtp(payload);
-
-      if (res?.data?.message) {
-        message.success("OTP sent to your email");
-        setStep(2);
-      } else {
-        message.error(res?.data?.message || "Failed to send OTP");
-      }
-    } catch (err) {
-      console.error(err);
-      message.error("Error sending OTP");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Step 2: Verify OTP
-  const handleVerifyOtp = async () => {
-    try {
-      const payload = {
-        email: otpEmail,
-        otp: otp,
-      };
-      setLoading(true);
-      const res = await verifyOtp(payload);
-      if (res?.data?.message) {
-        message.success("OTP verified");
-        setStep(3);
-      } else {
-        message.error(res?.data?.message || "Invalid OTP");
-      }
-    } catch (err) {
-      console.error(err);
-      message.error("Error verifying OTP");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Step 3: Reset Password
-  const handleResetPassword = async () => {
-    const newPasswordValidate = passwordValidator(newPassword);
-    const confirmNewPasswordValidate = confirmPasswordValidation(
-      newPassword,
-      confirmNewPassword
-    );
-
-    setNewPasswordError(newPasswordValidate);
-    setConfirmNewPasswordError(confirmNewPasswordValidate);
-
-    // Stop if validation fails
-    if (newPasswordValidate || confirmNewPasswordValidate) return;
-    setOtp("");
-    try {
-      const payload = {
-        email: otpEmail,
-        password: newPassword,
-      };
-      setLoading(true);
-      const res = await forgotPassword(payload);
-      if (res?.data?.message) {
-        message.success("Password changed successfully");
-        setTimeout(() => {
-          handleModalClose(); // close & reset
-        }, 1000);
-      } else {
-        message.error(res?.data?.message || "Failed to change password");
-      }
-    } catch (err) {
-      console.error(err);
-      message.error("Error resetting password");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const tabItems = [
-    {
-      key: "candidate",
-      label: (
-        <span className="tab-label" style={{ padding: "0 24px" }}>
-          Candidate Login
-        </span>
-      ),
-    },
-    {
-      key: "recruiter",
-      label: (
-        <span className="tab-label" style={{ padding: "0 24px" }}>
-          Recruiter Login
-        </span>
-      ),
-    },
-  ];
-
-  const handleGoogleLoginSuccess = async (credentialResponse) => {
-    try {
-      const { credential } = credentialResponse || {};
-      if (!credential) {
-        message.error("Google login failed. No token received.");
-        return;
-      }
-
-      // Decode client side (optional, just for debugging)
-      const decoded = jwtDecode(credential);
-      console.log("Google user decoded:", decoded);
-
-      // Call backend
-      const response = await googleLogin({ token: credential });
       const token = response.data.token;
-      const userData = response.data.user;
+      const userDetails = response.data.user;
 
       localStorage.setItem("AccessToken", token);
-      localStorage.setItem("loginDetails", JSON.stringify(userData));
+      localStorage.setItem("loginDetails", JSON.stringify(userDetails));
 
-      message.success("Google login successful!");
+      // Set cookies for cross-app synchronization
+      document.cookie = `AccessToken=${token}; path=/; max-age=86400`;
+      document.cookie = `loginDetails=${encodeURIComponent(JSON.stringify(userDetails))}; path=/; max-age=86400`;
 
-      // check profile status
-      const profileResponse = await isProfileUpdated({ email: userData.email });
-      if (profileResponse?.data?.data === true) {
-        navigate("/");
-      } else {
-        navigate("/profiledetails");
-      }
+      CommonToaster("Google login successful!", "success");
+
+      const profileCheck = await isProfileUpdated({ email: response.data.user.email });
+      navigate(profileCheck?.data?.data === true ? "/" : "/profiledetails");
     } catch (error) {
-      console.error("Google login error:", error);
-      message.error("Google login failed. Please try again.");
+      console.error("Google Login Error", error);
+      CommonToaster("Google login failed.", "error");
     }
   };
 
-
-  const handleGoogleLoginError = () => {
-    console.log("Google login failed");
-    message.error("Google login failed. Please try again.");
-  };
   return (
     <div className="loginpage_container">
-      <Row>
-        <Col span={12}>
-          {" "}
-          <div className="floating_circle1"></div>
-          <div
-            style={{ height: 730, placeContent: "center" }}
-            className="login-animation"
-          >
-            <Card className="login_card">
-              <div style={{ textAlign: "center", marginBottom: 12 }}>
-                <Title
-                  level={2}
-                  style={{ marginBottom: 8, fontWeight: 700, color: "#2d3748" }}
-                >
-                  Welcome to CareerFast!
-                </Title>
-                <Text type="secondary" style={{ fontSize: 16 }}>
-                  Accelerate your{" "}
-                  {activeTab === "candidate"
-                    ? "career journey"
-                    : "hiring process"}
-                </Text>
+      <div className="floating_circle1"></div>
+      <div className="floating_circle2"></div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="login_main_container"
+      >
+        <Row>
+          <Col xs={24} lg={13}>
+            <div className="login_form_side">
+              <div className="login_header">
+                <Title level={1} className="premium-title">Welcome Back</Title>
+                <Text className="premium-subtitle">Enter your credentials to access your account</Text>
               </div>
 
-              <Tabs
-                activeKey={activeTab}
-                onChange={(value) => {
-                  setActiveTab(value);
-                  setEmail("");
-                  setEmailError("");
-                  setOfficialEmail("");
-                  setOfficialEmailError("");
-                  setPassword("");
-                  setPasswordError("");
-                  form.resetFields();
-                }}
-                centered
-                size="large"
-                tabBarStyle={{ marginBottom: 32 }}
-                items={tabItems}
-              />
+              <div className={`login-role-selector ${activeTab}`}>
+                <div className={`role-option ${activeTab === 'candidate' ? 'active' : ''}`} onClick={() => setActiveTab('candidate')}>Candidate</div>
+                <div className={`role-option ${activeTab === 'recruiter' ? 'active' : ''}`} onClick={() => setActiveTab('recruiter')}>Recruiter</div>
+                <div className="role-indicator"></div>
+              </div>
 
-              <Form form={form} className="login_form" layout="vertical">
-                {activeTab === "candidate" && (
-                  <div style={{ marginBottom: "4px" }}>
-                    <CommonInputField
-                      label="Email"
-                      name="email"
-                      mandatory={true}
-                      placeholder="Enter your email"
-                      type="email"
-                      value={email}
-                      onChange={(e) => {
-                        setEmail(e.target.value);
-                        setEmailError(emailValidator(e.target.value));
-                      }}
-                      error={emailError}
-                    />
-                  </div>
-                )}
-
-                {activeTab === "recruiter" && (
-                  <div style={{ marginBottom: "4px" }}>
-                    <CommonInputField
-                      label="Official Email"
-                      name="officialemail"
-                      mandatory={true}
-                      placeholder="Enter your email"
-                      type="email"
-                      value={officialEmail}
-                      onChange={(e) => {
-                        setOfficialEmail(e.target.value);
-                        setOfficialEmailError(
-                          officialEmailValidator(e.target.value)
-                        );
-                      }}
-                      error={officialEmailError}
-                    />
-                  </div>
-                )}
+              <Form layout="vertical" className="login_form" onFinish={handleSubmit}>
+                <AnimatePresence mode="wait">
+                  {activeTab === "candidate" ? (
+                    <motion.div key="cand" initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }}>
+                      <CommonInputField
+                        label="Email Address"
+                        mandatory={true}
+                        placeholder="john@example.com"
+                        prefix={<MailOutlined />}
+                        value={formData.email}
+                        onChange={(e) => handleInputChange("email", e.target.value, emailValidator)}
+                        error={errors.email}
+                      />
+                    </motion.div>
+                  ) : (
+                    <motion.div key="rec" initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }}>
+                      <CommonInputField
+                        label="Official Email"
+                        mandatory={true}
+                        placeholder="hr@company.com"
+                        prefix={<MailOutlined />}
+                        value={formData.officialEmail}
+                        onChange={(e) => handleInputChange("officialEmail", e.target.value, officialEmailValidator)}
+                        error={errors.officialEmail}
+                      />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
 
                 <CommonPasswordField
                   label="Password"
-                  name="password"
-                  placeholder="••••••••"
-                  prefix={<LockOutlined style={{ color: "rgba(0,0,0,.25)" }} />}
-                  value={password}
-                  onChange={(e) => {
-                    setPassword(e.target.value);
-                    setPasswordError(passwordValidator(e.target.value));
-                  }}
-                  error={passwordError}
                   mandatory={true}
-                  min={8}
+                  placeholder="••••••••"
+                  value={formData.password}
+                  onChange={(e) => handleInputChange("password", e.target.value, passwordValidator)}
+                  error={errors.password}
                 />
 
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    marginBottom: 14,
-                    marginTop: 6,
-                  }}
-                >
-                  <Form.Item name="remember" noStyle>
-                    <Checkbox
-                      checked={rememberMe}
-                      onChange={(e) => setRememberMe(e.target.checked)}
-                      style={{ fontWeight: 500 }}
-                    >
-                      Remember me
-                    </Checkbox>
-                  </Form.Item>
-                  <Link
-                    onClick={showLoading}
-                    style={{ color: "#8d3ffb", fontWeight: 500 }}
-                    className="hover-underline"
-                  >
-                    Forgot password?
-                  </Link>
+                <div className="login-options-row">
+                  <Checkbox checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)}>
+                    Remember me
+                  </Checkbox>
+                  <Link className="forgot-link" onClick={() => setIsModalOpen(true)}>Forgot password?</Link>
                 </div>
 
-
-                <Form.Item>
-                  <Button
-                    type="primary"
-                    htmlType="submit"
-                    block
-                    size="large"
-                    onClick={handleSubmit}
-                    loading={isLoading}
-                    className="premium-button"
-                  >
-                    {isLoading
-                      ? "Authenticating..."
-                      : `Continue as ${activeTab === "candidate" ? "Candidate" : "Recruiter"
-                      }`}
-                  </Button>
-                </Form.Item>
-
-                <Divider style={{ color: "rgba(0,0,0,0.25)", fontSize: 14 }}>
-                  or continue with
-                </Divider>
-
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "center",
-                    gap: 16,
-                    marginBottom: 14,
-                  }}
+                <Button
+                  type="primary"
+                  htmlType="submit"
+                  block
+                  className="premium-login-btn"
+                  loading={isLoading}
                 >
+                  {isLoading ? "Authenticating..." : `Sign in as ${activeTab === 'candidate' ? 'Candidate' : 'Recruiter'}`} <ArrowRightOutlined />
+                </Button>
+
+                <Divider className="social-divider">or continue with</Divider>
+
+                <div className="social-btns-container">
                   <GoogleLogin
-                    onSuccess={handleGoogleLoginSuccess}
-                    onError={handleGoogleLoginError}
-                    auto_select={true}
-                    useOneTap={true}
-                  />
-                  <Button
-                    shape="circle"
-                    size="large"
-                    className="social-button"
-                    icon={
-                      <img
-                        src="https://cdn-icons-png.flaticon.com/512/2991/2991148.png"
-                        alt="Google"
-                        style={{ width: 20 }}
-                      />
-                    }
-                  />
-                  <Button
-                    shape="circle"
-                    size="large"
-                    className="social-button"
-                    icon={
-                      <img
-                        src="https://cdn-icons-png.flaticon.com/512/733/733547.png"
-                        alt="Facebook"
-                        style={{ width: 20 }}
-                      />
-                    }
-                  />
-                  <Button
-                    shape="circle"
-                    size="large"
-                    className="social-button"
-                    icon={
-                      <img
-                        src="https://cdn-icons-png.flaticon.com/512/2111/2111463.png"
-                        alt="Instagram"
-                        style={{ width: 20 }}
-                      />
-                    }
+                    onSuccess={handleGoogleLogin}
+                    onError={() => CommonToaster("Google login failed", "error")}
+                    theme="outline"
+                    shape="pill"
                   />
                 </div>
 
-                <div style={{ textAlign: "center" }}>
-                  <Text type="secondary" style={{ fontSize: 15 }}>
-                    Don't have an account?{" "}
-                    <NextLink
-                      href="/register"
-                      style={{ color: "#8d3ffb", fontWeight: 600 }}
-                      className="hover-underline"
-                    >
-                      Sign up now
-                    </NextLink>
-                  </Text>
+                <div className="signup-footer">
+                  Don't have an account? <NextLink href="/register">Sign up now</NextLink>
                 </div>
               </Form>
-            </Card>
-          </div>
-        </Col>
+            </div>
+          </Col>
 
-        <Modal
-          title="Forgot Password"
-          open={open}
-          onCancel={handleModalClose}
-          footer={null}
-        >
-          {step === 1 && (
-            <>
-              <CommonInputField
-                label="Email"
-                mandatory={true}
-                placeholder={"Enter your valid email"}
-                type="email"
-                value={otpEmail}
-                onChange={(e) => {
-                  setOtpEmail(e.target.value);
-                  setOtpEmailError(emailValidator(e.target.value));
-                }}
-                error={otpEmailError}
-              />
-              <div style={{ textAlign: "start" }}>
-                <Button
-                  style={{ marginTop: 5 }}
-                  className="sendOtp"
-                  type="primary"
-                  loading={loading}
-                  onClick={handleSendOtp}
-                >
-                  Send OTP
-                </Button>
+          <Col xs={0} lg={11}>
+            <div className="login_visual_side">
+              <div className="visual-overlay"></div>
+              <div className="visual-header">
+                <div className="mini-badge">
+                  <ThunderboltFilled /> <span>The Future of Hiring</span>
+                </div>
+                <h2 className="visual-title">Accelerate Your Career with AI-Powered Matching</h2>
+                <p className="visual-desc">Connect with over 10,000+ top companies and find your dream role today.</p>
               </div>
-            </>
-          )}
 
-          {step === 2 && (
-            <>
-              <Typography.Title level={5}>Enter OTP</Typography.Title>
-              <Input.OTP value={otp} onChange={(val) => setOtp(val)} />
-              <br></br>
-              <div style={{ textAlign: "start" }}>
-                <Button
-                  style={{ marginTop: 20 }}
-                  className="sendOtp"
-                  type="primary"
-                  loading={loading}
-                  onClick={handleVerifyOtp}
-                >
-                  Verify OTP
-                </Button>
+              <div className="illustration-box">
+                <img src={getImageUrl(loginImage)} alt="Login" />
               </div>
-            </>
-          )}
 
-          {step === 3 && (
-            <>
-              <CommonPasswordField
-                label="New Password"
-                type="password"
-                mandatory={true}
-                value={newPassword}
-                placeholder="••••••••"
-                prefix={<LockOutlined style={{ color: "rgba(0,0,0,.25)" }} />}
-                onChange={(e) => {
-                  setNewPassword(e.target.value);
-                  setNewPasswordError(passwordValidator(e.target.value));
-                }}
-                error={newPasswordError}
-              />
-
-              <CommonPasswordField
-                label="Confirm New Password"
-                name="confirmNewPassword"
-                placeholder="••••••••"
-                value={confirmNewPassword}
-                onChange={(e) => {
-                  setConfirmNewPassword(e.target.value);
-                  setConfirmNewPasswordError(
-                    confirmPasswordValidation(newPassword, e.target.value)
-                  );
-                }}
-                error={confirmNewPasswordError}
-                mandatory={true}
-                min={8}
-              />
-              <div style={{ textAlign: "start" }}>
-                <Button
-                  style={{ marginTop: 14 }}
-                  className="sendOtp"
-                  type="primary"
-                  loading={loading}
-                  onClick={handleResetPassword}
-                >
-                  Change Password
-                </Button>
+              <div className="login-stats-card">
+                <div className="stat-item">
+                  <span className="stat-val">25k+</span>
+                  <span className="stat-lab">Users</span>
+                </div>
+                <div className="stat-item">
+                  <span className="stat-val">500+</span>
+                  <span className="stat-lab">Hiring Partners</span>
+                </div>
+                <div className="stat-item">
+                  <span className="stat-val">98%</span>
+                  <span className="stat-lab">Success Rate</span>
+                </div>
               </div>
-            </>
-          )}
-        </Modal>
+            </div>
+          </Col>
+        </Row>
+      </motion.div>
 
-        <Col span={12}>
-          {" "}
-          <div
-            className="login_image"
-            style={{
-              backgroundImage: `url('${getImageUrl(loginBg)}')`,
-              backgroundSize: 'cover',
-              backgroundPosition: 'center'
-            }}
-          >
-            <img src={getImageUrl(loginImage)} alt="Login illustration"></img>
-          </div>
-          <div className="floating_circle2"></div>
-        </Col>
-      </Row>
+      <Modal
+        title="Reset Password"
+        open={isModalOpen}
+        onCancel={() => { setIsModalOpen(false); setModalStep(1); }}
+        footer={null}
+        className="premium-modal"
+        centered
+        width={500}
+        maskClosable={false}
+      >
+        <div style={{ padding: '10px 0' }}>
+          <AnimatePresence mode="wait">
+            {modalStep === 1 && (
+              <motion.div key="step1" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
+                <Text type="secondary" style={{ display: 'block', marginBottom: 25, fontSize: 15 }}>Enter your email to receive a verification code.</Text>
+                <CommonInputField
+                  label="Registered Email"
+                  mandatory={true}
+                  placeholder="Enter your registered email"
+                  value={modalData.email}
+                  onChange={(e) => setModalData({ ...modalData, email: e.target.value })}
+                  error={errors.modalEmail}
+                />
+                <button
+                  className="modal-action-btn"
+                  disabled={modalLoading}
+                  onClick={async () => {
+                    const err = emailValidator(modalData.email);
+                    if (err) { setErrors({ modalEmail: err }); return; }
+                    try {
+                      setModalLoading(true);
+                      await sendOtp({ email: modalData.email });
+                      CommonToaster("OTP sent successfully", "success");
+                      setModalStep(2);
+                    } catch (e) {
+                      CommonToaster("Failed to send OTP", "error");
+                    } finally { setModalLoading(false); }
+                  }}
+                >
+                  {modalLoading ? "Sending Code..." : "Send Verification Code"}
+                </button>
+              </motion.div>
+            )}
+
+            {modalStep === 2 && (
+              <motion.div key="step2" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
+                <div className="otp-display-container">
+                  <Text type="secondary" style={{ textAlign: 'center', fontSize: 15 }}>Enter the 6-digit code sent to <b>{modalData.email}</b></Text>
+                  <Input.OTP size="large" value={modalData.otp} onChange={(val) => setModalData({ ...modalData, otp: val })} />
+                </div>
+                <button
+                  className="modal-action-btn"
+                  disabled={modalLoading}
+                  onClick={async () => {
+                    if (modalData.otp.length < 6) { CommonToaster("Enter full OTP", "error"); return; }
+                    try {
+                      setModalLoading(true);
+                      await verifyOtp({ email: modalData.email, otp: modalData.otp });
+                      setModalStep(3);
+                    } catch (e) {
+                      CommonToaster("Invalid OTP", "error");
+                    } finally { setModalLoading(false); }
+                  }}
+                >
+                  {modalLoading ? "Verifying..." : "Verify Code"}
+                </button>
+                <div style={{ textAlign: 'center', marginTop: 20 }}>
+                  <Link style={{ fontSize: 14, fontWeight: 500 }} onClick={() => setModalStep(1)}>Back to Email</Link>
+                </div>
+              </motion.div>
+            )}
+
+            {modalStep === 3 && (
+              <motion.div key="step3" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
+                <Text type="secondary" style={{ display: 'block', marginBottom: 15, fontSize: 15 }}>Create a strong new password for your account.</Text>
+                <CommonPasswordField
+                  label="New Password"
+                  mandatory={true}
+                  placeholder="••••••••"
+                  value={modalData.newPassword}
+                  onChange={(e) => setModalData({ ...modalData, newPassword: e.target.value })}
+                />
+                <CommonPasswordField
+                  label="Confirm Password"
+                  mandatory={true}
+                  placeholder="••••••••"
+                  value={modalData.confirmPassword}
+                  onChange={(e) => setModalData({ ...modalData, confirmPassword: e.target.value })}
+                />
+                <button
+                  className="modal-action-btn"
+                  disabled={modalLoading}
+                  onClick={async () => {
+                    const passErr = passwordValidator(modalData.newPassword);
+                    const confErr = confirmPasswordValidation(modalData.newPassword, modalData.confirmPassword);
+                    if (passErr || confErr) { CommonToaster(passErr || confErr, "error"); return; }
+                    try {
+                      setModalLoading(true);
+                      await forgotPassword({ email: modalData.email, password: modalData.newPassword });
+                      CommonToaster("Password reset successful", "success");
+                      setIsModalOpen(false);
+                      setModalStep(1);
+                    } catch (e) {
+                      CommonToaster("Failed to reset password", "error");
+                    } finally { setModalLoading(false); }
+                  }}
+                >
+                  {modalLoading ? "Updating..." : "Reset Password"}
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </Modal>
     </div>
   );
 };

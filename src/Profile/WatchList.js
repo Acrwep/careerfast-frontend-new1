@@ -175,7 +175,8 @@ const OpportunityCard = ({ opportunity, onSave }) => {
 
                       const jobId = opportunity.job_post_id || opportunity.id;
 
-                      navigate(`${basePath}/${jobNature}-${jobTitle}-${companyName}-${locationSlug}-${workplaceType}-${experienceType}-${experienceRequired}-${jobId}`);
+                      const finalUrl = `${basePath}/${jobNature}-${jobTitle}-${companyName}-${locationSlug}-${workplaceType}-${experienceType}-${experienceRequired}-${jobId}`;
+                      window.open(finalUrl, "_blank");
                     }}
 
                     aria-label="Toggle favourite"

@@ -447,8 +447,8 @@ export default function JobDetails({ initialData, serverSlug }) {
     <>
       {!initialData && job && (
         <SEO
-          title={`${job.title} at ${job.company}`}
-          description={job.seo_description || `Job Description for ${job.title} in ${job.company} in ${job.location}. Apply Now!`}
+          title={`${job.title} - ${job.location} - ${job.company} - ${job.eligibility}`}
+          description={`${job.seo_description || (job.job_description ? job.job_description.replace(/<[^>]*>?/gm, ' ').substring(0, 160).trim() : `Job opportunities for ${job.title} at ${job.company}`)} - ${job.location} - ${job.eligibility}`}
           ogType="article"
           ogImage={job.logo}
           breadcrumbSchema={[

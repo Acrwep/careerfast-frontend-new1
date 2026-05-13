@@ -1,55 +1,81 @@
-.commoninputfield {
-  position: relative;
+/* Premium Common Input Styles */
+
+.input-label-row {
+  margin-bottom: 8px;
 }
+
+.input-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1a202c;
+  margin: 0;
+}
+
+.required-mark {
+  color: #ff4d4f;
+  margin-right: 4px;
+}
+
+.premium-input {
+  width: 100% !important;
+  height: 52px !important;
+  border-radius: 12px !important;
+  border: 1.5px solid #e2e8f0 !important;
+  background: #fff !important;
+  transition: all 0.3s ease !important;
+  font-size: 15px !important;
+}
+
+.premium-input:hover {
+  border-color: #7f5af0 !important;
+}
+
+.premium-input:focus,
+.ant-input-affix-wrapper-focused {
+  border-color: #5f2eea !important;
+  box-shadow: 0 0 0 4px rgba(95, 46, 234, 0.1) !important;
+}
+
 .show-premium-input-error {
-  /* position: absolute; */
-  transform: translateX(0px);
-  opacity: 1;
-  transition: all 0.3s ease-in-out;
+  min-height: 20px;
+  margin-top: 6px;
+  animation: slideInError 0.3s ease-out;
 }
+
 .hide-premium-input-error {
-  /* position: absolute; */
-  opacity: 0;
-  transition: all 0.3s ease-in-out;
+  display: none;
 }
 
-.hide-premium-input-error p {
-  margin-bottom: 0px !important;
+.premium-error-text {
+  color: #ff4d4f;
+  font-size: 13px;
+  font-weight: 500;
+  margin: 0;
 }
 
-.show-premium-input-error p {
-  margin-bottom: 0px !important;
+@keyframes slideInError {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.ant-input-number-outlined:hover {
-  border-color: #6a00ff;
-  background-color: #ffffff;
-}
-
-.ant-input-number-outlined:focus,
-:where(
-    .css-dev-only-do-not-override-1m2bkf9
-  ).ant-input-number-outlined:focus-within {
-  border-color: #6a00ff;
-  box-shadow: 0 0 0 2px rgb(78 5 255 / 10%);
-}
-
-.ant-select-selector {
-  padding-left: 11px !important;
+/* Ant Design Overrides for Select inside premium container */
+.ant-select.premium-input .ant-select-selector {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  height: 100% !important;
   display: flex !important;
   align-items: center !important;
+  padding: 0 !important;
 }
 
-.premium-input.with-prefix .ant-select-selector {
-  padding-left: 36px !important;
-}
-
-.premium-input .ant-select-selection-placeholder {
-  display: flex !important;
-  align-items: center !important;
-}
-
-.premium-input .ant-select-selection-item {
-  display: flex !important;
-  align-items: center !important;
+.ant-select.premium-input .ant-select-selection-placeholder {
+  line-height: 50px !important;
 }
