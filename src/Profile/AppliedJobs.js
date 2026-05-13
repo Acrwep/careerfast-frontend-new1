@@ -155,9 +155,9 @@ const OpportunityCard = ({ opportunity, status }) => {
             </Tag>
             <Tag color="blue">
               {opportunity.salary_type === "Fixed"
-                ? `${getCurrencySymbol(opportunity.currency)}${opportunity.min_salary} LPA`
+                ? `${getCurrencySymbol(opportunity.currency)}${opportunity.min_salary} ${opportunity.salary_duration?.toLowerCase() === "monthly" ? "Per Month" : "LPA"}`
                 : opportunity.salary_type === "Range"
-                  ? `${getCurrencySymbol(opportunity.currency)}${opportunity.min_salary} - ${getCurrencySymbol(opportunity.currency)}${opportunity.max_salary} LPA`
+                  ? `${getCurrencySymbol(opportunity.currency)}${opportunity.min_salary} - ${getCurrencySymbol(opportunity.currency)}${opportunity.max_salary} ${opportunity.salary_duration?.toLowerCase() === "monthly" ? "Per Month" : "LPA"}`
                   : ""}
             </Tag>
           </div>

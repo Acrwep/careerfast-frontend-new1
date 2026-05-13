@@ -544,9 +544,9 @@ export default function JobFilter() {
       level: job.experience_type,
       salary:
         job.salary_type === "Fixed"
-          ? `${getCurrencySymbol(job.currency)} ${job.min_salary || "N/A"} LPA`
+          ? `${getCurrencySymbol(job.currency)} ${job.min_salary || "N/A"} ${job.salary_duration?.toLowerCase() === "monthly" ? "Per Month" : "LPA"}`
           : job.salary_type === "Range"
-            ? `${getCurrencySymbol(job.currency)} ${job.min_salary || "N/A"} - ${job.max_salary || "N/A"} LPA`
+            ? `${getCurrencySymbol(job.currency)} ${job.min_salary || "N/A"} - ${job.max_salary || "N/A"} ${job.salary_duration?.toLowerCase() === "monthly" ? "Per Month" : "LPA"}`
             : "Not Disclosed",
       location: Array.isArray(job.work_location) ? job.work_location.join(", ") : job.work_location,
       diversity_hiring: job.diversity_hiring || [],

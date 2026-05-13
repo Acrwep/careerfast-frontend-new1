@@ -319,7 +319,9 @@ a {
 }
 
 .main_select {
-  height: 52px !important;
+  min-height: 42px !important;
+  height: auto !important;
+  overflow: hidden !important;
 }
 
 .job-description-content p {

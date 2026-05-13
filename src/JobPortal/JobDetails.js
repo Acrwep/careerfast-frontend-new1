@@ -96,9 +96,9 @@ const transformJob = (job) => {
     level: job.experience_type,
     salary:
       job.salary_type === "Fixed"
-        ? `${getCurrencySymbol(job.currency)}${job.min_salary || "N/A"} LPA`
+        ? `${getCurrencySymbol(job.currency)}${job.min_salary || "N/A"} ${job.salary_duration?.toLowerCase() === "monthly" ? "Per Month" : "LPA"}`
         : job.salary_type === "Range"
-          ? `${getCurrencySymbol(job.currency)}${job.min_salary || "N/A"} - ${job.max_salary || "N/A"} LPA`
+          ? `${getCurrencySymbol(job.currency)}${job.min_salary || "N/A"} - ${job.max_salary || "N/A"} ${job.salary_duration?.toLowerCase() === "monthly" ? "Per Month" : "LPA"}`
           : "Negotiable",
     location: (() => {
       try {
@@ -468,7 +468,7 @@ export default function JobDetails({ initialData, serverSlug }) {
               "employmentType": job.type === "Full Time" ? "FULL_TIME" : "PART_TIME",
               "hiringOrganization": { "@type": "Organization", "name": job.company, "sameAs": "https://careerfast.in", "logo": job.logo },
               "jobLocation": { "@type": "Place", "address": { "@type": "PostalAddress", "addressLocality": job.location, "addressCountry": "IN" } },
-              "baseSalary": { "@type": "MonetaryAmount", "currency": "INR", "value": { "@type": "QuantitativeValue", "value": job.salary, "unitText": "MONTH" } }
+              "baseSalary": { "@type": "MonetaryAmount", "currency": "INR", "value": { "@type": "QuantitativeValue", "value": job.salary, "unitText": job.salary_duration?.toLowerCase() === "monthly" ? "MONTH" : "YEAR" } }
             }
           ]}
         />
@@ -537,10 +537,10 @@ export default function JobDetails({ initialData, serverSlug }) {
                     <div className="njd-jd-text" dangerouslySetInnerHTML={{ __html: job.job_description }} />
                     <div className="njd-role-details">
                       <div className="njd-role-item"><span className="njd-role-label">Role:</span><span className="njd-role-value">{job.title}</span></div>
-                      <div className="njd-role-item"><span className="njd-role-label">Industry Type:</span><span className="njd-role-value">IT Services & Consulting</span></div>
-                      <div className="njd-role-item"><span className="njd-role-label">Department:</span><span className="njd-role-value">Engineering - Software & QA</span></div>
+                      <div className="njd-role-item"><span className="njd-role-label">Industry Type:</span><span className="njd-role-value">Other</span></div>
+                      <div className="njd-role-item"><span className="njd-role-label">Department:</span><span className="njd-role-value">Other</span></div>
                       <div className="njd-role-item"><span className="njd-role-label">Employment Type:</span><span className="njd-role-value">{job.type}, Permanent</span></div>
-                      <div className="njd-role-item"><span className="njd-role-label">Role Category:</span><span className="njd-role-value">Software Development</span></div>
+                      <div className="njd-role-item"><span className="njd-role-label">Role Category:</span><span className="njd-role-value">{Array.isArray(job.job_category) ? job.job_category.join(", ") : (job.job_category || "Other")}</span></div>
                     </div>
                     <div className="njd-education">
                       <h3 className="njd-section-title">Education</h3>

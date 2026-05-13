@@ -692,9 +692,9 @@ export default function InternshipLandingPage() {
                         <div className="elite-meta-item elite-salary">
                           <span>
                             {jobs.salary_type === "Range"
-                              ? `${getCurrencySymbol(jobs.currency)} ${jobs.min_salary} - ${jobs.max_salary} LPA`
+                              ? `${getCurrencySymbol(jobs.currency)} ${jobs.min_salary} - ${jobs.max_salary} ${jobs.salary_duration?.toLowerCase() === "monthly" ? "Per Month" : "LPA"}`
                               : jobs.salary_type === "Fixed"
-                                ? `${getCurrencySymbol(jobs.currency)} ${jobs.min_salary} LPA`
+                                ? `${getCurrencySymbol(jobs.currency)} ${jobs.min_salary} ${jobs.salary_duration?.toLowerCase() === "monthly" ? "Per Month" : "LPA"}`
                                 : ""}
                           </span>
                         </div>

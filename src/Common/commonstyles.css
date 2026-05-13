@@ -18,7 +18,7 @@
 
 .premium-input {
   width: 100% !important;
-  height: 52px !important;
+  height: 42px !important;
   border-radius: 12px !important;
   border: 1.5px solid #e2e8f0 !important;
   background: #fff !important;
@@ -77,5 +77,5 @@
 }
 
 .ant-select.premium-input .ant-select-selection-placeholder {
-  line-height: 50px !important;
+  line-height: 40px !important;
 }

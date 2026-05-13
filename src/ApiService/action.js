@@ -268,9 +268,9 @@ export const getSkillsData = async () => {
   }
 };
 
-export const getJobCategoryData = async () => {
+export const getJobCategoryData = async (payload) => {
   try {
-    const response = await api.get("/api/getJobCategories");
+    const response = await api.get("/api/getJobCategories", { params: payload });
     return response;
   } catch (error) {
     throw error;

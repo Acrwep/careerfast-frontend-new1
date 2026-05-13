@@ -75,6 +75,15 @@ import currencySymbol from "currency-symbols";
 import currencyCodes from "currency-codes";
 import Footer from "../Footer/Footer";
 import cities from "cities-list";
+
+const getCurrencySymbol = (code) => {
+  try {
+    const symbol = currencySymbol(code);
+    return symbol && symbol !== 'undefined' ? symbol : code;
+  } catch (e) {
+    return code;
+  }
+};
 const { Option } = Select;
 const DEFAULT_CONTENT = `
   <p><strong>About the Opportunity:</strong></p>
@@ -149,7 +158,7 @@ export default function PostJobs() {
   const [gender, setGender] = useState([]);
   const [salaryData, setSalaryData] = useState([]);
   // salary
-  const [currency, setCurrency] = useState("₹");
+  const [currency, setCurrency] = useState("INR");
   const [fixedSalary, setFixedSalary] = useState("");
   const [salaryMin, setSalaryMin] = useState("");
   const [salaryMax, setSalaryMax] = useState("");
@@ -158,6 +167,7 @@ export default function PostJobs() {
   const [workingDays, setWorkingDays] = useState("");
   const [workingDaysName, setWorkingDaysName] = useState("");
   const [workingDaysError, setWorkingDaysError] = useState("");
+  const [salaryDuration, setSalaryDuration] = useState("Annual");
   const [seoDescription, setSeoDescription] = useState("");
   const [seoDescriptionError, setSeoDescriptionError] = useState("");
   const MAX_LENGTH = 300000;
@@ -647,6 +657,7 @@ export default function PostJobs() {
       currency: currency,
       min_salary: salaryDetails === 1 ? fixedSalary : salaryMin,
       max_salary: salaryDetails === 2 ? salaryMax : null,
+      salary_duration: salaryDuration,
       diversity_hiring: allDiversity,
       benefits: allBenefitsData,
       created_at: fetchDateTime,
@@ -915,12 +926,6 @@ export default function PostJobs() {
                     layout="vertical"
                     label={<span style={{ fontWeight: 500 }}>Post Nature </span>}
                     name="jobnature"
-                    rules={[
-                      {
-                        required: true,
-                        message: "Please Select your Job Nature ",
-                      },
-                    ]}
                   >
                     <div>
                       <div style={{ marginBottom: 0 }} className="job_nature">
@@ -944,7 +949,7 @@ export default function PostJobs() {
                       </div>
                       {jobNatureError && (
                         <div style={{ color: "red", marginTop: 6, fontSize: 13 }}>
-                          {"Job nature" + jobNatureError}
+                          {jobNatureError}
                         </div>
                       )}
                     </div>
@@ -952,23 +957,26 @@ export default function PostJobs() {
                 </div>
                 {/*  */}
 
-                <CommonInputField
-                  name={"Company name"}
-                  label={jobNatureId === 3 ? ("Scholarship Providing Organization") : (
-                    "Hiring Company"
-                  )}
-                  mandatory={true}
-                  placeholder={"Enter your company name"}
-                  type={"text"}
-                  value={companyName}
-                  onChange={(e) => {
-                    setCompanyName(e.target.value);
-                    setCompanyNameError(nameValidator(e.target.value));
-                  }}
-                  error={companyNameError}
-                />
+                <div style={{ margin: "18px 0px" }}>
+                  <CommonInputField
+                    name={"Company name"}
+                    label={jobNatureId === 3 ? ("Scholarship Providing Organization") : (
+                      "Hiring Company"
+                    )}
+                    mandatory={true}
+                    placeholder={"Enter your company name"}
+                    type={"text"}
+                    value={companyName}
+                    onChange={(e) => {
+                      setCompanyName(e.target.value);
+                      setCompanyNameError(nameValidator(e.target.value));
+                    }}
+                    error={companyNameError}
+                  />
+                </div>
 
-                <div style={{ marginBottom: 0 }} className="form-group">
+
+                <div style={{ margin: "18px 0px" }} className="form-group">
                   <CommonInputField
                     name={"Job title"}
                     label={jobNatureId === 3 ? ("Scholarship Name") : (
@@ -986,7 +994,7 @@ export default function PostJobs() {
                   />
                 </div>
 
-                <div style={{ marginBottom: 0 }} className="form-group">
+                <div style={{ marginBottom: 18 }} className="form-group">
                   <CommonInputField
                     name={"Job description"}
                     label={"Job Description"}
@@ -1011,12 +1019,6 @@ export default function PostJobs() {
                         </span>
                       }
                       name="internship_duration"
-                      rules={[
-                        {
-                          required: true,
-                          message: "Please Choose your Internships Duration",
-                        },
-                      ]}
                     >
                       <div>
                         <div className="job_nature">
@@ -1093,7 +1095,6 @@ export default function PostJobs() {
                         name={"workplaceType"}
                         label={<span style={{ fontWeight: 500 }}>Workplace Type</span>}
                         style={{ marginBottom: "0px" }}
-                        rules={[{ required: true, message: "Please enter your Workplace Type" }]}
                       >
                         <div>
                           <div className="work_type">
@@ -1123,7 +1124,7 @@ export default function PostJobs() {
                               className="error-message"
                               style={{ color: "red", marginTop: "8px", fontSize: 13 }}
                             >
-                              {"Workplace Type" + workplaceTypeError}
+                              {workplaceTypeError}
                             </div>
                           )}
                         </div>
@@ -1141,12 +1142,6 @@ export default function PostJobs() {
                         <span style={{ fontWeight: 500 }}>Work Location</span>
                       }
                       name="worklocation"
-                      rules={[
-                        {
-                          required: true,
-                          message: "Please enter your Work Location",
-                        },
-                      ]}
                     >
                       <div>
                         <div className="job_nature">
@@ -1271,7 +1266,7 @@ export default function PostJobs() {
 
                 {/* Openings */}
                 {jobNatureId !== 3 && (
-                  <div style={{ marginTop: 0, marginBottom: 0 }} className="form-group">
+                  <div style={{ marginTop: 18, marginBottom: 18 }} className="form-group">
                     <CommonInputField
                       name={"Job Openings"}
                       label="Job Openings"
@@ -1290,7 +1285,7 @@ export default function PostJobs() {
 
                 {/* working days */}
                 {jobNatureId !== 3 && (
-                  <div style={{ marginTop: 0, marginBottom: 0 }} className="form-group">
+                  <div style={{ marginTop: 18, marginBottom: 18 }} className="form-group">
                     <CommonSelectField
                       label={"Working Days"}
                       showSearch={true}
@@ -1347,7 +1342,7 @@ export default function PostJobs() {
                         className="error-message"
                         style={{ color: "red", marginTop: "8px", fontSize: 13 }}
                       >
-                        {"Experience" + eligibilityError}
+                        {eligibilityError}
                       </div>
                     )}
                   </div>
@@ -1431,8 +1426,22 @@ export default function PostJobs() {
                         <Alert
                           className="alert_message"
                           banner
-                          message={"Enter Annual Salary"}
+                          message={`Enter ${salaryDuration} Salary`}
                         />
+                        <div style={{ marginTop: 15, marginBottom: 15 }} className="salary_duration_toggle">
+                          <div className="job_nature">
+                            {["Annual", "Monthly"].map((type) => (
+                              <button
+                                key={type}
+                                type="button"
+                                className={salaryDuration === type ? "job_nature_button_active" : "job_nature_button"}
+                                onClick={() => setSalaryDuration(type)}
+                              >
+                                {type} Salary
+                              </button>
+                            ))}
+                          </div>
+                        </div>
                         <div className="job_nature">
                           {salaryData.map((item) => {
                             return (
@@ -1466,7 +1475,7 @@ export default function PostJobs() {
                             className="error-message"
                             style={{ color: "red", marginTop: "8px", fontSize: 13 }}
                           >
-                            {"Salary Type" + salaryDetailsError}
+                            {salaryDetailsError}
                           </div>
                         )}
                       </div>
@@ -1476,18 +1485,20 @@ export default function PostJobs() {
                       <div className="salary_details_inner">
                         <h5>Salary Figure</h5>
                         <p>
-                          The salary on the job page will be shown in years only.
+                          The salary on the job page will be shown in {salaryDuration.toLowerCase()} only.
                         </p>
                         <div className="job_nature">
                           <Select
                             showSearch
+                            virtual={false}
                             value={currency}
-                            onChange={(code) => setCurrency(currencySymbol(code))}
+                            onChange={(code) => setCurrency(code)}
+                            optionLabelProp="label"
                             style={{ width: 150 }}
                           >
                             {currencyCodes.codes().map((code) => (
-                              <Option key={code} value={code}>
-                                {`${currencySymbol(code)} - ${code}`}
+                              <Option key={code} value={code} label={`${getCurrencySymbol(code)} ${code}`}>
+                                {`${getCurrencySymbol(code)} - ${code}`}
                               </Option>
                             ))}
                           </Select>
@@ -1505,18 +1516,20 @@ export default function PostJobs() {
                       <div className="salary_details_inner">
                         <h5>Salary Figure</h5>
                         <p>
-                          The salary on the job page will be shown in years only.
+                          The salary on the job page will be shown in {salaryDuration.toLowerCase()} only.
                         </p>
                         <div className="job_nature">
                           <Select
                             showSearch
+                            virtual={false}
                             value={currency}
-                            onChange={(code) => setCurrency(currencySymbol(code))}
+                            onChange={(code) => setCurrency(code)}
+                            optionLabelProp="label"
                             style={{ width: 150 }}
                           >
                             {currencyCodes.codes().map((code) => (
-                              <Option key={code} value={code}>
-                                {`${currencySymbol(code)} - ${code}`}
+                              <Option key={code} value={code} label={`${getCurrencySymbol(code)} ${code}`}>
+                                {`${getCurrencySymbol(code)} - ${code}`}
                               </Option>
                             ))}
                           </Select>

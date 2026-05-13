@@ -25,7 +25,6 @@ import {
   message,
   Button as AntButton,
 } from "antd";
-import { AutoComplete } from "antd";
 import { usePathname } from "@/routing-shim";
 
 import {

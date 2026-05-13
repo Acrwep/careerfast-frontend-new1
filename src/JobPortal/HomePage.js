@@ -4,6 +4,8 @@ import { useNavigate } from "@/routing-shim";
 import Header from "../Header/Header";
 import Footer from "../Footer/Footer";
 import { motion, useMotionValue, useTransform, animate } from "framer-motion";
+import GridBlogSection from "./GridBlogSection";
+
 import {
     SearchOutlined,
     EnvironmentOutlined,
@@ -64,8 +66,6 @@ const getCurrencySymbol = (currencyCode) => {
     return currencyMap[currencyCode] || currencyCode;
 };
 
-
-
 const sliderSettings = {
     dots: false,
     infinite: false,
@@ -109,6 +109,8 @@ export default function HomePage() {
     const [location, setLocation] = useState("");
     const [experience, setExperience] = useState(null);
     const [categories, setCategories] = useState([]);
+    const [fresherCategories, setFresherCategories] = useState([]);
+    const [internshipCategories, setInternshipCategories] = useState([]);
     const [companies, setCompanies] = useState([]);
     const [roles, setRoles] = useState([]);
     const [fresherJobs, setFresherJobs] = useState([]);
@@ -177,7 +179,7 @@ export default function HomePage() {
     const fetchInitialData = async () => {
         setLoading(true);
         try {
-            // Fetch Categories
+            // Fetch Categories (All)
             const catRes = await getJobCategoryData();
             const catData = catRes?.data?.data || [];
             const mappedCats = catData.slice(0, 12).map(c => ({
@@ -185,9 +187,29 @@ export default function HomePage() {
                 icon: getCategoryIcon(c.category_name)
             }));
             setCategories(mappedCats);
-            if (mappedCats.length > 0) {
-                setActiveTab(mappedCats[0].name);
-                setActiveInternshipTab(mappedCats[0].name);
+
+            // Fetch Fresher Categories (specifically for Jobs)
+            const fresherCatRes = await getJobCategoryData({ job_nature: 'Job', experience_type: 'Fresher' });
+            const fresherCatData = fresherCatRes?.data?.data || [];
+            const mappedFresherCats = fresherCatData.map(c => ({
+                name: c.category_name,
+                icon: getCategoryIcon(c.category_name)
+            }));
+            setFresherCategories(mappedFresherCats);
+            if (mappedFresherCats.length > 0) {
+                setActiveTab(mappedFresherCats[0].name);
+            }
+
+            // Fetch Internship Categories (specifically for Internships)
+            const internshipCatRes = await getJobCategoryData({ job_nature: 'Internship' });
+            const internshipCatData = internshipCatRes?.data?.data || [];
+            const mappedInternshipCats = internshipCatData.map(c => ({
+                name: c.category_name,
+                icon: getCategoryIcon(c.category_name)
+            }));
+            setInternshipCategories(mappedInternshipCats);
+            if (mappedInternshipCats.length > 0) {
+                setActiveInternshipTab(mappedInternshipCats[0].name);
             }
 
             // Fetch Jobs to derive Companies and Roles
@@ -337,27 +359,98 @@ export default function HomePage() {
 
     const testimonials = [
         {
-            name: "Rahul Sharma",
-            role: "Software Engineer",
-            company: "Google",
-            text: "Careerfast helped me find my dream job in just 2 weeks! The filters and interface are incredibly smooth.",
-            avatar: "https://randomuser.me/api/portraits/men/32.jpg"
+            name: "Alex Rivera",
+            role: "Full Stack Developer",
+            text: "The web development course was a game-changer for me. The practical projects helped me build a portfolio that landed me my first job at a top tech firm.",
+            image: "https://i.pravatar.cc/150?u=alex"
         },
         {
-            name: "Priya Singh",
-            role: "UX Designer",
-            company: "Meta",
-            text: "I found an amazing internship that turned into a full-time role. The platform is truly career-changing.",
-            avatar: "https://randomuser.me/api/portraits/women/44.jpg"
-        },
-        {
-            name: "Amit Patel",
+            name: "Sarah Chen",
             role: "Data Scientist",
-            company: "Amazon",
-            text: "The best part is the verified recruiters. I didn't have to worry about fake listings at all.",
-            avatar: "https://randomuser.me/api/portraits/men/46.jpg"
+            text: "Incredible curriculum! The educators explain complex data science concepts with such clarity. I feel much more confident in my analytical skills now.",
+            image: "https://i.pravatar.cc/150?u=sarah"
+        },
+        {
+            name: "Jordan Smith",
+            role: "Digital Marketer",
+            text: "The digital marketing training was very comprehensive. From SEO to social media strategies, it covered everything I needed to know to start my agency.",
+            image: "https://i.pravatar.cc/150?u=jordan"
+        },
+        {
+            name: "Maya Patel",
+            role: "UI/UX Designer",
+            text: "Loved the focus on practical design principles. The mentorship and feedback on my projects were invaluable. Highly recommend for aspiring designers!",
+            image: "https://i.pravatar.cc/150?u=maya"
+        },
+        {
+            name: "James Wilson",
+            role: "HR Manager",
+            text: "The HR management course provided me with the latest industry insights and tools. It's been instrumental in my recent promotion.",
+            image: "https://i.pravatar.cc/150?u=james"
+        },
+        {
+            name: "Elena Rodriguez",
+            role: "Business Analyst",
+            text: "Great experience! The structured approach to problem-solving and the real-world case studies made learning very engaging and effective.",
+            image: "https://i.pravatar.cc/150?u=elena"
+        },
+        {
+            name: "David Park",
+            role: "Python Developer",
+            text: "Python was always intimidating until I took this course. The step-by-step guidance and community support made the learning curve feel smooth.",
+            image: "https://i.pravatar.cc/150?u=david"
+        },
+        {
+            name: "Sophie Bennett",
+            role: "Marketing Lead",
+            text: "The depth of knowledge shared by the instructors is remarkable. This course gave me practical tools I could implement in my job immediately.",
+            image: "https://i.pravatar.cc/150?u=sophie"
+        },
+        {
+            name: "Liam O'Connor",
+            role: "Software Engineer",
+            text: "Highly structured and relevant content. The placement assistance was the cherry on top, helping me navigate my career transition effortlessly.",
+            image: "https://i.pravatar.cc/150?u=liam"
         }
     ];
+
+    const TestimonialsColumn = ({ testimonials, duration = 10, className = "" }) => {
+        return (
+            <div className={`hp-testimonials-col ${className}`}>
+                <motion.div
+                    animate={{ translateY: "-50%" }}
+                    transition={{
+                        duration: duration,
+                        repeat: Infinity,
+                        ease: "linear",
+                        repeatType: "loop",
+                    }}
+                    className="hp-testimonials-col-inner"
+                >
+                    {[...new Array(2)].map((_, index) => (
+                        <React.Fragment key={index}>
+                            {testimonials.map((testimonial, i) => (
+                                <div className="hp-testimonial-card-v2" key={i}>
+                                    <div className="hp-testimonial-text-v2">"{testimonial.text}"</div>
+                                    <div className="hp-testimonial-user-v2">
+                                        <img
+                                            src={testimonial.image}
+                                            alt={testimonial.name}
+                                            className="hp-testimonial-avatar-v2"
+                                        />
+                                        <div className="hp-testimonial-info-v2">
+                                            <div className="hp-testimonial-name-v2">{testimonial.name}</div>
+                                            <div className="hp-testimonial-role-v2">{testimonial.role}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </React.Fragment>
+                    ))}
+                </motion.div>
+            </div>
+        );
+    };
 
     const certifications = [
         {
@@ -647,7 +740,7 @@ export default function HomePage() {
 
                 <div className="hp-fresher-header">
                     <div className="hp-tabs-container">
-                        {categories.map(c => c.name).slice(0, 5).map(tab => (
+                        {fresherCategories.map(c => c.name).slice(0, 5).map(tab => (
                             <div
                                 key={tab}
                                 className={`hp-tab-chip ${activeTab === tab ? "active" : ""}`}
@@ -707,12 +800,12 @@ export default function HomePage() {
                                         {job.skills && job.skills.length > 0 && (
                                             <div className="hp-card-skills">
                                                 <div className="hp-skills-track">
-                                                {job.skills.map((skill, idx) => (
-                                                    <span key={idx} className="hp-skill-tag">{skill}</span>
-                                                ))}
-                                                {job.skills.map((skill, idx) => (
-                                                    <span key={`dup-${idx}`} className="hp-skill-tag">{skill}</span>
-                                                ))}
+                                                    {job.skills.map((skill, idx) => (
+                                                        <span key={idx} className="hp-skill-tag">{skill}</span>
+                                                    ))}
+                                                    {job.skills.map((skill, idx) => (
+                                                        <span key={`dup-${idx}`} className="hp-skill-tag">{skill}</span>
+                                                    ))}
                                                 </div>
                                             </div>
                                         )}
@@ -726,9 +819,9 @@ export default function HomePage() {
                                                 <WalletOutlined style={{ color: "#8292b4" }} />
                                                 <span>
                                                     {job.salary_type === "Range"
-                                                        ? `${getCurrencySymbol(job.currency)} ${String(job.min_salary).replace(/\/month|LPA/g, '')} - ${String(job.max_salary).replace(/\/month|LPA/g, '')} LPA`
+                                                        ? `${getCurrencySymbol(job.currency)} ${String(job.min_salary).replace(/\/month|LPA/g, '')} - ${String(job.max_salary).replace(/\/month|LPA/g, '')} ${job.salary_duration?.toLowerCase() === "monthly" ? "Per Month" : "LPA"}`
                                                         : job.salary_type === "Fixed"
-                                                            ? `${getCurrencySymbol(job.currency)} ${String(job.min_salary).replace(/\/month|LPA/g, '')} LPA`
+                                                            ? `${getCurrencySymbol(job.currency)} ${String(job.min_salary).replace(/\/month|LPA/g, '')} ${job.salary_duration?.toLowerCase() === "monthly" ? "Per Month" : "LPA"}`
                                                             : "Not Disclosed"
                                                     }
                                                 </span>
@@ -770,7 +863,7 @@ export default function HomePage() {
 
                 <div className="hp-fresher-header">
                     <div className="hp-tabs-container">
-                        {categories.map(c => c.name).slice(0, 5).map(tab => (
+                        {internshipCategories.map(c => c.name).slice(0, 5).map(tab => (
                             <div
                                 key={tab}
                                 className={`hp-tab-chip ${activeInternshipTab === tab ? "active" : ""}`}
@@ -830,12 +923,12 @@ export default function HomePage() {
                                         {job.skills && job.skills.length > 0 && (
                                             <div className="hp-card-skills">
                                                 <div className="hp-skills-track">
-                                                {job.skills.map((skill, idx) => (
-                                                    <span key={idx} className="hp-skill-tag">{skill}</span>
-                                                ))}
-                                                {job.skills.map((skill, idx) => (
-                                                    <span key={`dup-${idx}`} className="hp-skill-tag">{skill}</span>
-                                                ))}
+                                                    {job.skills.map((skill, idx) => (
+                                                        <span key={idx} className="hp-skill-tag">{skill}</span>
+                                                    ))}
+                                                    {job.skills.map((skill, idx) => (
+                                                        <span key={`dup-${idx}`} className="hp-skill-tag">{skill}</span>
+                                                    ))}
                                                 </div>
                                             </div>
                                         )}
@@ -849,9 +942,9 @@ export default function HomePage() {
                                                 <WalletOutlined style={{ color: "#8292b4" }} />
                                                 <span>
                                                     {job.salary_type === "Range"
-                                                        ? `${getCurrencySymbol(job.currency)} ${String(job.min_salary).replace(/\/month|LPA/g, '')} - ${String(job.max_salary).replace(/\/month|LPA/g, '')} /month`
+                                                        ? `${getCurrencySymbol(job.currency)} ${String(job.min_salary).replace(/\/month|LPA/g, '')} - ${String(job.max_salary).replace(/\/month|LPA/g, '')} ${job.salary_duration?.toLowerCase() === "monthly" ? "Per Month" : "LPA"}`
                                                         : job.salary_type === "Fixed"
-                                                            ? `${getCurrencySymbol(job.currency)} ${String(job.min_salary).replace(/\/month|LPA/g, '')} /month`
+                                                            ? `${getCurrencySymbol(job.currency)} ${String(job.min_salary).replace(/\/month|LPA/g, '')} ${job.salary_duration?.toLowerCase() === "monthly" ? "Per Month" : "LPA"}`
                                                             : "Not Disclosed"
                                                     }
                                                 </span>
@@ -1143,92 +1236,53 @@ export default function HomePage() {
                 </div>
             </section>
 
-            {/* Success Stories Section */}
-            <section className="hp-testimonials-section">
-                <div className="hp-section-container">
-                    <div className="hp-section-header-center">
-                        <h2>Success Stories</h2>
-                        <p>Hear from people who found their career through Careerfast</p>
-                    </div>
+            {/* Career Advice & Industry Insights Section */}
+            <section className="industry-insights-section">
+                {recentBlogs.length > 0 && (
+                    <GridBlogSection
+                        title="Career Advice & Industry Insights"
+                        description="Stay ahead with the latest trends, career tips, and industry expertise to accelerate your professional growth."
+                        backgroundLabel="BLOGS"
+                        backgroundPosition="right"
+                        posts={recentBlogs.map(blog => ({
+                            id: blog.id,
+                            title: blog.blogTitle,
+                            category: "Career Advice",
+                            imageUrl: getImageUrl(blog.blogImage),
+                            views: Math.floor(Math.random() * 5000) + 1200,
+                            readTime: parseInt(blog.readingTime) || 5,
+                            rating: 5
+                        }))}
+                        onPostClick={(blog) => navigate(generateBlogUrl(recentBlogs.find(b => b.id === blog.id)))}
+                    />
+                )}
 
-                    <Row gutter={[24, 24]}>
-                        {testimonials.map((t, idx) => (
-                            <Col xs={24} md={8} key={idx}>
-                                <motion.div
-                                    className="hp-testimonial-card"
-                                    initial={{ opacity: 0, y: 20 }}
-                                    whileInView={{ opacity: 1, y: 0 }}
-                                    transition={{ delay: idx * 0.2 }}
-                                    viewport={{ once: true }}
-                                    whileHover={{ y: -8 }}
-                                >
-                                    <div className="hp-quote-icon">"</div>
-                                    <p className="hp-testimonial-text">{t.text}</p>
-                                    <div className="hp-testimonial-user">
-                                        <div className="hp-testimonial-avatar-wrapper">
-                                            <img src={t.avatar} alt={t.name} />
-                                        </div>
-                                        <div className="hp-testimonial-info">
-                                            <h4>{t.name}</h4>
-                                            <p>{t.role} @ <span>{t.company}</span></p>
-                                        </div>
-                                    </div>
-                                </motion.div>
-                            </Col>
-                        ))}
-                    </Row>
-                </div>
-            </section>
-
-            {/* Recent Blogs Section */}
-            {recentBlogs.length > 0 && (
-                <section className="hp-blogs-section">
-                    <div className="hp-fresher-header">
-                        <h2 style={{ textAlign: "center" }}>Career Advice & Industry Insights</h2>
-                        <h3 style={{ textAlign: "center" }}>Stay ahead with the latest trends and tips</h3>
-                    </div>
-
-                    <div className="hp-blogs-grid">
-                        {recentBlogs.map((blog) => (
-                            <div
-                                key={blog.id}
-                                className="hp-blog-card"
-                                onClick={() => navigate(generateBlogUrl(blog))}
-                            >
-                                <div className="hp-blog-image">
-                                    <img
-                                        src={getImageUrl(blog.blogImage)}
-                                        alt={blog.blogTitle}
-                                        onError={(e) => e.target.src = "https://via.placeholder.com/400x250?text=CareerFast+Blog"}
-                                    />
-                                    <div className="hp-blog-date">
-                                        {new Date(blog.createdDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                                    </div>
-                                </div>
-                                <div className="hp-blog-content">
-                                    <div className="hp-blog-meta">
-                                        <ClockCircleOutlined /> {blog.readingTime || "5 min"} read
-                                    </div>
-                                    <h4 className="hp-blog-title">{blog.blogTitle}</h4>
-                                    <p className="hp-blog-excerpt">
-                                        {blog.overview?.substring(0, 100)}...
-                                    </p>
-                                    <div className="hp-blog-footer">
-                                        <span className="hp-blog-author">By {blog.author || "Team CareerFast"}</span>
-                                        <span className="hp-blog-link">Read More <RightOutlined style={{ fontSize: 10 }} /></span>
-                                    </div>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-
+                {recentBlogs.length > 0 && (
                     <div className="hp-view-all-container">
                         <button className="hp-view-all-btn" onClick={() => navigate('/blogs')}>
                             View All Articles <RightOutlined />
                         </button>
                     </div>
-                </section>
-            )}
+                )}
+            </section>
+
+
+
+
+            {/* Success Stories Section */}
+            <section className="hp-animated-testimonials">
+                <div className="hp-testimonials-container-v2">
+                    <div className="hp-testimonials-header-v2">
+                        <h2>Success Stories</h2>
+                        <p>Join thousands of successful professionals who have transformed their careers with Careerfast.</p>
+                    </div>
+                    <div className="hp-testimonials-grid-v2">
+                        <TestimonialsColumn testimonials={testimonials.slice(0, 3)} duration={15} />
+                        <TestimonialsColumn testimonials={testimonials.slice(3, 6)} duration={20} className="hp-hidden-sm" />
+                        <TestimonialsColumn testimonials={testimonials.slice(6, 9)} duration={18} className="hp-hidden-md" />
+                    </div>
+                </div>
+            </section>
 
             {/* Employer Banner Section */}
             <section className="hp-employer-section">
