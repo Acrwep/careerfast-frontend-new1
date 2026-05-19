@@ -10,7 +10,7 @@ import {
   IoLogOutOutline,
   IoPersonCircleOutline,
 } from "react-icons/io5";
-import { ArrowRightOutlined, PieChartOutlined } from "@ant-design/icons";
+import { ArrowRightOutlined, PieChartOutlined, BarChartOutlined } from "@ant-design/icons";
 import { FaInstagram, FaTwitter } from "react-icons/fa";
 import {
   FaClipboardUser,
@@ -400,29 +400,19 @@ export default function AdminDashboard() {
   const CustomTooltip = ({ active, payload, label }) => {
     if (active && payload && payload.length) {
       return (
-        <Card size="small" style={{ borderRadius: 8, boxShadow: "0 4px 12px rgba(0,0,0,0.1)" }} bordered={false}>
-          {label && (
-            <div style={{ marginBottom: 8, fontWeight: "600", color: "#475569" }}>
-              {label}
-            </div>
-          )}
+        <div className="premium-recharts-tooltip">
+          {label && <div className="tooltip-title">{label}</div>}
           {payload.map((entry, index) => (
-            <div key={index} style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <div key={index} className="tooltip-row">
               <div
-                style={{
-                  width: 8,
-                  height: 8,
-                  borderRadius: "50%",
-                  backgroundColor: entry.color || entry.payload.fill || "#6366F1",
-                }}
+                className="tooltip-dot"
+                style={{ backgroundColor: entry.color || entry.payload.fill || "var(--primary)" }}
               />
-              <Text strong style={{ color: "#1e293b" }}>
-                {entry.name}:
-              </Text>
-              <Text style={{ color: "#64748b" }}>{entry.value}</Text>
+              <span>{entry.name}:</span>
+              <span className="tooltip-val">{entry.value}</span>
             </div>
           ))}
-        </Card>
+        </div>
       );
     }
     return null;
@@ -455,8 +445,8 @@ export default function AdminDashboard() {
         collapsed={collapsed}
         width={280}
         style={{
-          background: "linear-gradient(180deg, #1a2a3a 0%, #0f1a23 100%)",
-          boxShadow: "5px 0 15px rgba(0,0,0,0.1)",
+          background: "#0f172a",
+          boxShadow: "4px 0 24px rgba(0,0,0,0.15)",
           position: "fixed",
           height: "100vh",
           zIndex: 100,
@@ -469,7 +459,7 @@ export default function AdminDashboard() {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            borderBottom: "1px solid rgba(255,255,255,0.1)",
+            borderBottom: "1px solid rgba(255,255,255,0.05)",
           }}
         >
           {collapsed ? (
@@ -477,16 +467,16 @@ export default function AdminDashboard() {
               style={{
                 width: 40,
                 height: 40,
-                background:
-                  "linear-gradient(135deg, #7f5af0 0%, #5f2eea 50%, #4b1ea0 100%)",
-                borderRadius: 8,
+                background: "linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)",
+                borderRadius: 10,
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
+                boxShadow: "0 4px 12px rgba(99, 102, 241, 0.3)",
               }}
             >
               <Title level={3} style={{ color: "#fff", margin: 0 }}>
-                A
+                C
               </Title>
             </div>
           ) : (
@@ -494,7 +484,7 @@ export default function AdminDashboard() {
               style={{
                 display: "flex",
                 alignItems: "center",
-                gap: 8,
+                gap: 10,
                 padding: "0 16px",
               }}
             >
@@ -502,20 +492,20 @@ export default function AdminDashboard() {
                 style={{
                   width: 40,
                   height: 40,
-                  background:
-                    "linear-gradient(135deg, #7f5af0 0%, #5f2eea 50%, #4b1ea0 100%)",
-                  borderRadius: 8,
+                  background: "linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)",
+                  borderRadius: 10,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
+                  boxShadow: "0 4px 12px rgba(99, 102, 241, 0.3)",
                 }}
               >
                 <Title level={3} style={{ color: "#fff", margin: 0 }}>
-                  A
+                  C
                 </Title>
               </div>
-              <Title level={3} style={{ color: "#fff", margin: 0 }}>
-                Admin <span style={{ color: "#5f2eea" }}>View</span>
+              <Title level={3} style={{ color: "#fff", margin: 0, fontWeight: 700, letterSpacing: "-0.5px" }}>
+                Career<span style={{ color: "#6366f1" }}>Fast</span>
               </Title>
             </div>
           )}
@@ -529,7 +519,7 @@ export default function AdminDashboard() {
           items={menuItems}
           style={{
             background: "transparent",
-            padding: "30px 10px",
+            padding: "24px 0",
             borderRight: "none",
           }}
           onClick={({ key }) => setActiveTab(key)}
@@ -542,30 +532,29 @@ export default function AdminDashboard() {
               position: "absolute",
               bottom: 0,
               width: "100%",
-              padding: "16px",
-              background: "rgba(0,0,0,0.3)",
-              borderTop: "1px solid rgba(255,255,255,0.1)",
+              padding: "20px 24px",
+              background: "rgba(255,255,255,0.02)",
+              borderTop: "1px solid rgba(255,255,255,0.05)",
             }}
           >
             <div
               style={{
                 display: "flex",
                 alignItems: "center",
-                marginBottom: 12,
               }}
             >
               <Avatar
-                size={48}
+                size={44}
                 src={getImageUrl(profileImage)}
-                style={{ marginRight: 12, border: "none" }}
+                style={{ marginRight: 12, border: "2px solid rgba(255,255,255,0.1)" }}
               />
               <div>
-                <Text strong style={{ color: "#fff", display: "block" }}>
+                <Text strong style={{ color: "#fff", display: "block", fontSize: 14 }}>
                   {fname} {lname}
                 </Text>
                 <Text
                   type="secondary"
-                  style={{ color: "rgba(255,255,255,0.6)", fontSize: 12 }}
+                  style={{ color: "#94a3b8", fontSize: 12 }}
                 >
                   {role_name}
                 </Text>
@@ -627,29 +616,19 @@ export default function AdminDashboard() {
             </Badge>
 
             <Dropdown menu={{ items: userMenuItems }} placement="bottomRight">
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  cursor: "pointer",
-                  padding: "8px 12px",
-                  borderRadius: 8,
-                  background:
-                    "linear-gradient(135deg, #7f5af038 0%, #6c41e752 50%, #4b1ea04f 100%)",
-                }}
-              >
+              <div className="user-profile-dropdown">
                 <Avatar
-                  size={36}
+                  size={32}
                   src={getImageUrl(profileImage)}
                   style={{ marginRight: 8 }}
                 />
                 {!collapsed && (
                   <>
-                    <Text strong>
+                    <Text strong style={{ color: "var(--text-main)", fontSize: 14 }}>
                       {fname} {lname}
                     </Text>
                     <FaChevronDown
-                      style={{ marginLeft: 8, fontSize: 12, color: "#666" }}
+                      style={{ marginLeft: 8, fontSize: 12, color: "var(--text-muted)" }}
                     />
                   </>
                 )}
@@ -669,31 +648,15 @@ export default function AdminDashboard() {
             <>
               <div
                 style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  marginBottom: 5,
+                  marginBottom: 24,
                 }}
               >
-                <Title level={2} style={{ margin: 0 }}>
+                <Title level={2} style={{ margin: 0, fontWeight: 700, color: "var(--text-main)" }}>
                   Hello {fname} {lname}! 👋
                 </Title>
-              </div>
-              <div>
-                <Tooltip title="Overall summary details">
-                  <Alert
-                    style={{
-                      marginTop: 3,
-                      marginBottom: 20,
-                      fontSize: 12,
-                      border: "none",
-                      display: "inline-flex",
-                    }}
-                    message="Here is the summary of overall performance"
-                    type="warning"
-                    showIcon
-                  />
-                </Tooltip>
+                <Text type="secondary" style={{ fontSize: 14, display: "block", marginTop: 4 }}>
+                  Here is the summary of overall performance
+                </Text>
               </div>
 
               <Row gutter={[24, 24]} style={{ marginBottom: 44 }}>
@@ -710,13 +673,7 @@ export default function AdminDashboard() {
                     <Card
                       onClick={() => navigate("/applied-candidates-all")}
                       hoverable
-                      style={{
-                        background:
-                          "linear-gradient(135deg, #f6faff 0%, #e6f4ff 100%)",
-                        border: "none",
-                        boxShadow: "0 4px 12px rgba(0, 0, 0, 0.06)",
-                        borderRadius: 12,
-                      }}
+                      className="metric-card metric-card-total"
                     >
                       {loading ? (
                         <>
@@ -735,37 +692,40 @@ export default function AdminDashboard() {
                             style={{
                               display: "flex",
                               alignItems: "center",
-                              gap: 12,
+                              gap: 16,
                             }}
                           >
                             <div
                               style={{
-                                backgroundColor: "white",
-                                padding: 8,
-                                borderRadius: "50%",
-                                boxShadow: "0 2px 6px rgba(0, 0, 0, 0.1)",
+                                background: "rgba(99, 102, 241, 0.1)",
+                                color: "var(--primary)",
+                                padding: 12,
+                                borderRadius: 12,
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
                               }}
                             >
                               <IoQrCode
-                                style={{ color: colorPrimary, fontSize: 24 }}
+                                style={{ fontSize: 24 }}
                               />
                             </div>
                             <Statistic
                               title={
-                                <Text type="secondary">Total Candidates</Text>
+                                <span style={{ color: "var(--text-muted)", fontWeight: 500, fontSize: 14 }}>Total Candidates</span>
                               }
                               value={totalAppliedCandidates}
                               valueStyle={{
-                                color: colorPrimary,
-                                fontWeight: 600,
-                                fontSize: 24,
+                                color: "var(--text-main)",
+                                fontWeight: 700,
+                                fontSize: 28,
                               }}
                             />
                           </div>
-                          <div style={{ marginTop: 6 }}>
-                            <Text type="secondary">
+                          <div style={{ marginTop: 12 }}>
+                            <Text type="secondary" style={{ fontSize: 13 }}>
                               <span
-                                style={{ color: "#52c41a", fontWeight: "bold" }}
+                                style={{ color: "var(--success)", fontWeight: "bold" }}
                               >
                                 +12.5%
                               </span>{" "}
@@ -792,17 +752,11 @@ export default function AdminDashboard() {
                     <Card
                       onClick={() => {
                         localStorage.setItem("activeAdminTab", "listing");
-                        localStorage.setItem("listingOrder", "topBottom"); // add this
+                        localStorage.setItem("listingOrder", "topBottom");
                         navigate("/admin-profile");
                       }}
                       hoverable
-                      style={{
-                        background:
-                          "linear-gradient(135deg, #f6ffed 0%, #e6ffd7 100%)",
-                        border: "none",
-                        boxShadow: "0 4px 12px rgba(0, 0, 0, 0.06)",
-                        borderRadius: 12,
-                      }}
+                      className="metric-card metric-card-active"
                     >
                       {loading ? (
                         <>
@@ -821,35 +775,38 @@ export default function AdminDashboard() {
                             style={{
                               display: "flex",
                               alignItems: "center",
-                              gap: 12,
+                              gap: 16,
                             }}
                           >
                             <div
                               style={{
-                                backgroundColor: "white",
-                                padding: 8,
-                                borderRadius: "50%",
-                                boxShadow: "0 2px 6px rgba(0, 0, 0, 0.1)",
+                                background: "rgba(16, 185, 129, 0.1)",
+                                color: "var(--success)",
+                                padding: 12,
+                                borderRadius: 12,
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
                               }}
                             >
                               <FaClipboardUser
-                                style={{ color: "#52c41a", fontSize: 24 }}
+                                style={{ fontSize: 24 }}
                               />
                             </div>
                             <Statistic
-                              title={<Text type="secondary">Active Jobs</Text>}
+                              title={<span style={{ color: "var(--text-muted)", fontWeight: 500, fontSize: 14 }}>Active Jobs</span>}
                               value={recentJobs.length}
                               valueStyle={{
-                                color: "#52c41a",
-                                fontWeight: 600,
-                                fontSize: 24,
+                                color: "var(--text-main)",
+                                fontWeight: 700,
+                                fontSize: 28,
                               }}
                             />
                           </div>
-                          <div style={{ marginTop: 6 }}>
-                            <Text type="secondary">
+                          <div style={{ marginTop: 12 }}>
+                            <Text type="secondary" style={{ fontSize: 13 }}>
                               <span
-                                style={{ color: "#52c41a", fontWeight: "bold" }}
+                                style={{ color: "var(--success)", fontWeight: "bold" }}
                               >
                                 +3
                               </span>{" "}
@@ -875,13 +832,7 @@ export default function AdminDashboard() {
                   >
                     <Card
                       hoverable
-                      style={{
-                        background:
-                          "linear-gradient(135deg, #fffbe6 0%, #fff1b8 100%)",
-                        border: "none",
-                        boxShadow: "0 4px 12px rgba(0, 0, 0, 0.06)",
-                        borderRadius: 12,
-                      }}
+                      className="metric-card metric-card-interviews"
                     >
                       {loading ? (
                         <>
@@ -900,35 +851,38 @@ export default function AdminDashboard() {
                             style={{
                               display: "flex",
                               alignItems: "center",
-                              gap: 12,
+                              gap: 16,
                             }}
                           >
                             <div
                               style={{
-                                backgroundColor: "white",
-                                padding: 8,
-                                borderRadius: "50%",
-                                boxShadow: "0 2px 6px rgba(0, 0, 0, 0.1)",
+                                background: "rgba(245, 158, 11, 0.1)",
+                                color: "var(--warning)",
+                                padding: 12,
+                                borderRadius: 12,
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
                               }}
                             >
                               <VscGraph
-                                style={{ color: "#faad14", fontSize: 24 }}
+                                style={{ fontSize: 24 }}
                               />
                             </div>
                             <Statistic
-                              title={<Text type="secondary">Interviews</Text>}
+                              title={<span style={{ color: "var(--text-muted)", fontWeight: 500, fontSize: 14 }}>Interviews</span>}
                               value={156}
                               valueStyle={{
-                                color: "#faad14",
-                                fontWeight: 600,
-                                fontSize: 24,
+                                color: "var(--text-main)",
+                                fontWeight: 700,
+                                fontSize: 28,
                               }}
                             />
                           </div>
-                          <div style={{ marginTop: 6 }}>
-                            <Text type="secondary">
+                          <div style={{ marginTop: 12 }}>
+                            <Text type="secondary" style={{ fontSize: 13 }}>
                               <span
-                                style={{ color: "#ff4d4f", fontWeight: "bold" }}
+                                style={{ color: "var(--danger)", fontWeight: "bold" }}
                               >
                                 -8
                               </span>{" "}
@@ -955,17 +909,11 @@ export default function AdminDashboard() {
                     <Card
                       onClick={() => {
                         localStorage.setItem("activeAdminTab", "listing");
-                        localStorage.setItem("listingOrder", "bottomTop"); // add this
+                        localStorage.setItem("listingOrder", "bottomTop");
                         navigate("/admin-profile");
                       }}
                       hoverable
-                      style={{
-                        background:
-                          "linear-gradient(135deg, #fff2f0 0%, #ffccc7 100%)",
-                        border: "none",
-                        boxShadow: "0 4px 12px rgba(0, 0, 0, 0.06)",
-                        borderRadius: 12,
-                      }}
+                      className="metric-card metric-card-expired"
                     >
                       {loading ? (
                         <>
@@ -984,35 +932,38 @@ export default function AdminDashboard() {
                             style={{
                               display: "flex",
                               alignItems: "center",
-                              gap: 12,
+                              gap: 16,
                             }}
                           >
                             <div
                               style={{
-                                backgroundColor: "white",
-                                padding: 8,
-                                borderRadius: "50%",
-                                boxShadow: "0 2px 6px rgba(0, 0, 0, 0.1)",
+                                background: "rgba(239, 68, 68, 0.1)",
+                                color: "var(--danger)",
+                                padding: 12,
+                                borderRadius: 12,
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
                               }}
                             >
                               <IoNotifications
-                                style={{ color: "#ff4d4f", fontSize: 24 }}
+                                style={{ fontSize: 24 }}
                               />
                             </div>
                             <Statistic
-                              title={<Text type="secondary">Expired Jobs</Text>}
+                              title={<span style={{ color: "var(--text-muted)", fontWeight: 500, fontSize: 14 }}>Expired Jobs</span>}
                               value={expiredJobs.length}
                               valueStyle={{
-                                color: "#ff4d4f",
-                                fontWeight: 600,
-                                fontSize: 24,
+                                color: "var(--text-main)",
+                                fontWeight: 700,
+                                fontSize: 28,
                               }}
                             />
                           </div>
-                          <div style={{ marginTop: 6 }}>
-                            <Text type="secondary">
+                          <div style={{ marginTop: 12 }}>
+                            <Text type="secondary" style={{ fontSize: 13 }}>
                               <span
-                                style={{ color: "#ff4d4f", fontWeight: "bold" }}
+                                style={{ color: "var(--danger)", fontWeight: "bold" }}
                               >
                                 +5
                               </span>{" "}
@@ -1037,20 +988,11 @@ export default function AdminDashboard() {
                             <span className="card-title">
                               Applied Candidates
                             </span>
-                            <Alert
-                              style={{
-                                marginTop: 0,
-                                marginLeft: 10,
-                                marginBottom: 6,
-                                fontSize: 13,
-                                border: "none",
-                                padding: "6px 10px",
-                                display: "inline-flex",
-                              }}
-                              message={<span>All Applied Candidates</span>}
-                              type="success"
-                              showIcon
-                            />
+                            {allAppliedUsers.length > 0 && (
+                              <Tag color="blue" style={{ borderRadius: 12, fontWeight: 600, padding: "2px 10px" }}>
+                                {allAppliedUsers.length} Candidates
+                              </Tag>
+                            )}
                           </div>
                         }
                         style={{
@@ -1664,77 +1606,6 @@ export default function AdminDashboard() {
                         )}
                       </Card>
                     </Col>
-                    <Col xs={24}>
-                      <ChartCard
-                        title={
-                          <span style={{ padding: "20px 10px" }}>
-                            <Title level={5} style={{ margin: 0 }}>
-                              <PieChartOutlined style={{ marginRight: 8 }} />
-                              Gender Distribution
-                            </Title>
-                            <Alert
-                              style={{
-                                marginTop: 7,
-                                marginBottom: 15,
-                                fontSize: 12,
-                                padding: "3px 5px",
-                                border: "none",
-                                display: "inline-flex",
-                              }}
-                              message="Here is the gender distribution chart for overall posts"
-                              type="warning"
-                              showIcon
-                            />
-                          </span>
-                        }
-                      >
-                        {genderData.some((item) => item.value > 0) ? (
-                          <ResponsiveContainer width="100%" height={300}>
-                            <PieChart>
-                              <Pie
-                                data={genderData}
-                                cx="50%"
-                                cy="50%"
-                                innerRadius={60}
-                                outerRadius={100}
-                                paddingAngle={2}
-                                dataKey="value"
-                                label={renderCustomizedLabel}
-                                labelLine={false}
-                              >
-                                {genderData.map((entry, index) => (
-                                  <Cell
-                                    key={`cell-${index}`}
-                                    fill={COLORS[index % COLORS.length]}
-                                  />
-                                ))}
-                              </Pie>
-                              <Tooltip
-                                content={<CustomTooltip />}
-                                wrapperStyle={{ zIndex: 1000 }}
-                              />
-                              <Legend
-                                layout="vertical"
-                                verticalAlign="middle"
-                                align="right"
-                                iconType="circle"
-                                formatter={(value, entry) => (
-                                  <span style={{ color: "#334155" }}>
-                                    {value}: {entry.payload.value}
-                                  </span>
-                                )}
-                              />
-                            </PieChart>
-                          </ResponsiveContainer>
-                        ) : (
-                          <Card style={{ textAlign: "center", padding: 40 }}>
-                            <Title level={4} style={{ color: "#bfbfbf" }}>
-                              No gender data available
-                            </Title>
-                          </Card>
-                        )}
-                      </ChartCard>
-                    </Col>
                   </Row>
                 </Col>
 
@@ -1745,9 +1616,9 @@ export default function AdminDashboard() {
                         title={
                           <Text
                             style={{
-                              fontSize: 18,
-                              fontWeight: 600,
-                              color: "#1d1f2f",
+                              fontSize: 16,
+                              fontWeight: 700,
+                              color: "var(--text-main)",
                             }}
                           >
                             Recent Listings
@@ -1755,14 +1626,12 @@ export default function AdminDashboard() {
                         }
                         style={{
                           borderRadius: 16,
-                          background: "rgba(255, 255, 255, 0.8)",
-                          boxShadow: "0 8px 24px rgba(0, 0, 0, 0.08)",
-                          backdropFilter: "blur(10px)",
-                          border: "1px solid rgba(255,255,255,0.3)",
-                          padding: "12px 14px",
+                          boxShadow: "0 4px 20px rgba(0, 0, 0, 0.02)",
+                          border: "1px solid var(--border)",
                         }}
                         styles={{ 
-                          header: { border: "none", padding: "12px 0" } 
+                          header: { borderBottom: "1px solid var(--border)", padding: "16px 24px" },
+                          body: { padding: "24px" } 
                         }}
                         extra={
                           postDetails.length > 0 && (
@@ -1775,7 +1644,7 @@ export default function AdminDashboard() {
                                 navigate("/admin-profile");
                               }}
                               type="text"
-                              style={{ color: "#6a5cff" }}
+                              style={{ color: "var(--primary)", fontWeight: 600 }}
                             >
                               See All
                             </Button>
@@ -1804,12 +1673,12 @@ export default function AdminDashboard() {
                                       height: 14,
                                       borderRadius: "50%",
                                       background:
-                                        "linear-gradient(135deg, #6a5cff, #836fff)",
+                                        "linear-gradient(135deg, var(--primary), var(--primary-hover))",
                                       display: "flex",
                                       alignItems: "center",
                                       justifyContent: "center",
                                       boxShadow:
-                                        "0 2px 6px rgba(106,92,255,0.4)",
+                                        "0 2px 6px rgba(99,102,241,0.4)",
                                     }}
                                   >
                                     <CheckCircleOutlined
@@ -1828,13 +1697,13 @@ export default function AdminDashboard() {
                                   >
                                     <Text
                                       strong
-                                      style={{ fontSize: 15, color: "#1d1f2f" }}
+                                      style={{ fontSize: 15, color: "var(--text-main)" }}
                                     >
                                       {job.job_title}
                                     </Text>
                                     <Text
                                       type="secondary"
-                                      style={{ fontSize: 12 }}
+                                      style={{ fontSize: 12, color: "var(--text-muted)" }}
                                     >
                                       📅 Posted on:{" "}
                                       {createdDate.toLocaleDateString("en-GB")}
@@ -1850,9 +1719,9 @@ export default function AdminDashboard() {
                                       <Tag
                                         style={{
                                           borderRadius: 20,
-                                          background:
-                                            "linear-gradient(135deg, #dfe9ff, #f0f4ff)",
-                                          color: "#334",
+                                          background: "rgba(99, 102, 241, 0.08)",
+                                          border: "none",
+                                          color: "var(--primary)",
                                           fontWeight: 500,
                                         }}
                                       >
@@ -1861,9 +1730,9 @@ export default function AdminDashboard() {
                                       <Tag
                                         style={{
                                           borderRadius: 20,
-                                          background:
-                                            "linear-gradient(135deg, #e0f0ff, #f0f8ff)",
-                                          color: "#004a8f",
+                                          background: "rgba(16, 185, 129, 0.08)",
+                                          border: "none",
+                                          color: "var(--success)",
                                           fontWeight: 500,
                                         }}
                                       >
@@ -1873,10 +1742,10 @@ export default function AdminDashboard() {
                                         <Tag
                                           style={{
                                             borderRadius: 20,
-                                            background:
-                                              "linear-gradient(135deg, #d4fcd5, #b4f0b9)",
-                                            color: "#0f5132",
-                                            fontWeight: 500,
+                                            background: "rgba(16, 185, 129, 0.12)",
+                                            border: "none",
+                                            color: "var(--success)",
+                                            fontWeight: 600,
                                           }}
                                         >
                                           Active
@@ -1885,10 +1754,10 @@ export default function AdminDashboard() {
                                         <Tag
                                           style={{
                                             borderRadius: 20,
-                                            background:
-                                              "linear-gradient(135deg, #ffe0e0, #ffcccc)",
-                                            color: "#842029",
-                                            fontWeight: 500,
+                                            background: "rgba(239, 68, 68, 0.12)",
+                                            border: "none",
+                                            color: "var(--danger)",
+                                            fontWeight: 600,
                                           }}
                                         >
                                           Closed
@@ -1909,97 +1778,114 @@ export default function AdminDashboard() {
                         )}
                       </Card>
                     </Col>
-                    <Col xs={24}>
-                      <ChartCard
-                        title={
-                          <span style={{ padding: "20px 10px" }}>
-                            <Title level={5} style={{ margin: 0 }}>
-                              <PieChartOutlined style={{ marginRight: 8 }} />
-                              Domain Distribution
-                            </Title>
-                            <Alert
-                              style={{
-                                marginTop: 7,
-                                marginBottom: 15,
-                                fontSize: 12,
-                                padding: "3px 5px",
-                                border: "none",
-                                display: "inline-flex",
-                              }}
-                              message="Here is the domain distribution chart for overall posts"
-                              type="warning"
-                              showIcon
-                            />
-                          </span>
-                        }
-                      >
-                        {domainCount.length > 0 &&
-                          domainCount.some((item) => item.value > 0) ? (
-                          <ResponsiveContainer width="100%" height={280}>
-                            <BarChart
-                              data={domainCount}
-                              layout="vertical"
-                              margin={{
-                                top: 5,
-                                right: 30,
-                                left: -30,
-                                bottom: 5,
-                              }}
-                            >
-                              <CartesianGrid
-                                horizontal
-                                vertical={false}
-                                stroke="#f0f0f0"
-                              />
-                              <XAxis
-                                type="number"
-                                tick={{ fill: "#64748b" }}
-                                tickLine={false}
-                                axisLine={false}
-                              />
-                              <YAxis
-                                type="category"
-                                dataKey="domain"
-                                tick={{ fill: "#64748b", fontSize: 12 }}
-                                tickLine={false}
-                                axisLine={false}
-                                width={200}
-                              />
-                              <Tooltip
-                                content={<CustomTooltip />}
-                                wrapperStyle={{ zIndex: 1000 }}
-                              />
-                              <Bar
-                                dataKey="value"
-                                name="Registrations"
-                                radius={[0, 4, 4, 0]}
-                              >
-                                {domainCount.map((entry, index) => (
-                                  <Cell
-                                    key={`cell-${index}`}
-                                    fill={COLORS1[index % COLORS1.length]}
-                                  />
-                                ))}
-                                <LabelList
-                                  dataKey="value"
-                                  position="right"
-                                  fill="#000"
-                                />
-                              </Bar>
-                            </BarChart>
-                          </ResponsiveContainer>
-                        ) : (
-                          <Card style={{ textAlign: "center", padding: 40 }}>
-                            <Title level={4} style={{ color: "#bfbfbf" }}>
-                              No domain data available
-                            </Title>
-                          </Card>
-                        )}
-                      </ChartCard>
-                    </Col>
                   </Row>
                 </Col>
               </Row>
+
+              {/* Charts Row - matching admin-profile/dashboard layout */}
+              <div className="charts-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "24px", marginTop: "24px" }}>
+                {/* Gender Distribution */}
+                <div className="chart-card">
+                  <div className="chart-header">
+                    <span className="chart-title">
+                      <PieChartOutlined style={{ color: "#6366f1" }} /> Gender Distribution
+                    </span>
+                    <Text type="secondary" style={{ fontSize: "12px" }}>Gender distribution for overall job posts</Text>
+                  </div>
+                  <div className="chart-body" style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
+                    {genderData.some((item) => item.value > 0) ? (
+                      <>
+                        <ResponsiveContainer width="100%" height="80%">
+                          <PieChart>
+                            <Pie
+                              data={genderData}
+                              cx="50%"
+                              cy="50%"
+                              innerRadius={60}
+                              outerRadius={85}
+                              paddingAngle={3}
+                              dataKey="value"
+                            >
+                              {genderData.map((entry, index) => (
+                                <Cell
+                                  key={`cell-${index}`}
+                                  fill={COLORS[index % COLORS.length]}
+                                />
+                              ))}
+                            </Pie>
+                            <Tooltip
+                              content={<CustomTooltip />}
+                              wrapperStyle={{ zIndex: 1000 }}
+                            />
+                          </PieChart>
+                        </ResponsiveContainer>
+                        {/* Custom Legend */}
+                        <div style={{ display: "flex", gap: "16px", justifyContent: "center", marginTop: "10px", flexWrap: "wrap" }}>
+                          {genderData.map((item, idx) => (
+                            <div key={idx} style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "12px", fontWeight: 600 }}>
+                              <span style={{ width: "10px", height: "10px", borderRadius: "50%", backgroundColor: COLORS[idx % COLORS.length], display: "inline-block" }}></span>
+                              <span style={{ color: "#475569" }}>{item.name}: {item.value}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </>
+                    ) : (
+                      <div style={{ textAlign: "center", color: "#64748b", padding: "100px 0" }}>No gender data available</div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Domain Distribution */}
+                <div className="chart-card">
+                  <div className="chart-header">
+                    <span className="chart-title">
+                      <BarChartOutlined style={{ color: "#6366f1" }} /> Domain Distribution
+                    </span>
+                    <Text type="secondary" style={{ fontSize: "12px" }}>Domain distribution for overall job posts</Text>
+                  </div>
+                  <div className="chart-body">
+                    {domainCount.length > 0 &&
+                      domainCount.some((item) => item.value > 0) ? (
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart
+                          data={domainCount}
+                          margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
+                        >
+                          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                          <XAxis
+                            dataKey="domain"
+                            tickFormatter={(tick) => {
+                              if (!tick) return "";
+                              return tick.length > 12 ? `${tick.substring(0, 10)}...` : tick;
+                            }}
+                            tick={{ fill: "#64748b", fontSize: 11 }}
+                            tickLine={false}
+                            axisLine={false}
+                          />
+                          <YAxis
+                            tick={{ fill: "#64748b", fontSize: 11 }}
+                            tickLine={false}
+                            axisLine={false}
+                          />
+                          <Tooltip
+                            content={<CustomTooltip />}
+                            wrapperStyle={{ zIndex: 1000 }}
+                          />
+                          <Bar
+                            dataKey="value"
+                            name="Registrations"
+                            fill="#6366f1"
+                            radius={[6, 6, 0, 0]}
+                            barSize={24}
+                          />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    ) : (
+                      <div style={{ textAlign: "center", color: "#64748b", padding: "100px 0" }}>No domain data available</div>
+                    )}
+                  </div>
+                </div>
+              </div>
             </>
           </Content>
         )}

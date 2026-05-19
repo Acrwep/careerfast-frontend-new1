@@ -167,12 +167,6 @@ body {
   overflow: hidden;
 }
 
-.profile-avatar {
-  background: linear-gradient(135deg, #7f5af0 0%, #5f2eea 100%);
-  margin-bottom: 16px;
-  box-shadow: 0 4px 12px rgba(141, 63, 251, 0.2);
-}
-
 .edit-btn {
   background: linear-gradient(135deg, #7f5af0 0%, #5f2eea 100%);
   border: none;
@@ -1064,8 +1058,8 @@ body {
   height: 120px;
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-  border: 3px solid #f0f0f0;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  border: 3px solid #8f8f8f;
+  margin-bottom: 16px;
 }
 
 .profile-avatar:hover {

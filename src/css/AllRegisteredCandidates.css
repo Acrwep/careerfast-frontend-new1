@@ -80,6 +80,12 @@
     font-weight: 500 !important;
 }
 
+.hCmQYp {
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%) !important;
+    font-weight: 500 !important;
+    color: #fff !important;
+}
+
 .directory-tab.active {
     color: #4f46e5;
 }

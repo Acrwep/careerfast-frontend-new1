@@ -342,8 +342,8 @@ export default function ListingDashboard() {
                           className="company-logo"
                         />
                         <div className="listing-info">
-                          <div className="listing-header">
-                            <div>
+                          <div className="listing-main-content">
+                            <div className="listing-left-content">
                               <h3>
                                 {isEvent
                                   ? item.title
@@ -354,102 +354,103 @@ export default function ListingDashboard() {
                                   ? item.category
                                   : item.company_name}
                               </p>
+
+                              <div className="activeClosed">
+                                <button className={isClosed ? "clo" : "act"}>
+                                  {isClosed ? "Expired" : "Active"}
+                                </button>
+                              </div>
+
+                              <div className="listing-meta">
+                                {isEvent ? (
+                                  <>
+                                    <span>
+                                      <b>Mode:</b> {item.mode}
+                                    </span>
+                                    <span>
+                                      <b>Prize:</b> ₹{item.winnerPrize || "N/A"}
+                                    </span>
+                                    <span>
+                                      <b>Days Left:</b> {item.daysLeft}
+                                    </span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <span>
+                                      <b>Posted:</b>{" "}
+                                      {postedOn[item.id] || "N/A"}
+                                    </span>
+                                    <span>
+                                      <b>Registrations:</b>{" "}
+                                      {appliedCounts[item.id] || 0}
+                                    </span>
+                                  </>
+                                )}
+                              </div>
                             </div>
-                            <div className="listing-type">
-                              <FiCalendar className="icon-blue" />
-                              <span>
-                                {isEvent
-                                  ? item.mode
-                                  : item.job_nature}
-                              </span>
-                            </div>
-                          </div>
 
-                          <div className="activeClosed">
-                            <button className={isClosed ? "clo" : "act"}>
-                              {isClosed ? "Expired" : "Active"}
-                            </button>
-                          </div>
-
-                          <div className="listing-meta">
-                            {isEvent ? (
-                              <>
+                            <div className="listing-right-content">
+                              <div className="listing-type">
+                                <FiCalendar className="icon-blue" />
                                 <span>
-                                  <b>Mode:</b> {item.mode}
+                                  {isEvent
+                                    ? item.mode
+                                    : item.job_nature}
                                 </span>
-                                <span>
-                                  <b>Prize:</b> ₹{item.winnerPrize || "N/A"}
-                                </span>
-                                <span>
-                                  <b>Days Left:</b> {item.daysLeft}
-                                </span>
-                              </>
-                            ) : (
-                              <>
-                                <span>
-                                  <b>Posted:</b>{" "}
-                                  {postedOn[item.id] || "N/A"}
-                                </span>
-                                <span>
-                                  <b>Registrations:</b>{" "}
-                                  {appliedCounts[item.id] || 0}
-                                </span>
-                              </>
-                            )}
-                          </div>
+                              </div>
+                              
+                              <div className="listing-actions">
+                                <Tooltip title="View">
+                                  <FaEye
+                                    size={18}
+                                    onClick={() => {
+                                      if (isEvent) {
+                                        navigate(`/event-details/${item.id}`);
+                                      } else {
+                                        const safeSlug = (val) => {
+                                          if (!val) return "";
+                                          if (Array.isArray(val)) return generateSlug(val.join(" "));
+                                          try {
+                                            const parsed = JSON.parse(val);
+                                            if (Array.isArray(parsed)) return generateSlug(parsed.join(" "));
+                                            return generateSlug(parsed);
+                                          } catch {
+                                            return generateSlug(val);
+                                          }
+                                        };
 
-                          <div className="listing-footer">
-                            <div className="listing-actions">
-                              <Tooltip title="View">
-                                <FaEye
-                                  size={18}
-                                  onClick={() => {
-                                    if (isEvent) {
-                                      navigate(`/event-details/${item.id}`);
-                                    } else {
-                                      const safeSlug = (val) => {
-                                        if (!val) return "";
-                                        if (Array.isArray(val)) return generateSlug(val.join(" "));
-                                        try {
-                                          const parsed = JSON.parse(val);
-                                          if (Array.isArray(parsed)) return generateSlug(parsed.join(" "));
-                                          return generateSlug(parsed);
-                                        } catch {
-                                          return generateSlug(val);
-                                        }
-                                      };
+                                        const jobNature = generateSlug(item.job_nature || "");
+                                        const jobTitle = generateSlug(item.job_title || "");
+                                        const companyName = generateSlug(item.company_name || "");
+                                        const locationSlug = safeSlug(item.work_location);
+                                        const workplaceType = generateSlug(item.workplace_type || "");
+                                        const experienceType = generateSlug(item.experience_type || "");
+                                        const experienceRequired = safeSlug(item.experience_required);
 
-                                      const jobNature = generateSlug(item.job_nature || "");
-                                      const jobTitle = generateSlug(item.job_title || "");
-                                      const companyName = generateSlug(item.company_name || "");
-                                      const locationSlug = safeSlug(item.work_location);
-                                      const workplaceType = generateSlug(item.workplace_type || "");
-                                      const experienceType = generateSlug(item.experience_type || "");
-                                      const experienceRequired = safeSlug(item.experience_required);
+                                        let basePath = "/job-details";
+                                        if (item.job_nature === "Internship") basePath = "/internship-details";
+                                        if (item.job_nature === "Scholarship") basePath = "/scholarship-details";
 
-                                      let basePath = "/job-details";
-                                      if (item.job_nature === "Internship") basePath = "/internship-details";
-                                      if (item.job_nature === "Scholarship") basePath = "/scholarship-details";
-
-                                      const finalUrl = `${basePath}/${jobNature}-${jobTitle}-${companyName}-${locationSlug}-${workplaceType}-${experienceType}-${experienceRequired}-${item.id}`;
-                                      window.open(finalUrl, "_blank");
+                                        const finalUrl = `${basePath}/${jobNature}-${jobTitle}-${companyName}-${locationSlug}-${workplaceType}-${experienceType}-${experienceRequired}-${item.id}`;
+                                        window.open(finalUrl, "_blank");
+                                      }
+                                    }}
+                                  />
+                                </Tooltip>
+                                <Tooltip title="Edit">
+                                  <FiEdit
+                                    size={16}
+                                    onClick={() =>
+                                      navigate(
+                                        isEvent
+                                          ? `/admin/event-edit/${item.id}`
+                                          : `/admin-dashboard/${item.id}`
+                                      )
                                     }
-                                  }}
-                                />
-                              </Tooltip>
-                              <Tooltip title="Edit">
-                                <FiEdit
-                                  size={16}
-                                  onClick={() =>
-                                    navigate(
-                                      isEvent
-                                        ? `/admin/event-edit/${item.id}`
-                                        : `/admin-dashboard/${item.id}`
-                                    )
-                                  }
-                                  style={{ cursor: "pointer" }}
-                                />
-                              </Tooltip>
+                                    style={{ cursor: "pointer" }}
+                                  />
+                                </Tooltip>
+                              </div>
                             </div>
                           </div>
                         </div>

@@ -11,7 +11,6 @@ import {
   Drawer,
   message,
   Tooltip,
-  Spin,
   Button
 } from "antd";
 import {
@@ -89,6 +88,7 @@ const transformJob = (job) => {
     seo_description: job.seo_description,
     benefits: job.benefits,
     openings: job.openings,
+    applicantsCount: job.applicants_count || 0,
     job_category: job.job_category,
     postedDate,
     working_days: job.working_days,
@@ -507,7 +507,7 @@ export default function JobDetails({ initialData, serverSlug }) {
                       <div className="njd-post-details">
                         <span>Posted: <strong>{job.daysLeft === "Expired" ? "Expired" : "Few days ago"}</strong></span>
                         <span>Openings: <strong>{job.openings || 1}</strong></span>
-                        <span>Applicants: <strong>{Math.floor(Math.random() * 100) + 10}</strong></span>
+                        <span>Applicants: <strong>{job.applicantsCount}</strong></span>
                       </div>
                       <div className="njd-action-btns">
                         <Tooltip title={isApplied[job.id] ? `Applied on ${new Date(appliedDates[job.id]).toLocaleDateString("en-GB")}` : "Apply for this job"}>

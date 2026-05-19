@@ -112,7 +112,7 @@ export default function JobFilter() {
   const [selectedUserType, setSelectedUserType] = useState("");
   const [jobNatureSelected, setJobNatureSelected] = useState(
     isClient && window.location.pathname.includes("/internship") ? "Internship" :
-    isClient && window.location.pathname.includes("/scholarship") ? "Scholarship" : "Job"
+      isClient && window.location.pathname.includes("/scholarship") ? "Scholarship" : "Job"
   );
   const [locationModalVisible, setLocationModalVisible] = useState(false);
   const [tempSelectedLocations, setTempSelectedLocations] = useState([]);
@@ -219,18 +219,18 @@ export default function JobFilter() {
     if (qLocations.length > 0) locations = qLocations;
     if (qCategories.length > 0) categories = qCategories;
     if (qSearch && qSearch !== searchTerm) setSearchTerm(qSearch);
-    
+
     if (qExperience !== null) {
-        const expVal = parseInt(qExperience);
-        if (expVal === 0) userType = "Fresher";
-        else if (expVal > 0) userType = "Experienced";
+      const expVal = parseInt(qExperience);
+      if (expVal === 0) userType = "Fresher";
+      else if (expVal > 0) userType = "Experienced";
     }
 
     let companiesParsed = [];
     if (qCompanies.length > 0) companiesParsed = qCompanies;
     else if (qSearch) {
-        // If q matches a company name exactly, we could also consider it a company filter
-        // but for now let's keep it separate or handle it in backend
+      // If q matches a company name exactly, we could also consider it a company filter
+      // but for now let's keep it separate or handle it in backend
     }
 
     // Parse Slug
@@ -573,7 +573,7 @@ export default function JobFilter() {
   const fetchJobs = async (passedPage = 1, isReset = false) => {
     if (isReset) {
       setLoading(true);
-      setJobs([]); 
+      setJobs([]);
       setPage(1);
     } else {
       setLoadingMore(true);
@@ -900,10 +900,10 @@ export default function JobFilter() {
       if (scrollRef.current) {
         const { clientWidth } = scrollRef.current;
         const scrollAmount = clientWidth * 0.6;
-        const scrollTo = direction === 'left' 
-          ? scrollRef.current.scrollLeft - scrollAmount 
+        const scrollTo = direction === 'left'
+          ? scrollRef.current.scrollLeft - scrollAmount
           : scrollRef.current.scrollLeft + scrollAmount;
-        
+
         scrollRef.current.scrollTo({ left: scrollTo, behavior: 'smooth' });
       }
     };
@@ -912,11 +912,11 @@ export default function JobFilter() {
       <div className="naukri-top-roles-wrapper">
         <AnimatePresence>
           {showLeftArrow && (
-            <motion.button 
+            <motion.button
               initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -10 }}
-              className="naukri-carousel-nav prev" 
+              className="naukri-carousel-nav prev"
               onClick={() => scroll('left')}
             >
               <LeftOutlined />
@@ -924,8 +924,8 @@ export default function JobFilter() {
           )}
         </AnimatePresence>
 
-        <div 
-          className="naukri-top-roles-scroll" 
+        <div
+          className="naukri-top-roles-scroll"
           ref={scrollRef}
           onScroll={handleScroll}
         >
@@ -955,11 +955,11 @@ export default function JobFilter() {
 
         <AnimatePresence>
           {showRightArrow && (
-            <motion.button 
+            <motion.button
               initial={{ opacity: 0, x: 10 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 10 }}
-              className="naukri-carousel-nav next" 
+              className="naukri-carousel-nav next"
               onClick={() => scroll('right')}
             >
               <RightOutlined />
@@ -1296,7 +1296,7 @@ export default function JobFilter() {
                   <div className="naukri-promo-card">
                     <h4 className="naukri-promo-title">See 20+ jobs in your preferred location</h4>
                     <p style={{ fontSize: "13px", color: "var(--naukri-text-secondary)", lineHeight: '1.4' }}>Get better results by updating your profile details.</p>
-                    <a href="/profile" className="naukri-promo-link">Update Profile</a>
+                    <a href="/admin-profile/mainprofile" className="naukri-promo-link">Update Profile</a>
                   </div>
 
                   <div className="naukri-promo-card" style={{ background: "linear-gradient(135deg, #fff5f5 0%, #fff 100%)" }}>

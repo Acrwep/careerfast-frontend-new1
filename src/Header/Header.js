@@ -60,7 +60,7 @@ import { IoChevronDownOutline } from "react-icons/io5";
 import { FcApproval } from "react-icons/fc";
 import { GrWorkshop } from "react-icons/gr";
 import { FaBookOpen, FaCalendarAlt, FaChalkboardTeacher, FaGraduationCap } from "react-icons/fa";
-import { Blocks, Book, BookAlert } from "lucide-react";
+import { Blocks, Book, BookAlert, LayoutDashboard } from "lucide-react";
 
 const { Title, Text } = Typography;
 
@@ -870,21 +870,34 @@ export default function Header() {
         <div className="drawer-content-scroll">
           <div className="premium-menu-section">
             <Text className="menu-section-title">
-              {roleId === 2 ? "Candidate Dashboard" : "Organizer Dashboard"}
+              {roleId === 1
+                ? "Super Admin Dashboard"
+                : roleId === 2
+                ? "Candidate Dashboard"
+                : "Organizer Dashboard"}
             </Text>
 
             <List
               split={false}
               dataSource={[
+                ...(roleId === 1
+                  ? [
+                      {
+                        title: "Dashboard",
+                        path: "/admin-profile/dashboard",
+                        icon: <LayoutDashboard size={18} />,
+                      },
+                    ]
+                  : []),
                 ...(roleId !== 2
                   ? [
-                    {
-                      title: "Manage Listings",
-                      path: "/admin-profile/listing",
-                      icon: <AppstoreOutlined />,
-                      onClick: () => localStorage.setItem("listingOrder", "topBottom"),
-                    },
-                  ]
+                      {
+                        title: "Manage Listings",
+                        path: "/admin-profile/listing",
+                        icon: <AppstoreOutlined />,
+                        onClick: () => localStorage.setItem("listingOrder", "topBottom"),
+                      },
+                    ]
                   : []),
                 {
                   title: "Wishlist",

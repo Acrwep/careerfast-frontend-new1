@@ -2804,8 +2804,8 @@ export default function MainProfile() {
               />
               <Alert
                 style={{
-                  marginTop: 0,
-                  marginBottom: 10,
+                  marginTop: 15,
+                  marginBottom: 20,
                   fontSize: 12,
                   border: "none",
                   display: "inline-flex",
@@ -3715,16 +3715,13 @@ export default function MainProfile() {
                           </div>
 
                           <div className="form-group">
-                            <Form.Item
-                              layout="vertical"
-                              label={
-                                <span style={{ fontWeight: 500 }}>
+                            <div className="commoninputfield">
+                              <div className="input-label-row">
+                                <p className="input-label">
+                                  <span className="required-mark">*</span>
                                   Project Type
-                                </span>
-                              }
-                              name="projecttype"
-                              required
-                            >
+                                </p>
+                              </div>
                               <div className="job_nature">
                                 <button
                                   type="button"
@@ -3774,18 +3771,20 @@ export default function MainProfile() {
                                   Freelance
                                 </button>
                               </div>
-                              {projectTypeError && (
-                                <div
-                                  style={{
-                                    color: "red",
-                                    marginTop: 6,
-                                    fontSize: 13,
-                                  }}
-                                >
-                                  Project type {projectTypeError}
-                                </div>
-                              )}
-                            </Form.Item>
+                              <div
+                                className={
+                                  projectTypeError
+                                    ? "show-premium-input-error"
+                                    : "hide-premium-input-error"
+                                }
+                              >
+                                {projectTypeError && (
+                                  <p className="premium-error-text">
+                                    Project type {projectTypeError}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
                           </div>
 
                           <div

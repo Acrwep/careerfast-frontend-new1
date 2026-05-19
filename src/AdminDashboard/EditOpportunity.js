@@ -1012,9 +1012,9 @@ const EditOpportunity = () => {
               ))}
             </div>
             <Alert
-              style={{ marginTop: 20, fontSize: 12, border: "none" }}
+              style={{ marginTop: 20, fontSize: 12, border: "none", borderRadius: 8 }}
               message="Select the banner background color to be applied after saving."
-              type="warning"
+              type="info"
               showIcon
             />
           </div>
@@ -1023,9 +1023,9 @@ const EditOpportunity = () => {
         return (
           <div className="basicdetails_edit">
             <Alert
-              style={{ marginBottom: 20, fontSize: 12, border: "none" }}
+              style={{ marginBottom: 20, fontSize: 12, border: "none", borderRadius: 8 }}
               message="For best results, upload a clear company logo (JPG, PNG, or SVG format)."
-              type="warning"
+              type="info"
               showIcon
             />
             <div
@@ -1490,9 +1490,9 @@ const EditOpportunity = () => {
                 up the sourcing process.
               </p>
               <Alert
-                style={{ marginTop: 10, fontSize: 12, border: "none" }}
+                style={{ marginTop: 10, fontSize: 12, border: "none", borderRadius: 8 }}
                 message="Select the Salary type that will be displayed after saving."
-                type="warning"
+                type="info"
                 showIcon
               />
               <Form.Item
@@ -1609,9 +1609,9 @@ const EditOpportunity = () => {
                 Add the eligibility criteria to better filter the candidates.
               </p>
               <Alert
-                style={{ marginBottom: 10, fontSize: 12, border: "none" }}
+                style={{ marginBottom: 10, fontSize: 12, border: "none", borderRadius: 8 }}
                 message="Select the eligibility criteria that will be displayed after saving."
-                type="warning"
+                type="info"
                 showIcon
               />
               <div style={{ paddingTop: 0 }} className="experience_required">
@@ -1723,9 +1723,9 @@ const EditOpportunity = () => {
                 />
               </div>
               <Alert
-                style={{ marginBottom: 10, fontSize: 12, border: "none" }}
+                style={{ marginBottom: 10, fontSize: 12, border: "none", borderRadius: 8 }}
                 message="Select the gender that will be displayed after saving."
-                type="warning"
+                type="info"
                 showIcon
               />
               <Divider style={{ margin: "8px 0px 15px 0" }} />
@@ -1994,13 +1994,15 @@ const EditOpportunity = () => {
                         marginBottom: 6,
                         fontSize: 12,
                         border: "none",
+                        borderRadius: "0 0 8px 8px",
                         position: "absolute",
                         top: 0,
                         left: 15,
                         padding: "5px 10px",
+                        zIndex: 2,
                       }}
                       message="For Display Purposes Only!"
-                      type="warning"
+                      type="info"
                       showIcon
                     />
                     <div className="">

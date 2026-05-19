@@ -343,6 +343,19 @@ export default function AppliedCandidates({ onStatusChange, loginUserId, roleId 
         },
     ];
 
+    const styles = {
+        searchInput: {
+            color: '#0f172a',
+            backgroundColor: '#f8fafc',
+            border: '1px solid #e2e8f0',
+            borderRadius: 12,
+            width: '25%',
+            padding: '10px 15px 10px 13px',
+            fontSize: '.95rem',
+            transition: 'all .2s',
+        }
+    }
+
     return (
         <>
             <Header />
@@ -351,12 +364,11 @@ export default function AppliedCandidates({ onStatusChange, loginUserId, roleId 
                 <Card style={{ marginTop: 20, borderRadius: 8 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 20 }}>
                         <Input
-                            className="search-input"
                             placeholder="Search candidates, job, company..."
                             prefix={<SearchOutlined />}
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            style={{ width: 300 }}
+                            style={styles.searchInput}
                         />
                         <Select
                             placeholder="Filter Status"

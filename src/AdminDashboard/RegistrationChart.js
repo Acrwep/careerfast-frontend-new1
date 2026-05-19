@@ -449,23 +449,15 @@ const RegistrationDashboard = () => {
           <Col xs={24} lg={14}>
             <ChartCard
               title={
-                <Space>
-                  <DashboardOutlined style={{ color: '#6366F1' }} />
-                  <Title level={5} style={{ margin: 0 }}>Registration Trends</Title>
-                  <Alert
-                    style={{
-                      marginTop: 7,
-                      marginBottom: 0,
-                      fontSize: 12,
-                      padding: "3px 5px",
-                      border: "none",
-                      display: "inline-flex",
-                    }}
-                    message="Here is the gender distribution chart for overall post"
-                    type="warning"
-                    showIcon
-                  />
-                </Space>
+                <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                  <Title level={5} style={{ margin: 0, fontWeight: 700 }}>
+                    <DashboardOutlined style={{ marginRight: 8, color: '#6366F1' }} />
+                    Registration Trends
+                  </Title>
+                  <Text type="secondary" style={{ fontSize: 12, fontWeight: 400 }}>
+                    Monthly registration metrics and trend analysis
+                  </Text>
+                </div>
               }
               extra={
                 <Select
@@ -536,27 +528,15 @@ const RegistrationDashboard = () => {
           <Col xs={24} lg={10}>
             <ChartCard
               title={
-                <>
-                  <Space>
-                    <UserOutlined style={{ color: '#8B5CF6' }} />
-                    <Title level={5} style={{ margin: 0 }}>Gender Distribution</Title>
-                  </Space>
-                  <div>
-                    <Alert
-                      style={{
-                        marginTop: 7,
-                        marginBottom: 0,
-                        fontSize: 12,
-                        padding: "3px 5px",
-                        border: "none",
-                        display: "inline-flex",
-                      }}
-                      message="Here is the gender distribution chart for selcted post"
-                      type="warning"
-                      showIcon
-                    />
-                  </div>
-                </>
+                <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                  <Title level={5} style={{ margin: 0, fontWeight: 700 }}>
+                    <UserOutlined style={{ marginRight: 8, color: '#8B5CF6' }} />
+                    Gender Distribution
+                  </Title>
+                  <Text type="secondary" style={{ fontSize: 12, fontWeight: 400 }}>
+                    Gender distribution for the selected job post
+                  </Text>
+                </div>
               }
             >
 
