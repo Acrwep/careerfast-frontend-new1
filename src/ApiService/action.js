@@ -650,9 +650,11 @@ export const getJobAppliedCandidates = async (payload) => {
 
 // getAllAppliedCandidates
 
-export const getAllAppliedCandidates = async () => {
+export const getAllAppliedCandidates = async (payload) => {
   try {
-    const response = await api.get("/api/getAllAppliedCandidates");
+    const response = await api.get("/api/getAllAppliedCandidates", {
+      params: payload,
+    });
     return response;
   } catch (error) {
     throw error;
@@ -1169,9 +1171,9 @@ export const createCourse = async (data) => {
 };
 
 // ✅ Get all Courses
-export const getAllCourses = async () => {
+export const getAllCourses = async (params) => {
   try {
-    const response = await api.get("/api/courses");
+    const response = await api.get("/api/courses", { params });
     return response.data;
   } catch (error) {
     console.error("❌ Error fetching courses:", error);
@@ -1285,6 +1287,16 @@ export const getUniqueCompanies = async () => {
     return response;
   } catch (error) {
     console.error("❌ Error fetching unique companies:", error);
+    throw error;
+  }
+};
+
+export const getSuperAdminDashboardStats = async () => {
+  try {
+    const response = await api.get("/api/superadmin/dashboard-stats");
+    return response;
+  } catch (error) {
+    console.error("❌ Error fetching superadmin dashboard stats:", error);
     throw error;
   }
 };

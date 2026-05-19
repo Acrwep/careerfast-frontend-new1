@@ -4,7 +4,6 @@ import Header from "../Header/Header";
 import {
   Switch,
   Typography,
-  Collapse,
   Input,
   Form,
   Button,
@@ -29,7 +28,6 @@ import { changePassword } from "../ApiService/action";
 import { confirmPasswordValidation, passwordValidator } from "../Common/Validation";
 
 const { Title, Text } = Typography;
-const { TabPane } = Tabs;
 
 /* ---------- Premium Styled Components ---------- */
 const SettingsContainer = styled(motion.div)`

@@ -19,14 +19,16 @@ import Listing from "./Listing";
 import AppliedJobs from "./AppliedJobs";
 import AppliedCandidates from "./AppliedCandidates";
 import AccountSettings from "./AccountSettings";
+import Dashboard from "./Dashboard";
 import {
   getUserProfile,
   getAllAppliedCandidates,
   getUserJobPostStatus,
+  getAllCandidateByRecruiter,
 } from "../ApiService/action";
 import { VscGitStashApply } from "react-icons/vsc";
 import { GrUserSettings } from "react-icons/gr";
-import { UserCheck } from "lucide-react";
+import { UserCheck, LayoutDashboard } from "lucide-react";
 
 const { Sider } = Layout;
 
@@ -58,14 +60,19 @@ export default function UserProfile() {
   const [pendingCount, setPendingCount] = useState(0);
 
   useEffect(() => {
-    if (roleId === 3) {
+    if (roleId === 3 || roleId === 1) {
       fetchPendingCount();
     }
   }, [roleId]);
 
   const fetchPendingCount = async () => {
     try {
-      const response = await getAllAppliedCandidates();
+      let response;
+      if (roleId === 1) {
+        response = await getAllAppliedCandidates();
+      } else {
+        response = await getAllCandidateByRecruiter({ user_id: loginUserId });
+      }
       const users = response?.data?.data || [];
 
       const statuses = await Promise.all(
@@ -99,10 +106,13 @@ export default function UserProfile() {
   };
 
   const menuItems = [
+    ...(roleId === 1
+      ? [{ key: "dashboard", icon: <LayoutDashboard size={16} />, label: "Dashboard" }]
+      : []),
     { key: "mainprofile", icon: <FaUserPen />, label: "Your profile" },
     { key: "wishlist", icon: <FaRegHeart />, label: "Wishlist" },
 
-    ...(roleId === 3
+    ...(roleId === 3 || roleId === 1
       ? [
         { key: "listing", icon: <FaListOl />, label: "Manage Listing" },
         { key: "applied", icon: <VscGitStashApply />, label: "Applied Jobs" },
@@ -148,7 +158,11 @@ export default function UserProfile() {
         setLoginUserId(loginDetails.id);
         setRoleId(loginDetails.role_id);
         const storedImage = localStorage.getItem("profileImage");
-        if (storedImage) setAvatarUrl(storedImage);
+        if (storedImage && storedImage !== "") {
+          setAvatarUrl(storedImage);
+        } else {
+          setAvatarUrl(null);
+        }
       }
     } catch (error) {
       console.error("Invalid JSON in localStorage", error);
@@ -180,12 +194,12 @@ export default function UserProfile() {
       console.log("getUserProfile", response);
       if (response?.data?.data) {
         const profile = response.data.data;
-        const image = profile.profile_image || "";
+        const image = profile.profile_image || null;
         setAvatarUrl(image);
         setFname(profile.first_name || "");
         setEmail(profile.email || "");
         setLname(profile.last_name || "");
-        localStorage.setItem("profileImage", image);
+        localStorage.setItem("profileImage", image || "");
       }
     } catch (error) {
       console.log("getuserprofile errorddd", error);
@@ -232,7 +246,9 @@ export default function UserProfile() {
 
       <Layout style={{ background: "none" }} className="profile-content-layout">
         <div style={{ flex: 1, padding: 5 }}>
-          {sideBar === "mainprofile" ? (
+          {sideBar === "dashboard" && roleId === 1 ? (
+            <Dashboard />
+          ) : sideBar === "mainprofile" ? (
             <MainProfile />
           ) : sideBar === "wishlist" ? (
             <WatchList />
@@ -251,7 +267,7 @@ export default function UserProfile() {
           ) : sideBar === "applied" ? (
             <AppliedJobs />
           ) : sideBar === "appliedcandidates" ? (
-            <AppliedCandidates onStatusChange={fetchPendingCount} />
+            <AppliedCandidates onStatusChange={fetchPendingCount} loginUserId={loginUserId} roleId={roleId} />
           ) : (
             ""
           )}

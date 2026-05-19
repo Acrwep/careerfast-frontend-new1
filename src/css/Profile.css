@@ -1452,7 +1452,7 @@
 
 .search-icon {
   position: absolute;
-  left: 1rem;
+  left: 10px;
   top: 50%;
   transform: translateY(-50%);
   color: #6c757d;
@@ -1508,7 +1508,6 @@
 
 .card-inner {
   display: flex;
-  padding: 1.5rem;
   gap: 1.5rem;
 }
 

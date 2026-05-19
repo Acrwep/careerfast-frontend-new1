@@ -96,7 +96,7 @@ export default function CourseSingle() {
     return (
         <>
             <SEO
-                title={`${courseData.title} - CareerFast Trainings`}
+                title={`${courseData.title} - CareerFast Courses`}
                 description={courseData.description}
             />
             <Header />

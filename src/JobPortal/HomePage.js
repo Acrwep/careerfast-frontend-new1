@@ -31,7 +31,7 @@ import dynamic from "next/dynamic";
 const ParticlesBg = dynamic(() => import("particles-bg"), { ssr: false });
 
 import "../css/HomePage.css";
-import { getJobCategoryData, getJobPosts, getHomePageStats, getTrendingSearches, getBlogs } from "../ApiService/action";
+import { getJobCategoryData, getJobPosts, getHomePageStats, getTrendingSearches, getBlogs, getAllCourses } from "../ApiService/action";
 import { getImageUrl } from "../utils/getImageUrl";
 import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
@@ -125,6 +125,8 @@ export default function HomePage() {
     });
     const [trendingSearches, setTrendingSearches] = useState([]);
     const [recentBlogs, setRecentBlogs] = useState([]);
+    const [coursesList, setCoursesList] = useState([]);
+    const [activeCourseCategory, setActiveCourseCategory] = useState("All Programs");
 
     useEffect(() => {
         fetchInitialData();
@@ -260,6 +262,14 @@ export default function HomePage() {
             const blogRes = await getBlogs();
             const blogs = blogRes?.data || [];
             setRecentBlogs(blogs.slice(0, 3));
+
+            // Fetch Dynamic Courses
+            try {
+                const coursesRes = await getAllCourses({ limit: 6 });
+                setCoursesList(coursesRes || []);
+            } catch (courseErr) {
+                console.error("Failed to fetch courses for homepage", courseErr);
+            }
 
         } catch (err) {
             console.error("Failed to fetch initial data", err);
@@ -452,34 +462,50 @@ export default function HomePage() {
         );
     };
 
-    const certifications = [
+    const getCourseStats = (slug) => {
+        const statsMap = {
+            'full-stack-web-development': { duration: '8 Weeks', rating: '4.9', learners: '1,28,094', color: '#eef2ff', tagColor: '#5f2eea', bgGlow: 'rgba(95, 46, 234, 0.15)' },
+            'data-science-machine-learning': { duration: '10 Weeks', rating: '4.9', learners: '94,520', color: '#fff7ed', tagColor: '#ea580c', bgGlow: 'rgba(234, 88, 12, 0.15)' },
+            'digital-marketing-masterclass': { duration: '6 Weeks', rating: '4.8', learners: '78,410', color: '#f0fdf4', tagColor: '#16a34a', bgGlow: 'rgba(22, 163, 74, 0.15)' },
+            'ui-ux-design-professional': { duration: '8 Weeks', rating: '4.8', learners: '65,230', color: '#fdf2f8', tagColor: '#db2777', bgGlow: 'rgba(219, 39, 119, 0.15)' },
+            'product-management-101': { duration: '8 Weeks', rating: '4.8', learners: '42,150', color: '#f0f9ff', tagColor: '#0284c7', bgGlow: 'rgba(2, 132, 199, 0.15)' },
+            'ai-for-business': { duration: '6 Weeks', rating: '4.9', learners: '53,890', color: '#faf5ff', tagColor: '#9333ea', bgGlow: 'rgba(147, 51, 234, 0.15)' },
+            'blockchain-web3-development': { duration: '8 Weeks', rating: '4.7', learners: '29,430', color: '#f5f3ff', tagColor: '#7c3aed', bgGlow: 'rgba(124, 58, 237, 0.15)' },
+            'human-resource-management': { duration: '6 Weeks', rating: '4.6', learners: '34,210', color: '#fff1f2', tagColor: '#e11d48', bgGlow: 'rgba(225, 29, 72, 0.15)' },
+            'business-analytics': { duration: '8 Weeks', rating: '4.8', learners: '48,760', color: '#f0fdfa', tagColor: '#0d9488', bgGlow: 'rgba(13, 148, 136, 0.15)' },
+            'advanced-excel': { duration: '4 Weeks', rating: '4.7', learners: '1,54,320', color: '#f0fdf4', tagColor: '#15803d', bgGlow: 'rgba(21, 128, 61, 0.15)' },
+        };
+        return statsMap[slug] || { duration: '8 Weeks', rating: '4.8', learners: '15,000+', color: '#f8f9ff', tagColor: '#4f46e5', bgGlow: 'rgba(79, 70, 229, 0.15)' };
+    };
+
+    const fallbackCourses = [
         {
-            title: "Full Stack Development",
-            desc: "Master MERN stack with industry projects",
-            icon: "💻",
-            bg: "#eef2ff",
-            duration: "8 Weeks"
+            title: "Full Stack Web Development",
+            description: "Master MERN stack and build real-world applications.",
+            slug: "full-stack-web-development",
+            category: "Tech",
+            image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085"
         },
         {
-            title: "Data Science",
-            desc: "Learn Python, ML and Data Visualization",
-            icon: "📊",
-            bg: "#fff7ed",
-            duration: "10 Weeks"
+            title: "Data Science & Machine Learning",
+            description: "Learn Python, R, and build predictive models.",
+            slug: "data-science-machine-learning",
+            category: "Tech",
+            image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71"
         },
         {
-            title: "Digital Marketing",
-            desc: "SEO, SEM and Social Media Marketing",
-            icon: "🚀",
-            bg: "#f0fdf4",
-            duration: "6 Weeks"
+            title: "Digital Marketing Masterclass",
+            description: "SEO, SEM, Social Media Marketing, and Analytics.",
+            slug: "digital-marketing-masterclass",
+            category: "Marketing",
+            image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f"
         },
         {
-            title: "UI/UX Design",
-            desc: "Design stunning interfaces with Figma",
-            icon: "🎨",
-            bg: "#fdf2f8",
-            duration: "8 Weeks"
+            title: "UI/UX Design Professional",
+            description: "Design stunning user interfaces and experiences.",
+            slug: "ui-ux-design-professional",
+            category: "Design",
+            image: "https://images.unsplash.com/photo-1586717791821-3f44a563eb4c"
         }
     ];
 
@@ -1118,36 +1144,116 @@ export default function HomePage() {
                 </div>
             </section>
 
-            {/* Certifications Section */}
+            {/* Dynamic Certifications Section */}
             <section className="hp-cert-section">
                 <div className="hp-section-container">
                     <div className="hp-section-header-center">
+                        <span className="hp-premium-badge">RECOMMENDED PROGRAMS</span>
                         <h2>Top-rated certifications to upskill</h2>
-                        <p>Boost your career with industry-recognized courses</p>
+                        <p>Boost your career with industry-recognized courses led by domain experts</p>
                     </div>
-                    <div className="hp-cert-grid">
-                        {certifications.map((cert, idx) => (
-                            <motion.div
-                                key={idx}
-                                className="hp-cert-card"
-                                initial={{ opacity: 0, scale: 0.9 }}
-                                whileInView={{ opacity: 1, scale: 1 }}
-                                transition={{ delay: idx * 0.1 }}
-                                viewport={{ once: true }}
+
+                    {/* Category Filter Tabs */}
+                    <div className="hp-cert-tabs">
+                        {["All Programs", "Tech", "Design", "Marketing", "Business", "Management"].map((cat) => (
+                            <button
+                                key={cat}
+                                className={`hp-cert-tab-btn ${activeCourseCategory === cat ? "active" : ""}`}
+                                onClick={() => setActiveCourseCategory(cat)}
                             >
-                                <div className="hp-cert-icon-wrapper" style={{ backgroundColor: cert.bg }}>
-                                    {cert.icon}
-                                </div>
-                                <div className="hp-cert-info">
-                                    <h3>{cert.title}</h3>
-                                    <p>{cert.desc}</p>
-                                </div>
-                                <div className="hp-cert-footer">
-                                    <span className="hp-cert-duration">{cert.duration}</span>
-                                    <span className="hp-cert-link">Know more &gt;</span>
-                                </div>
-                            </motion.div>
+                                {cat}
+                            </button>
                         ))}
+                    </div>
+
+                    <div className="hp-cert-grid">
+                        {(coursesList.length > 0 ? coursesList : fallbackCourses)
+                            .filter(course => activeCourseCategory === "All Programs" || course.category === activeCourseCategory)
+                            .slice(0, 6)
+                            .map((course, idx) => {
+                                const stats = getCourseStats(course.slug);
+                                const content = typeof course.content === 'string' ? JSON.parse(course.content) : course.content;
+                                const discPrice = content?.hero?.prices?.discounted || "3,999";
+                                const origPrice = content?.hero?.prices?.original || "7,999";
+
+                                return (
+                                    <motion.div
+                                        key={course.id || idx}
+                                        className="hp-cert-card-v2"
+                                        initial={{ opacity: 0, y: 30 }}
+                                        whileInView={{ opacity: 1, y: 0 }}
+                                        transition={{ delay: idx * 0.05, duration: 0.5 }}
+                                        viewport={{ once: true }}
+                                        onClick={() => navigate(`/courses/${course.slug}`)}
+                                        style={{ "--card-glow": stats.bgGlow }}
+                                    >
+                                        <div className="hp-cert-image-wrapper-v2">
+                                            <img
+                                                src={course.image || "https://images.unsplash.com/photo-1516321318423-f06f85e504b3"}
+                                                alt={course.title}
+                                                className="hp-cert-img"
+                                                onError={(e) => {
+                                                    e.target.onerror = null;
+                                                    e.target.src = "https://images.unsplash.com/photo-1516321318423-f06f85e504b3";
+                                                }}
+                                            />
+                                            <span className="hp-cert-category-badge" style={{ backgroundColor: stats.tagColor }}>
+                                                {course.category || "Certification"}
+                                            </span>
+                                        </div>
+
+                                        <div className="hp-cert-body-v2">
+                                            <div className="hp-cert-rating-row">
+                                                <div className="hp-cert-rating-pill">
+                                                    <StarOutlined style={{ color: "#eab308", marginRight: 4 }} />
+                                                    <span>{stats.rating}</span>
+                                                </div>
+                                                <span className="hp-cert-learners">({stats.learners} learners)</span>
+                                            </div>
+
+                                            <h3 className="hp-cert-title-v2">{course.title}</h3>
+                                            <p className="hp-cert-desc-v2">{course.description}</p>
+
+                                            <div className="hp-cert-stats-v2">
+                                                <div className="hp-cert-stat-item">
+                                                    <ClockCircleOutlined style={{ color: "#64748b", marginRight: 6 }} />
+                                                    <span>{stats.duration}</span>
+                                                </div>
+                                                <div className="hp-cert-stat-item">
+                                                    <ThunderboltFilled style={{ color: "#16a34a", marginRight: 6 }} />
+                                                    <span>Placement Support</span>
+                                                </div>
+                                            </div>
+
+                                            <div className="hp-cert-price-row">
+                                                <div className="hp-cert-prices">
+                                                    <span className="hp-cert-price-disc">₹{discPrice}</span>
+                                                    <span className="hp-cert-price-orig">₹{origPrice}</span>
+                                                </div>
+                                                <span className="hp-cert-discount-tag" style={{ color: stats.tagColor, backgroundColor: stats.color }}>
+                                                    SAVE 50%
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        <div className="hp-cert-footer-v2">
+                                            <button className="hp-cert-btn-v2" style={{ borderColor: stats.tagColor, color: stats.tagColor }}>
+                                                Explore Program <RightOutlined className="hp-btn-arrow" />
+                                            </button>
+                                        </div>
+                                    </motion.div>
+                                );
+                            })}
+                    </div>
+
+                    {/* Explore More Button */}
+                    <div className="hp-cert-explore-more-container">
+                        <button
+                            className="hp-cert-explore-more-btn"
+                            onClick={() => navigate("/courses")}
+                        >
+                            Explore more courses <RightOutlined className="hp-btn-arrow-more" />
+                        </button>
                     </div>
                 </div>
             </section>

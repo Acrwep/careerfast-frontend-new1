@@ -1483,7 +1483,7 @@ export default function Header() {
             overflow: hidden;
             width: 220px;
             border: 1px solid rgba(0, 0, 0, 0.05);
-            padding: 8px 0;
+            padding: 0px 0;
             animation: megaMenuFade 0.3s ease-out;
             z-index: 1050;
           }
