@@ -234,21 +234,21 @@ const RegistrationDashboard = () => {
       const response = await getAppliedCandidatesCount(payload);
       const stats = response?.data?.data?.domain_stats || [];
 
-      const reduced = stats.reduce(
-        (acc, item) => {
-          const key = item.job_categories || item.category || "Unknown";
-          acc[key] = (acc[key] || 0) + Number(item.candidates_count || 0);
-          return acc;
-        },
-        { date: "Selected Post" }
-      );
+      const domainMap = {};
+      stats.forEach((item) => {
+        const key = item.job_categories || item.category || "Unknown";
+        domainMap[key] = (domainMap[key] || 0) + Number(item.candidates_count || 0);
+      });
 
-      // If there are no domain stats, keep empty array.
-      if (Object.keys(reduced).length > 1) {
-        setDomainCount([reduced]);
-      } else {
-        setDomainCount([]);
-      }
+      const formatted = Object.keys(domainMap).map((key) => ({
+        name: key,
+        count: domainMap[key],
+      }));
+
+      // Sort by candidate count descending
+      formatted.sort((a, b) => b.count - a.count);
+
+      setDomainCount(formatted);
     } catch (error) {
       console.log("getAppliedCandidatesCount error", error);
       setDomainCount([]);
@@ -291,9 +291,10 @@ const RegistrationDashboard = () => {
 
   const CustomTooltip = ({ active, payload, label }) => {
     if (active && payload && payload.length) {
+      const isDomain = payload[0]?.name === "Candidates";
       return (
         <div className="custom-tooltip">
-          <p className="label">{`Date: ${label}`}</p>
+          <p className="label">{isDomain ? `Domain: ${label}` : `Date: ${label}`}</p>
           {payload.map((entry, index) => (
             <p key={`item-${index}`} style={{ color: entry.color }}>
               {`${entry.name}: ${entry.value}`}
@@ -464,7 +465,7 @@ const RegistrationDashboard = () => {
                   value={selectedMetric}
                   onChange={setSelectedMetric}
                   size="small"
-                  bordered={false}
+                  variant="borderless"
                 >
                   <Option value="total">Total</Option>
                   <Option value="male">Male</Option>
@@ -592,12 +593,16 @@ const RegistrationDashboard = () => {
             >
               {domainCount.length > 0 ? (
                 <ResponsiveContainer width="100%" height={350}>
-                  <BarChart data={domainCount} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+                  <BarChart data={domainCount} margin={{ top: 20, right: 30, left: 20, bottom: 50 }}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
                     <XAxis
-                      dataKey="date"
-                      tick={{ fill: "#64748b", fontSize: 12 }}
+                      dataKey="name"
+                      tick={{ fill: "#64748b", fontSize: 10 }}
                       tickLine={false}
+                      angle={-25}
+                      textAnchor="end"
+                      interval={0}
+                      height={70}
                     />
                     <YAxis
                       tick={{ fill: "#64748b", fontSize: 12 }}
@@ -610,17 +615,12 @@ const RegistrationDashboard = () => {
                       iconSize={10}
                       wrapperStyle={{ paddingTop: 10 }}
                     />
-                    {Object.keys(domainCount[0] || {})
-                      .filter((k) => k !== "date")
-                      .map((key, idx) => (
-                        <Bar
-                          key={key}
-                          dataKey={key}
-                          stackId="a"
-                          fill={COLORS[idx % COLORS.length]}
-                          radius={[idx === 0 ? 4 : 0, idx === 0 ? 4 : 0, 0, 0]}
-                        />
-                      ))}
+                    <Bar
+                      dataKey="count"
+                      name="Candidates"
+                      fill="#8B5CF6"
+                      radius={[4, 4, 0, 0]}
+                    />
                   </BarChart>
                 </ResponsiveContainer>
               ) : (

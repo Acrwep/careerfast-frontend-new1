@@ -21,6 +21,7 @@ import {
   Divider,
   Tag,
   Skeleton,
+  Collapse,
 } from "antd";
 import {
   EditOutlined,
@@ -38,6 +39,9 @@ import {
   MedicineBoxOutlined,
   CarOutlined,
   CoffeeOutlined,
+  MinusCircleFilled,
+  PlusCircleFilled,
+  InfoCircleFilled,
 } from "@ant-design/icons";
 import {
   getJobCategoryData,
@@ -61,6 +65,8 @@ import {
 } from "../ApiService/action";
 import ReactQuill from "react-quill-new";
 import "react-quill-new/dist/quill.snow.css";
+import "../css/naukri-job-details.css";
+import "../css/ProfileDetailsPage.css";
 import styled from "styled-components";
 import { LuLocateFixed } from "react-icons/lu";
 import { RiEqualizerLine } from "react-icons/ri";
@@ -84,18 +90,14 @@ import { MdOutlineSchool, MdOutlineWorkOutline } from "react-icons/md";
 import currencySymbol from "currency-symbols";
 import currencyCodes from "currency-codes";
 import { FaTransgender } from "react-icons/fa6";
-import additional1 from "../images/additional1.png";
-import additional2 from "../images/additional2.png";
-import additional3 from "../images/additional3.png";
-import additional4 from "../images/additional4.png";
-import additional5 from "../images/additional5.png";
-import additional6 from "../images/additional6.png";
-
 import {
   FaRegCalendarAlt,
   FaRegBuilding,
   FaMapMarkerAlt,
+  FaRegHeart,
+  FaHeart,
 } from "react-icons/fa";
+import { IoIosShareAlt } from "react-icons/io";
 import { useParams } from "@/routing-shim";
 
 const { Title, Text } = Typography;
@@ -129,8 +131,22 @@ const StyledCard = styled(Card)`
 `;
 
 const OptionCard = styled(StyledCard)`
+  cursor: pointer;
+  border: 1px solid #f0f0f0;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+
   .ant-card-body {
-    padding: 16px;
+    padding: 16px 20px;
+  }
+
+  &:hover {
+    border-color: #5f2eea;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(95, 46, 234, 0.08);
+  }
+
+  &:active {
+    transform: translateY(0);
   }
 `;
 
@@ -437,6 +453,7 @@ const EditOpportunity = () => {
   const [salaryData, setSalaryData] = useState([]);
   const [salaryTypeActiveButton, setSalaryTypeActiveButton] = useState("");
   const [currency, setCurrency] = useState({ code: "INR", symbol: "₹" });
+  const [salaryDuration, setSalaryDuration] = useState("Annual");
   const [fixedSalary, setFixedSalary] = useState(null);
   const [salaryMin, setSalaryMin] = useState(null);
   const [salaryMax, setSalaryMax] = useState(null);
@@ -542,9 +559,9 @@ const EditOpportunity = () => {
       level: job.experience_type,
       salary:
         job.salary_type === "Fixed"
-          ? `${getCurrencySymbol(job.currency || "N/A")}${job.min_salary || "N/A"}`
+          ? `${getCurrencySymbol(job.currency || "N/A")}${job.min_salary || "N/A"} ${job.salary_duration?.toLowerCase() === "monthly" ? "Per Month" : "LPA"}`
           : job.salary_type === "Range"
-            ? `${getCurrencySymbol(job.currency || "N/A")}${job.min_salary || "N/A"} - ${getCurrencySymbol(job.currency || "N/A")}${job.max_salary || "N/A"}`
+            ? `${getCurrencySymbol(job.currency || "N/A")}${job.min_salary || "N/A"} - ${job.max_salary || "N/A"} ${job.salary_duration?.toLowerCase() === "monthly" ? "Per Month" : "LPA"}`
             : "Negotiable",
       location: `${job.workplace_type}${job.work_location ? ` • ${job.work_location}` : ""
         }`,
@@ -565,6 +582,7 @@ const EditOpportunity = () => {
           isrequired: q.isrequired,
         })) || [],
       raw_work_location: job.work_location,
+      applicants_count: job.applicants_count || 0,
     };
   };
 
@@ -651,6 +669,8 @@ const EditOpportunity = () => {
       setWorkingDaysName(job.working_days || "");
       setJobDescription(job.job_description || "");
       localStorage.setItem("jobDescription", job.job_description || "");
+
+      setSalaryDuration(job.salary_duration || "Annual");
 
       // Restore salary type & values
       if (job.salary_type === "Fixed") {
@@ -893,6 +913,7 @@ const EditOpportunity = () => {
       max_salary:
         salaryTypeActiveButton === 2 ? Number(salaryMax) || 0 : null,
       diversity_hiring: allDiversity,
+      salary_duration: salaryDuration,
     };
 
     try {
@@ -1489,50 +1510,70 @@ const EditOpportunity = () => {
                 Add compensation details to filter better candidates and speed
                 up the sourcing process.
               </p>
-              <Alert
-                style={{ marginTop: 10, fontSize: 12, border: "none", borderRadius: 8 }}
-                message="Select the Salary type that will be displayed after saving."
-                type="info"
-                showIcon
-              />
               <Form.Item
                 layout="vertical"
-                label={<h5> Salary Type</h5>}
-                name={"salarytype"}
+                label={
+                  <h5>
+                    <span style={{ color: "red" }}>*</span> Salary Type{" "}
+                  </h5>
+                }
+                name="salarytype"
               >
-                <div className="job_nature">
-                  {salaryData.map((item) => {
-                    return (
-                      <button
-                        key={item.id}
-                        className={
-                          salaryTypeActiveButton === item.id
-                            ? "experience_required_button_active"
-                            : "experience_required_button"
-                        }
-                        onClick={() => {
-                          setSalaryTypeActiveButton(item.id);
-                        }}
-                      >
-                        {item.id === 1 ? (
-                          <LuLocateFixed />
-                        ) : item.id === 2 ? (
-                          <RiEqualizerLine />
-                        ) : (
-                          <TbContract />
-                        )}{" "}
-                        {item.name}
-                      </button>
-                    );
-                  })}
+                <div>
+                  <Alert
+                    className="alert_message"
+                    banner
+                    message={`Enter ${salaryDuration} Salary`}
+                  />
+                  <div style={{ marginTop: 15, marginBottom: 15 }} className="salary_duration_toggle">
+                    <div className="job_nature">
+                      {["Annual", "Monthly"].map((type) => (
+                        <button
+                          key={type}
+                          type="button"
+                          className={salaryDuration === type ? "job_nature_button_active" : "job_nature_button"}
+                          onClick={() => setSalaryDuration(type)}
+                        >
+                          {type} Salary
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="job_nature">
+                    {salaryData.map((item) => {
+                      return (
+                        <button
+                          key={item.id}
+                          className={
+                            salaryTypeActiveButton === item.id
+                              ? "experience_required_button_active"
+                              : "experience_required_button"
+                          }
+                          onClick={() => {
+                            setSalaryTypeActiveButton(item.id);
+                          }}
+                        >
+                          {item.id === 1 ? (
+                            <LuLocateFixed />
+                          ) : item.id === 2 ? (
+                            <RiEqualizerLine />
+                          ) : (
+                            <TbContract />
+                          )}{" "}
+                          {item.name}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </Form.Item>
 
               {salaryTypeActiveButton === 1 && (
                 <div className="salary_details_inner">
                   <h5>Salary Figure</h5>
-                  <p>The salary on the job page will be shown in years only.</p>
-
+                  <p>
+                    The salary on the job page will be shown in {salaryDuration.toLowerCase()} only.
+                  </p>
                   <div className="job_nature">
                     <Select
                       showSearch
@@ -1565,7 +1606,9 @@ const EditOpportunity = () => {
               {salaryTypeActiveButton === 2 && (
                 <div className="salary_details_inner">
                   <h5>Salary Figure</h5>
-                  <p>The salary on the job page will be shown in years only.</p>
+                  <p>
+                    The salary on the job page will be shown in {salaryDuration.toLowerCase()} only.
+                  </p>
                   <div className="job_nature">
                     <Select
                       showSearch
@@ -1597,7 +1640,6 @@ const EditOpportunity = () => {
                       placeholder="Max"
                       min={0}
                     />
-
                   </div>
                 </div>
               )}
@@ -1898,11 +1940,11 @@ const EditOpportunity = () => {
 
   return (
     <div className="edit_opportunity" style={{ padding: 24 }}>
-      <div style={{ display: "flex", gap: 24 }}>
+      <div style={{ display: "flex", gap: 14 }}>
         {/* Left Panel - Edit Options */}
         <div
           style={{
-            width: "360px",
+            width: "300px",
             flexShrink: 0,
             position: "sticky",
             top: 0,
@@ -1917,9 +1959,9 @@ const EditOpportunity = () => {
           <Title
             className="section-title"
             level={4}
-            style={{ marginBottom: 24 }}
+            style={{ marginBottom: 24, fontSize: "20px", fontWeight: "700" }}
           >
-            Customize Your Post <MdOutlineModeEdit size={18} />
+            Customize Your Post <MdOutlineModeEdit size={18} style={{ verticalAlign: "middle", marginLeft: 4 }} />
           </Title>
           {loading ? (
             <Space direction="vertical" size={16} style={{ width: "100%" }}>
@@ -1929,12 +1971,17 @@ const EditOpportunity = () => {
             </Space>
           ) : (
             <Space direction="vertical" size={16} style={{ width: "100%" }}>
-              {editOptions.map((item) => (
-                <>
+              {editOptions.map((item) => {
+                const isActive = activeSection === item.key && drawerOpen;
+                return (
                   <OptionCard
-                    style={{ padding: "15px 6px" }}
                     key={item.key}
-                    hoverable
+                    style={{
+                      borderColor: isActive ? "#5f2eea" : "#f0f0f0",
+                      background: isActive ? "#5f2eea08" : "#ffffff",
+                      boxShadow: isActive ? "0 8px 24px rgba(95, 46, 234, 0.08)" : "none",
+                    }}
+                    onClick={() => handleEditClick(item.key)}
                   >
                     <div
                       style={{ display: "flex", gap: 16, alignItems: "center" }}
@@ -1942,30 +1989,36 @@ const EditOpportunity = () => {
                       <Avatar
                         size={40}
                         style={{
-                          backgroundColor: `${item.color}20`,
-                          color: item.color,
+                          backgroundColor: isActive ? "#5f2eea15" : `${item.color}20`,
+                          color: isActive ? "#5f2eea" : item.color,
+                          border: `1px solid ${isActive ? "#5f2eea30" : `${item.color}30`}`,
+                          flexShrink: 0
                         }}
                       >
                         {item.icon}
                       </Avatar>
                       <div style={{ flex: 1 }}>
-                        <Text strong style={{ display: "block" }}>
+                        <Text strong style={{ display: "block", color: isActive ? "#5f2eea" : "#121224" }}>
                           {item.title}
                         </Text>
-                        <Text type="secondary" style={{ fontSize: 12 }}>
+                        <Text type="secondary" style={{ fontSize: 12, display: "block", marginTop: 4 }}>
                           {item.description}
                         </Text>
                       </div>
                       <Button
                         type="text"
-                        icon={<EditOutlined style={{ color: item.color }} />}
-                        onClick={() => handleEditClick(item.key)}
-                        style={{ marginLeft: "auto" }}
+                        shape="circle"
+                        icon={<EditOutlined style={{ color: isActive ? "#5f2eea" : item.color }} />}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleEditClick(item.key);
+                        }}
+                        style={{ marginLeft: "auto", background: isActive ? "rgba(95, 46, 234, 0.1)" : "transparent" }}
                       />
                     </div>
                   </OptionCard>
-                </>
-              ))}
+                );
+              })}
             </Space>
           )}
         </div>
@@ -1976,344 +2029,294 @@ const EditOpportunity = () => {
           style={{
             flex: 1,
             overflowY: "auto",
+            overflowX: "hidden",
             maxHeight: "calc(100vh - 48px)",
             paddingRight: 8,
             cursor: "no-drop",
           }}
         >
-          {postDetails.map((job) => (
-            <>
-              {loading ? (
-                <Skeleton active />
-              ) : (
-                <>
-                  <div className="premium-job-card">
-                    <Alert
-                      style={{
-                        marginTop: 0,
-                        marginBottom: 6,
-                        fontSize: 12,
-                        border: "none",
-                        borderRadius: "0 0 8px 8px",
-                        position: "absolute",
-                        top: 0,
-                        left: 15,
-                        padding: "5px 10px",
-                        zIndex: 2,
-                      }}
-                      message="For Display Purposes Only!"
-                      type="info"
-                      showIcon
-                    />
-                    <div className="">
-                      <div className="premium-border"></div>
-                      <div className="premium-indicator">
-                        <span
-                          className={
-                            job.status === "Live"
-                              ? "status-badge"
-                              : job.status === "Expired"
-                                ? "status-badge-red"
-                                : "status-badge"
-                          }
-                        >
-                          {job.status}
-                        </span>
-                      </div>
+          {postDetails.map((job) => {
+            const items = [
+              { key: "1", label: "How do I apply for this job?", children: (<p>To apply, click on the <b>Apply Now</b> button on this page. If the employer has added screening questions, you will be asked to answer them before submitting your application. Once submitted, your profile will be shared directly with the recruiter.</p>) },
+              { key: "2", label: "Do I need to be logged in to apply?", children: (<p>Yes. You must be logged in to apply for any job. Logging in allows recruiters to view your profile, track your application status, and contact you if you are shortlisted.</p>) },
+              { key: "3", label: "Can I apply for the same job more than once?", children: (<p>No. Each candidate can apply only once for a job. If you have already applied, the <b>Apply Now</b> button will be disabled and marked as <b>Applied</b>.</p>) },
+              { key: "4", label: "How can I check if my application was submitted successfully?", children: (<p>Once your application is submitted, you will see an <b>Applied</b> badge on the job page. You can also track all your applications from the <b> My Applications</b> section in your dashboard.</p>) },
+              { key: "5", label: "What does ‘Saved Job’ or ‘Wishlist’ mean?", children: (<p>Saving a job allows you to bookmark it for later review. Saved jobs can be accessed anytime from your <b>Saved Jobs</b> section without having to search again.</p>) },
+              { key: "6", label: "Who can see my application details?", children: (<p>Only the employer who posted the job can view your application details, including your profile information and answers to screening questions. Your data is kept secure and confidential.</p>) },
+              { key: "7", label: "What happens after I apply?", children: (<p>After applying, your profile is reviewed by the recruiter. If shortlisted, they may contact you via email or phone for further steps such as interviews or assessments.</p>) },
+              { key: "8", label: "Can I edit my answers after applying?", children: (<p>No. Once an application is submitted, answers cannot be edited. Please review all your responses carefully before submitting.</p>) },
+              { key: "9", label: "What does ‘Expired’ job status mean?", children: (<p>An <b>Expired</b> status means the application deadline has passed and the job is no longer accepting applications. You can still view the job details but cannot apply.</p>) },
+              { key: "10", label: "Is applying for jobs on CareerFast free?", children: (<p>Yes. Applying for jobs on CareerFast is completely free for candidates. There are no hidden charges for job applications.</p>) },
+            ];
 
-                      <div className="company-logo-wrapper">
-                        <img
-                          src={getImageUrl(job.logo)}
-                          alt="Company Logo"
-                          className="premium-logo"
-                        />
-                      </div>
+            return (
+              <React.Fragment key={job.id}>
+                {loading ? (
+                  <Skeleton active />
+                ) : (
+                  <main className="njd-page-wrapper" style={{ padding: 0, background: "transparent", minHeight: "auto" }}>
+                    <div className="njd-container" style={{ width: "100%", maxWidth: "100%", padding: 0 }}>
+                      <Row gutter={[24, 24]}>
+                        {/* Left Column */}
+                        <Col lg={17} md={24}>
+                          <Alert
+                            style={{
+                              marginBottom: 16,
+                              fontSize: 12,
+                              border: "none",
+                              borderRadius: 8
+                            }}
+                            message="For Display Purposes Only!"
+                            type="info"
+                            showIcon
+                          />
 
-                      <div className="job-content">
-                        <h2 className="premium-job-title">{job.title}</h2>
+                          {/* Header Card */}
+                          <div className="njd-header-card">
+                            <h1 className="njd-job-title">{job.title}</h1>
+                            <a href="#" onClick={(e) => e.preventDefault()} className="njd-company-link">
+                              {job.company}
+                            </a>
 
-                        <div className="job-meta-item">
-                          <FaRegBuilding className="meta-icon premium-icon" />
-                          <span className="meta-text">{job.company}</span>
-                          <span className="verified-badge">Verified</span>
-                        </div>
-
-                        <div className="job-meta-item">
-                          <FaMapMarkerAlt className="meta-icon premium-icon" />
-                          <span className="meta-text">{job.location}</span>
-                        </div>
-
-                        <div className="job-meta-item">
-                          <FaRegCalendarAlt className="meta-icon premium-icon" />
-                          <span className="meta-text">
-                            Updated On: {job.created_date}
-                          </span>
-                        </div>
-
-                        <div className="job-tags">
-                          <span className="tag">{job.type}</span>
-                          <span className="tag">{job.working_days}</span>
-                          <span className="tag">
-                            {job.currency_symbol}
-                            {job.salary}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="side_job_details">
-                      <div className="side_job_actions">
-                        <div
-                          style={{
-                            display: "flex",
-                            justifyContent: "center",
-                          }}
-                        >
-                          {isApplied[job.id] === true ? (
-                            <div className="side_job_applied_badge">
-                              <FaCheckCircle /> Applied
+                            <div className="njd-header-stats">
+                              <div className="njd-stat-item">
+                                <MdOutlineWorkOutline className="njd-stat-icon" />
+                                <span>{job.eligibility || "0-2 years"}</span>
+                              </div>
+                              <div className="njd-stat-sep"></div>
+                              <div className="njd-stat-item">
+                                <span>{job.salary || "Not Disclosed"}</span>
+                              </div>
+                              <div className="njd-stat-sep"></div>
+                              <div className="njd-stat-item">
+                                <FaMapMarkerAlt className="njd-stat-icon" />
+                                <span>{job.location}</span>
+                              </div>
                             </div>
-                          ) : (
-                            <button
-                              disabled
-                              className={"side_job_apply_button disabled"}
-                            >
-                              Apply Now
-                            </button>
-                          )}
-                        </div>
-                      </div>
 
-                      <div className="side_job_eligibility">
-                        <h4 className="side_job_eligibility_title">
-                          Eligibility
-                        </h4>
-                        <div className="side_job_eligibility_details">
-                          <span className="side_job_eligibility_item">
-                            <MdOutlineSchool />
-                            {job.level}
-                          </span>
-                          <span className="side_job_eligibility_item">
-                            <MdOutlineWorkOutline />
-                            {job.eligibility}
-                          </span>
-                          <span className="side_job_eligibility_item">
-                            <FaTransgender />{" "}
-                            {job.diversity_hiring.map(
-                              (diversity_hiring, index) => (
-                                <span key={index}>
-                                  {diversity_hiring}
-                                  {index < job.diversity_hiring.length - 1 &&
-                                    ", "}
+                            <div className="njd-header-footer">
+                              <div className="njd-post-details">
+                                <span>Posted: <strong>{job.daysLeft === "Expired" ? "Expired" : "Few days ago"}</strong></span>
+                                <span>Openings: <strong>{job.openings || 1}</strong></span>
+                                <span>Applicants: <strong>{job.applicants_count || 0}</strong></span>
+                              </div>
+                              <div className="njd-action-btns">
+                                <button className="njd-apply-btn" disabled>
+                                  Apply
+                                </button>
+                                <button className="njd-save-btn" disabled style={{ background: "#fff" }}>
+                                  <FaRegHeart /> Save
+                                </button>
+                                <button className="njd-save-btn" disabled style={{ background: "#fff" }}>
+                                  <IoIosShareAlt />
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Stats Card */}
+                          <div className="njd-main-card" style={{ padding: "20px 24px", marginBottom: 24 }}>
+                            <Row style={{ alignItems: "center" }} gutter={[16, 16]}>
+                              <Col lg={8} xs={24} sm={12}>
+                                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                                  <Avatar
+                                    icon={<UserOutlined />}
+                                    style={{
+                                      backgroundColor: "#fde3cf",
+                                      color: "#f56a00",
+                                    }}
+                                  />
+                                  <div>
+                                    <Text type="secondary" style={{ fontSize: 13, display: "block", lineHeight: 1.2 }}>Applications</Text>
+                                    <Title level={4} style={{ margin: 0, fontWeight: 700 }}>
+                                      {job.applicants_count || 0}
+                                    </Title>
+                                  </div>
+                                </div>
+                              </Col>
+                              <Col lg={8} xs={24} sm={12}>
+                                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                                  <Avatar
+                                    icon={<EyeOutlined />}
+                                    style={{
+                                      backgroundColor: "#d6e4ff",
+                                      color: "#1d39c4",
+                                    }}
+                                  />
+                                  <div>
+                                    <Text type="secondary" style={{ fontSize: 13, display: "block", lineHeight: 1.2 }}>Impressions</Text>
+                                    <Title level={4} style={{ margin: 0, fontWeight: 700 }}>
+                                      18,609
+                                    </Title>
+                                  </div>
+                                </div>
+                              </Col>
+                              <Col lg={8} xs={24} sm={12}>
+                                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                                  <Avatar
+                                    icon={<AreaChartOutlined />}
+                                    style={{
+                                      backgroundColor: "rgb(234 255 212)",
+                                      color: "#52c41a",
+                                    }}
+                                  />
+                                  <div>
+                                    <Text type="secondary" style={{ fontSize: 13, display: "block", lineHeight: 1.2 }}>Reach</Text>
+                                    <Title level={4} style={{ margin: 0, fontWeight: 700 }}>
+                                      18,609
+                                    </Title>
+                                  </div>
+                                </div>
+                              </Col>
+                            </Row>
+                          </div>
+
+                          {/* Job Description Card */}
+                          <div className="njd-main-card">
+                            <h2 className="njd-section-title">Job description</h2>
+                            <h6 style={{ fontSize: "14px", fontWeight: 600, color: "#474d6a", marginBottom: "12px" }}>
+                              {job.company} is hiring for the role of {job.title}!
+                            </h6>
+                            <div
+                              className="njd-jd-text"
+                              dangerouslySetInnerHTML={{
+                                __html: job.job_description,
+                              }}
+                            />
+
+                            <div className="njd-role-details" style={{ marginTop: "24px" }}>
+                              <div className="njd-role-item">
+                                <span className="njd-role-label">Role:</span>
+                                <span className="njd-role-value">{job.title}</span>
+                              </div>
+                              <div className="njd-role-item">
+                                <span className="njd-role-label">Employment Type:</span>
+                                <span className="njd-role-value">{job.type}, Permanent</span>
+                              </div>
+                              <div className="njd-role-item">
+                                <span className="njd-role-label">Job Category:</span>
+                                <span className="njd-role-value">
+                                  {Array.isArray(job.job_category)
+                                    ? job.job_category.join(", ")
+                                    : job.job_category || "Other"}
                                 </span>
-                              )
+                              </div>
+                              <div className="njd-role-item">
+                                <span className="njd-role-label">Openings:</span>
+                                <span className="njd-role-value">{job.openings || 1}</span>
+                              </div>
+                              <div className="njd-role-item">
+                                <span className="njd-role-label">Working Days:</span>
+                                <span className="njd-role-value">{job.working_days}</span>
+                              </div>
+                              <div className="njd-role-item">
+                                <span className="njd-role-label">Workplace Location:</span>
+                                <span className="njd-role-value">{job.location}</span>
+                              </div>
+                            </div>
+
+                            <div className="njd-education" style={{ marginTop: "24px" }}>
+                              <h3 className="njd-section-title">Education</h3>
+                              <div className="njd-role-item">
+                                <span className="njd-role-label">UG:</span>
+                                <span className="njd-role-value">Any Graduate</span>
+                              </div>
+                            </div>
+
+                            {job.skills && job.skills.length > 0 && (
+                              <div className="njd-key-skills" style={{ marginTop: "30px" }}>
+                                <h3 className="njd-section-title">Key Skills</h3>
+                                <div className="njd-skills-container">
+                                  {job.skills.map((skill, index) => (
+                                    <span key={index} className="njd-skill-tag">
+                                      {String(skill).trim()}
+                                    </span>
+                                  ))}
+                                </div>
+                              </div>
                             )}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <StatsCard
-                    className="edit_oppor_details"
-                    style={{ marginTop: 24 }}
-                  >
-                    <Row style={{ alignItems: "baseline" }} gutter={16}>
-                      <Col lg={8} xs={24} sm={12}>
-                        <div
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            gap: 12,
-                          }}
-                        >
-                          <Avatar
-                            icon={<UserOutlined />}
-                            style={{
-                              backgroundColor: "#fde3cf",
-                              color: "#f56a00",
-                            }}
-                          />
-                          <div>
-                            <Text type="secondary">Applications</Text>
-                            <Title level={4} style={{ margin: 0 }}>
-                              481
-                            </Title>
                           </div>
-                        </div>
-                      </Col>
-                      <Col lg={8} xs={24} sm={12}>
-                        <div
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            gap: 12,
-                          }}
-                        >
-                          <Avatar
-                            icon={<EyeOutlined />}
-                            style={{
-                              backgroundColor: "#d6e4ff",
-                              color: "#1d39c4",
-                            }}
-                          />
-                          <div>
-                            <Text type="secondary">Impressions</Text>
-                            <Title level={4} style={{ margin: 0 }}>
-                              18,609
-                            </Title>
+
+                          {/* FAQs Section */}
+                          <div className="njd-main-card" style={{ marginTop: 24 }}>
+                            <h2 className="njd-section-title">FAQs & Discussions</h2>
+                            <Collapse
+                              items={items}
+                              expandIconPosition="end"
+                              bordered={false}
+                              style={{ background: "transparent" }}
+                              expandIcon={({ isActive }) =>
+                                isActive ? (
+                                  <MinusCircleFilled style={{ color: "#5f2eea", fontSize: "18px" }} />
+                                ) : (
+                                  <PlusCircleFilled style={{ color: "#5f2eea", fontSize: "18px" }} />
+                                )
+                              }
+                            />
                           </div>
-                        </div>
-                      </Col>
+                        </Col>
 
-                      <Col lg={8} xs={24} sm={12}>
-                        <div
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            gap: 12,
-                          }}
-                        >
-                          <Avatar
-                            icon={<AreaChartOutlined />}
-                            style={{
-                              backgroundColor: "rgb(234 255 212)",
-                              color: "#52c41a",
-                            }}
-                          />
-                          <div>
-                            <Text type="secondary">Reach</Text>
-                            <Title level={4} style={{ margin: 0 }}>
-                              18,609
-                            </Title>
-                          </div>
-                        </div>
-                      </Col>
-                    </Row>
-                  </StatsCard>
-
-                  <StatsCard className="section-card job-description">
-                    <h2 className="section-title">Job Description</h2>
-                    <h6>
-                      {job.company} is hiring for the role of {job.title}!
-                    </h6>
-                    <div
-                      className="job-description-content"
-                      dangerouslySetInnerHTML={{
-                        __html: job.job_description,
-                      }}
-                    />
-                  </StatsCard>
-
-                  <StatsCard className="section-card">
-                    <h2 className="section-title">Additional Information</h2>
-
-                    <div className="info-card">
-                      <div className="info-card-content">
-                        <h4>Skills Required</h4>
-                        <p>
-                          {job.skills.map((skill, index) => (
-                            <span key={index} className="premium-skill">
-                              {skill}
-                              {index < job.skills.length - 1 && (
-                                <span className="skill-separator"> | </span>
+                        {/* Right Column */}
+                        <Col lg={7} md={24}>
+                          <div className="njd-sidebar-sticky" style={{ top: 0 }}>
+                            <div className="njd-sidebar-card">
+                              <h3 className="njd-sidebar-title">About Company</h3>
+                              {job?.logo && (
+                                <img
+                                  src={getImageUrl(job.logo)}
+                                  alt={job.company}
+                                  className="njd-sidebar-logo"
+                                />
                               )}
-                            </span>
-                          ))}
-                        </p>
-                      </div>
+                              <div className="njd-company-name">{job?.company}</div>
+                              <div className="njd-company-desc">
+                                {job?.company} is a global leader in digital transformation, providing a range of services from consulting to technology solutions.
+                              </div>
+                              <a href="#" onClick={(e) => e.preventDefault()} style={{ color: "#5f2eea", fontWeight: "600", fontSize: "13px" }}>
+                                Company Info
+                              </a>
+                            </div>
 
-                      <img
-                        className="info-card-image"
-                        src={getImageUrl(additional1)}
-                        alt="Location"
-                      />
+                            <div className="njd-sidebar-card" style={{ background: "#fdfaff" }}>
+                              <h3 className="njd-sidebar-title">Job Benefits</h3>
+                              <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+                                {job.benefits && job.benefits.length > 0 ? (
+                                  job.benefits.map((benefit, index) => (
+                                    <div key={index} className="njd-stat-item" style={{ fontSize: "14px" }}>
+                                      <FaCheckCircle style={{ color: "#52c41a" }} /> {benefit}
+                                    </div>
+                                  ))
+                                ) : (
+                                  <>
+                                    <div className="njd-stat-item" style={{ fontSize: "14px" }}>
+                                      <FaCheckCircle style={{ color: "#52c41a" }} /> Insurance
+                                    </div>
+                                    <div className="njd-stat-item" style={{ fontSize: "14px" }}>
+                                      <FaCheckCircle style={{ color: "#52c41a" }} /> Work From Home
+                                    </div>
+                                    <div className="njd-stat-item" style={{ fontSize: "14px" }}>
+                                      <FaCheckCircle style={{ color: "#52c41a" }} /> Transport
+                                    </div>
+                                  </>
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="njd-sidebar-card">
+                              <h3 className="njd-sidebar-title">Beware of Impostors!</h3>
+                              <div className="njd-company-desc">
+                                Careerfast does not charge any money for job applications. If someone asks for money, it is likely a scam.
+                              </div>
+                            </div>
+                          </div>
+                        </Col>
+                      </Row>
                     </div>
-
-                    <div className="info-card">
-                      <div className="info-card-content">
-                        <h4>Job Openings</h4>
-                        <p>{job.openings}</p>
-                      </div>
-                      <img
-                        className="info-card-image"
-                        src={getImageUrl(additional2)}
-                        alt="Experience"
-                      />
-                    </div>
-
-                    <div className="info-card">
-                      <div className="info-card-content">
-                        <h4>Job Benefits</h4>
-                        <p>
-                          {(job.benefits || []).map((benefit, index, arr) => (
-                            <span key={index} className="premium-skill">
-                              {benefit}
-                              {index < arr.length - 1 && (
-                                <span className="separator"> | </span>
-                              )}
-                            </span>
-                          ))}
-                        </p>
-                      </div>
-
-                      <img
-                        className="info-card-image"
-                        src={getImageUrl(additional3)}
-                        alt="Salary"
-                      />
-                    </div>
-
-                    <div className="info-card">
-                      <div className="info-card-content">
-                        <h4>Job Catergory</h4>
-                        <p>{job.job_category}</p>
-                      </div>
-                      <img
-                        className="info-card-image"
-                        src={getImageUrl(additional4)}
-                        alt="Work Details"
-                      />
-                    </div>
-
-                    <div className="info-card">
-                      <div className="info-card-content">
-                        <h4>Work Schedule</h4>
-                        <p>
-                          <b>Working Days</b>: {job.working_days}
-                        </p>
-                      </div>
-                      <img
-                        className="info-card-image"
-                        src={getImageUrl(additional5)}
-                        alt="Work Details"
-                      />
-                    </div>
-
-                    <div className="info-card">
-                      <div className="info-card-content">
-                        <h4>Job Type / Nature</h4>
-                        <p>
-                          <b>Job Type</b>: {job.location}
-                        </p>
-                        <p>
-                          <b>Job Nature</b>: {job.type}
-                        </p>
-                      </div>
-                      <img
-                        className="info-card-image"
-                        src={getImageUrl(additional6)}
-                        alt="Work Details"
-                      />
-                    </div>
-                  </StatsCard>
-                </>
-              )}
-            </>
-          ))}
+                  </main>
+                )}
+              </React.Fragment>
+            );
+          })}
         </div>
       </div>
 
@@ -2340,7 +2343,13 @@ const EditOpportunity = () => {
           </Space>
         }
       >
-        {drawerLoading ? <Skeleton active /> : <>{renderDrawerContent()}</>}
+        {drawerLoading ? (
+          <Skeleton active />
+        ) : (
+          <Form layout="vertical">
+            {renderDrawerContent()}
+          </Form>
+        )}
       </Drawer>
     </div>
   );

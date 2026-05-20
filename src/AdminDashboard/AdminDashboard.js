@@ -36,6 +36,7 @@ import {
   YAxis,
   Bar,
   LabelList,
+  Tooltip as ChartTooltip,
 } from "recharts";
 import {
   MenuFoldOutlined,
@@ -57,7 +58,9 @@ import {
   TrophyOutlined,
   SwapOutlined,
   TagsOutlined,
+  DownloadOutlined,
 } from "@ant-design/icons";
+import "../css/AllRegisteredCandidates.css";
 import {
   Avatar,
   Badge,
@@ -115,6 +118,7 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(false);
   const [drawerLoading, setDrawerLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("1");
+  const [drawerActiveTab, setDrawerActiveTab] = useState("overview");
   const [selectedUser, setSelectedUser] = useState(null);
   const navigate = useNavigate();
   const [postDetails, setPostDetails] = useState([]);
@@ -330,37 +334,37 @@ export default function AdminDashboard() {
   const userMenuItems = [
 
 
-        {
-          key: "1",
-          label: (
-            <div onClick={() => navigate("/admin-profile")}>
-              <IoPersonCircleOutline size={16} style={{ marginRight: 8 }} />
-              Profile
-            </div>
-          ),
-        },
-        {
-          key: "2",
-          label: (
-            <div onClick={() => navigate("/settings")}>
-              <IoSettingsSharp size={16} style={{ marginRight: 8 }} />
-              Settings
-            </div>
-          ),
-        },
-        {
-          type: "divider",
-        },
-        {
-          key: "3",
-          label: (
-            <div onClick={handleLogout}>
-              <IoLogOutOutline size={16} style={{ marginRight: 8 }} />
-              Logout
-            </div>
-          ),
-          danger: true,
-        },
+    {
+      key: "1",
+      label: (
+        <div onClick={() => navigate("/admin-profile")}>
+          <IoPersonCircleOutline size={16} style={{ marginRight: 8 }} />
+          Profile
+        </div>
+      ),
+    },
+    {
+      key: "2",
+      label: (
+        <div onClick={() => navigate("/settings")}>
+          <IoSettingsSharp size={16} style={{ marginRight: 8 }} />
+          Settings
+        </div>
+      ),
+    },
+    {
+      type: "divider",
+    },
+    {
+      key: "3",
+      label: (
+        <div onClick={handleLogout}>
+          <IoLogOutOutline size={16} style={{ marginRight: 8 }} />
+          Logout
+        </div>
+      ),
+      danger: true,
+    },
   ];
 
 
@@ -573,7 +577,7 @@ export default function AdminDashboard() {
       >
         <Header
           style={{
-            padding: "0 24px",
+            padding: "10px 24px",
             background: "#fff",
             display: "flex",
             alignItems: "center",
@@ -582,6 +586,7 @@ export default function AdminDashboard() {
             position: "sticky",
             top: 0,
             zIndex: 10,
+            height: "73px",
           }}
         >
           <div style={{ display: "flex", alignItems: "center" }}>
@@ -597,21 +602,37 @@ export default function AdminDashboard() {
             />
           </div>
 
-          <Space size="large">
-            <Badge count={12} size="small" color={colorPrimary}>
+          <Space size="middle">
+            <Badge count={12} size="small" color={colorPrimary} offset={[-3, 3]}>
               <Button
                 type="text"
-                icon={<BellOutlined style={{ fontSize: 20 }} />}
+                icon={<BellOutlined style={{ fontSize: 20, color: "var(--text-muted)" }} />}
                 shape="circle"
-                style={{ width: 35, height: 35 }}
+                style={{
+                  width: 40,
+                  height: 40,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  background: "#f8fafc",
+                  border: "1px solid var(--border)",
+                }}
               />
             </Badge>
-            <Badge count={12} size="small" color="#52c41a">
+            <Badge count={12} size="small" color="#10b981" offset={[-3, 3]}>
               <Button
                 type="text"
-                icon={<MailOutlined style={{ fontSize: 20 }} />}
+                icon={<MailOutlined style={{ fontSize: 20, color: "var(--text-muted)" }} />}
                 shape="circle"
-                style={{ width: 35, height: 35 }}
+                style={{
+                  width: 40,
+                  height: 40,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  background: "#f8fafc",
+                  border: "1px solid var(--border)",
+                }}
               />
             </Badge>
 
@@ -622,16 +643,12 @@ export default function AdminDashboard() {
                   src={getImageUrl(profileImage)}
                   style={{ marginRight: 8 }}
                 />
-                {!collapsed && (
-                  <>
-                    <Text strong style={{ color: "var(--text-main)", fontSize: 14 }}>
-                      {fname} {lname}
-                    </Text>
-                    <FaChevronDown
-                      style={{ marginLeft: 8, fontSize: 12, color: "var(--text-muted)" }}
-                    />
-                  </>
-                )}
+                <Text strong style={{ color: "var(--text-main)", fontSize: 14 }}>
+                  {fname} {lname}
+                </Text>
+                <FaChevronDown
+                  style={{ marginLeft: 8, fontSize: 12, color: "var(--text-muted)" }}
+                />
               </div>
             </Dropdown>
           </Space>
@@ -640,7 +657,7 @@ export default function AdminDashboard() {
           <Content
             style={{
               margin: "24px 16px",
-              padding: "24px 34px",
+              padding: "14px 15px",
               minHeight: 280,
               background: "transparent",
             }}
@@ -651,7 +668,7 @@ export default function AdminDashboard() {
                   marginBottom: 24,
                 }}
               >
-                <Title level={2} style={{ margin: 0, fontWeight: 700, color: "var(--text-main)" }}>
+                <Title level={2} style={{ margin: 0, fontWeight: 600, color: "var(--text-main)" }}>
                   Hello {fname} {lname}! 👋
                 </Title>
                 <Text type="secondary" style={{ fontSize: 14, display: "block", marginTop: 4 }}>
@@ -717,7 +734,7 @@ export default function AdminDashboard() {
                               value={totalAppliedCandidates}
                               valueStyle={{
                                 color: "var(--text-main)",
-                                fontWeight: 700,
+                                fontWeight: 500,
                                 fontSize: 28,
                               }}
                             />
@@ -753,7 +770,7 @@ export default function AdminDashboard() {
                       onClick={() => {
                         localStorage.setItem("activeAdminTab", "listing");
                         localStorage.setItem("listingOrder", "topBottom");
-                        navigate("/admin-profile");
+                        navigate("/admin-profile/mainprofile");
                       }}
                       hoverable
                       className="metric-card metric-card-active"
@@ -798,7 +815,7 @@ export default function AdminDashboard() {
                               value={recentJobs.length}
                               valueStyle={{
                                 color: "var(--text-main)",
-                                fontWeight: 700,
+                                fontWeight: 500,
                                 fontSize: 28,
                               }}
                             />
@@ -874,7 +891,7 @@ export default function AdminDashboard() {
                               value={156}
                               valueStyle={{
                                 color: "var(--text-main)",
-                                fontWeight: 700,
+                                fontWeight: 500,
                                 fontSize: 28,
                               }}
                             />
@@ -955,7 +972,7 @@ export default function AdminDashboard() {
                               value={expiredJobs.length}
                               valueStyle={{
                                 color: "var(--text-main)",
-                                fontWeight: 700,
+                                fontWeight: 500,
                                 fontSize: 28,
                               }}
                             />
@@ -989,7 +1006,7 @@ export default function AdminDashboard() {
                               Applied Candidates
                             </span>
                             {allAppliedUsers.length > 0 && (
-                              <Tag color="blue" style={{ borderRadius: 12, fontWeight: 600, padding: "2px 10px" }}>
+                              <Tag color="blue" style={{ borderRadius: 12, fontWeight: 500, padding: "2px 10px" }}>
                                 {allAppliedUsers.length} Candidates
                               </Tag>
                             )}
@@ -1003,8 +1020,8 @@ export default function AdminDashboard() {
                         }}
                         styles={{
                           header: {
-                          border: "none",
-                          padding: "20px 24px 8px",
+                            border: "none",
+                            padding: "20px 24px 8px",
                           }
                         }}
                       >
@@ -1061,481 +1078,312 @@ export default function AdminDashboard() {
                                     <Drawer
                                       className="userDetails_drawer"
                                       closable
-                                      width={900}
+                                      width={window.innerWidth < 992 ? "100%" : 850}
+                                      zIndex={99999}
                                       title={
-                                        <div className="drawer-title">
+                                        <Space size={12}>
                                           <Avatar
                                             size={36}
-                                            src={getImageUrl(selectedUser.profile_image)}
+                                            src={getImageUrl(selectedUser?.profile_image)}
                                             style={{
-                                              border: "2px solid #6a5cff",
+                                              marginLeft: "20px",
+                                              border: "2px solid #6366f1",
+                                              background: selectedUser?.role_name === "RECRUITER" ? "#10b981" : "#6366f1"
                                             }}
                                           />
-                                          <span>User Profile</span>
-                                        </div>
+                                          <span style={{ fontWeight: 600, color: "#0f172a", fontSize: 16 }}>
+                                            {selectedUser?.role_name === "RECRUITER" ? "Employer Profile" : "Candidate Profile"}
+                                          </span>
+                                        </Space>
                                       }
                                       placement="right"
                                       open={open}
                                       loading={drawerLoading}
                                       onClose={() => setOpen(false)}
                                     >
-                                      <div className="drawer-body">
-                                        {/* LEFT PROFILE */}
-                                        <div className="profile-left">
-                                          <div className="avatar-container">
+                                      {selectedUser && (
+                                        <div style={{ position: "relative" }}>
+                                          {/* Banner Area */}
+                                          <div className="drawer-banner-container" />
+
+                                          {/* Avatar & Summary section */}
+                                          <div className="drawer-profile-summary">
                                             <Avatar
-                                              size={100}
+                                              size={110}
                                               src={getImageUrl(selectedUser.profile_image)}
+                                              className="drawer-avatar-glow"
+                                              icon={<UserOutlined />}
                                             />
-                                            <div className="status-indicator"></div>
-                                          </div>
-                                          <div className="name">
-                                            {selectedUser.first_name}{" "}
-                                            {selectedUser.last_name}
-                                          </div>
-                                          <div className="role">
-                                            {selectedUser.role_name}
-                                          </div>
-                                          <div
-                                            style={{ display: "flex", gap: 10 }}
-                                          >
-                                            <div className="location">
-                                              <EnvironmentOutlined />
-                                              <span>
-                                                {selectedUser.location}
-                                              </span>
+                                            <div className="drawer-full-name">
+                                              {selectedUser.first_name} {selectedUser.last_name}
+                                            </div>
+                                            <div className="drawer-user-role">
+                                              {selectedUser.role_name === "RECRUITER"
+                                                ? `Recruiter at ${selectedUser.organization || "Independent"}`
+                                                : (selectedUser.user_type || "Candidate")}
+                                            </div>
+                                            <div className="drawer-location-badge">
+                                              <EnvironmentOutlined style={{ color: "#ef4444" }} />
+                                              <span>{selectedUser.location || "Location not provided"}</span>
                                             </div>
 
-                                            <div className="verification-badge">
-                                              {selectedUser.is_email_verified ? (
-                                                <Tag
-                                                  icon={
-                                                    <CheckCircleOutlined
-                                                      style={{
-                                                        color: "#52c41a",
-                                                      }}
-                                                    />
-                                                  }
-                                                  color="success"
-                                                >
-                                                  Verified
-                                                </Tag>
-                                              ) : (
-                                                <Tag
-                                                  icon={
-                                                    <ExclamationCircleOutlined />
-                                                  }
-                                                  color="error"
-                                                >
-                                                  Unverified
-                                                </Tag>
-                                              )}
-                                            </div>
-                                          </div>
-                                          {selectedUser.social_links && (
-                                            <div className="social-links">
-                                              <div className="social-icons">
+                                            {/* Social Connect Link icons */}
+                                            {selectedUser.social_links && (
+                                              <div className="social-glow-icons">
                                                 {[
-                                                  "linkedin",
-                                                  "facebook",
-                                                  "instagram",
-                                                  "behance",
-                                                  "twitter",
-                                                  "dribble",
-                                                ].map((key) => {
-                                                  const value =
-                                                    selectedUser.social_links[
-                                                    key
-                                                    ];
+                                                  { key: "linkedin", icon: <LinkedinOutlined /> },
+                                                  { key: "facebook", icon: <FaFacebook /> },
+                                                  { key: "instagram", icon: <FaInstagram /> },
+                                                  { key: "behance", icon: <FaBehance /> },
+                                                  { key: "twitter", icon: <FaTwitter /> },
+                                                  { key: "dribble", icon: <FaDribbble /> },
+                                                ].map(({ key, icon }) => {
+                                                  const value = selectedUser.social_links[key];
                                                   return (
                                                     <a
                                                       key={key}
                                                       href={value || "#"}
                                                       target="_blank"
                                                       rel="noreferrer"
-                                                      className={`social-icon ${key}`}
+                                                      className={`social-glow-btn ${key}`}
                                                       style={{
-                                                        opacity: value
-                                                          ? 1
-                                                          : 0.3,
-                                                        pointerEvents: value
-                                                          ? "auto"
-                                                          : "none",
+                                                        opacity: value ? 1 : 0.25,
+                                                        pointerEvents: value ? "auto" : "none",
                                                       }}
                                                     >
-                                                      {key === "linkedin" && (
-                                                        <LinkedinOutlined />
-                                                      )}
-                                                      {key === "facebook" && (
-                                                        <FaFacebook />
-                                                      )}
-                                                      {key === "instagram" && (
-                                                        <FaInstagram />
-                                                      )}
-                                                      {key === "behance" && (
-                                                        <FaBehance />
-                                                      )}
-                                                      {key === "twitter" && (
-                                                        <FaTwitter />
-                                                      )}
-                                                      {key === "dribble" && (
-                                                        <FaDribbble />
-                                                      )}
+                                                      {icon}
                                                     </a>
                                                   );
                                                 })}
                                               </div>
-                                            </div>
-                                          )}
-                                        </div>
-
-                                        {/* RIGHT DETAILS */}
-                                        <div className="user-details-cards">
-                                          <Card
-                                            title="Basic Information"
-                                            className="info-card"
-                                          >
-                                            <div className="info-grid">
-                                              <div className="info-item">
-                                                <div className="info-icon">
-                                                  <MailOutlined />
-                                                </div>
-                                                <div className="info-content">
-                                                  <div className="info-label">
-                                                    Email
-                                                  </div>
-                                                  <div className="info-value">
-                                                    {selectedUser.email}
-                                                  </div>
-                                                </div>
-                                              </div>
-
-                                              <div className="info-item">
-                                                <div className="info-icon">
-                                                  <PhoneOutlined />
-                                                </div>
-                                                <div className="info-content">
-                                                  <div className="info-label">
-                                                    Phone
-                                                  </div>
-                                                  <div className="info-value">
-                                                    {selectedUser.phone || (
-                                                      <span className="na-text">
-                                                        N/A
-                                                      </span>
-                                                    )}
-                                                  </div>
-                                                </div>
-                                              </div>
-
-                                              <div className="info-item">
-                                                <div className="info-icon">
-                                                  <UserOutlined />
-                                                </div>
-                                                <div className="info-content">
-                                                  <div className="info-label">
-                                                    Gender
-                                                  </div>
-                                                  <div className="info-value">
-                                                    {selectedUser.gender || (
-                                                      <span className="na-text">
-                                                        N/A
-                                                      </span>
-                                                    )}
-                                                  </div>
-                                                </div>
-                                              </div>
-
-                                              <div className="info-item">
-                                                <div className="info-icon">
-                                                  <CalendarOutlined />
-                                                </div>
-                                                <div className="info-content">
-                                                  <div className="info-label">
-                                                    Start Year
-                                                  </div>
-                                                  <div className="info-value">
-                                                    {selectedUser.start_year || (
-                                                      <span className="na-text">
-                                                        N/A
-                                                      </span>
-                                                    )}
-                                                  </div>
-                                                </div>
-                                              </div>
-                                            </div>
-                                          </Card>
-
-                                          <Card
-                                            title="Professional Information"
-                                            className="info-card"
-                                          >
-                                            <div className="info-grid">
-                                              <div className="info-item">
-                                                <div className="info-icon">
-                                                  <BankOutlined />
-                                                </div>
-                                                <div className="info-content">
-                                                  <div className="info-label">
-                                                    Organization
-                                                  </div>
-                                                  <div className="info-value">
-                                                    {selectedUser.organization || (
-                                                      <span className="na-text">
-                                                        N/A
-                                                      </span>
-                                                    )}
-                                                  </div>
-                                                </div>
-                                              </div>
-
-                                              <div className="info-item">
-                                                <div className="info-icon">
-                                                  <ApartmentOutlined />
-                                                </div>
-                                                <div className="info-content">
-                                                  <div className="info-label">
-                                                    Org Type
-                                                  </div>
-                                                  <div className="info-value">
-                                                    {selectedUser.organization_type || (
-                                                      <span className="na-text">
-                                                        N/A
-                                                      </span>
-                                                    )}
-                                                  </div>
-                                                </div>
-                                              </div>
-
-                                              <div className="info-item">
-                                                <div className="info-icon">
-                                                  <ExperimentOutlined />
-                                                </div>
-                                                <div className="info-content">
-                                                  <div className="info-label">
-                                                    Experience
-                                                  </div>
-                                                  <div className="info-value">
-                                                    {selectedUser.experince_type || (
-                                                      <span className="na-text">
-                                                        N/A
-                                                      </span>
-                                                    )}
-                                                  </div>
-                                                </div>
-                                              </div>
-
-                                              <div className="info-item">
-                                                <div className="info-icon">
-                                                  <FieldTimeOutlined />
-                                                </div>
-                                                <div className="info-content">
-                                                  <div className="info-label">
-                                                    Experience Duration
-                                                  </div>
-                                                  <div className="info-value">
-                                                    {selectedUser.total_years ||
-                                                      selectedUser.total_months ? (
-                                                      <>
-                                                        {selectedUser.total_years ||
-                                                          0}{" "}
-                                                        {selectedUser.total_months
-                                                          ? ` ${selectedUser.total_months}`
-                                                          : ""}
-                                                      </>
-                                                    ) : (
-                                                      <span className="na-text">
-                                                        N/A
-                                                      </span>
-                                                    )}
-                                                  </div>
-                                                </div>
-                                              </div>
-                                            </div>
-                                          </Card>
-
-                                          <Card
-                                            title="Education"
-                                            className="info-card"
-                                          >
-                                            {selectedUser.education &&
-                                              selectedUser.education.length >
-                                              0 ? (
-                                              <div className="info-grid">
-                                                <div className="info-item">
-                                                  <div className="info-icon">
-                                                    <FileTextOutlined />
-                                                  </div>
-                                                  <div className="info-content">
-                                                    <div className="info-label">
-                                                      Course & College
-                                                    </div>
-                                                    <div className="info-value">
-                                                      {`${selectedUser.education[0].course} at ${selectedUser.education[0].college}`}
-                                                    </div>
-                                                  </div>
-                                                </div>
-
-                                                <div className="info-item">
-                                                  <div className="info-icon">
-                                                    <TagsOutlined />
-                                                  </div>
-                                                  <div className="info-content">
-                                                    <div className="info-label">
-                                                      Specialization
-                                                    </div>
-                                                    <div className="info-value">
-                                                      {selectedUser.education[0]
-                                                        .specialization ||
-                                                        "N/A"}
-                                                    </div>
-                                                  </div>
-                                                </div>
-
-                                                <div className="info-item">
-                                                  <div className="info-icon">
-                                                    <CalendarOutlined />
-                                                  </div>
-                                                  <div className="info-content">
-                                                    <div className="info-label">
-                                                      Duration
-                                                    </div>
-                                                    <div className="info-value">
-                                                      {`${selectedUser.education[0].start_date} - ${selectedUser.education[0].end_date}`}
-                                                    </div>
-                                                  </div>
-                                                </div>
-
-                                                <div className="info-item">
-                                                  <div className="info-icon">
-                                                    <CalendarOutlined />
-                                                  </div>
-                                                  <div className="info-content">
-                                                    <div className="info-label">
-                                                      CGPA / Percentage
-                                                    </div>
-                                                    <div className="info-value">
-                                                      {`CGPA: ${selectedUser.education[0].cgpa}, Percentage: ${selectedUser.education[0].percentage}`}
-                                                    </div>
-                                                  </div>
-                                                </div>
-
-                                                <div className="info-item">
-                                                  <div className="info-icon">
-                                                    <TrophyOutlined />
-                                                  </div>
-                                                  <div className="info-content">
-                                                    <div className="info-label">
-                                                      Qualification
-                                                    </div>
-                                                    <div className="info-value">
-                                                      {
-                                                        selectedUser
-                                                          .education[0]
-                                                          .qualification
-                                                      }
-                                                    </div>
-                                                  </div>
-                                                </div>
-
-                                                <div className="info-item">
-                                                  <div className="info-icon">
-                                                    <SwapOutlined />
-                                                  </div>
-                                                  <div className="info-content">
-                                                    <div className="info-label">
-                                                      Lateral Entry
-                                                    </div>
-                                                    <div className="info-value">
-                                                      {
-                                                        selectedUser
-                                                          .education[0]
-                                                          .lateral_entry
-                                                      }
-                                                    </div>
-                                                  </div>
-                                                </div>
-                                              </div>
-                                            ) : (
-                                              // <div className="info-item full-width">
-                                              //   <div className="info-content">
-
-                                              //     <div className="info-label">
-                                              //       <TrophyOutlined
-                                              //         style={{
-                                              //           marginRight: 6,
-                                              //           color: "#6a5cff",
-                                              //         }}
-                                              //       />
-                                              //       Qualification
-                                              //     </div>
-                                              //     <div className="info-value">
-                                              //       {
-                                              //         selectedUser.education[0]
-                                              //           .qualification
-                                              //       }
-                                              //     </div>
-                                              //   </div>
-                                              // </div>
-                                              <span className="na-text">
-                                                N/A
-                                              </span>
                                             )}
-                                          </Card>
+                                          </div>
 
-                                          {selectedUser.skills?.length > 0 && (
-                                            <Card
-                                              title="Skills"
-                                              className="info-card"
-                                            >
-                                              <div className="skills-container">
-                                                {selectedUser.skills.map(
-                                                  (skill, idx) => (
-                                                    <div
-                                                      key={idx}
-                                                      className="skill-pill"
-                                                    >
-                                                      {skill}
-                                                    </div>
-                                                  )
+                                          {/* Drawer Tabs navigation (Internal tabs) */}
+                                          {selectedUser.role_name !== "RECRUITER" && (
+                                            <div className="drawer-tabs-track">
+                                              {[
+                                                { key: "overview", label: "Overview" },
+                                                { key: "edu_exp", label: "Experience & Education" },
+                                                { key: "projects", label: "Projects & Resume" }
+                                              ].map(t => (
+                                                <button
+                                                  key={t.key}
+                                                  className={`drawer-tab-btn ${drawerActiveTab === t.key ? 'active' : ''}`}
+                                                  onClick={() => setDrawerActiveTab(t.key)}
+                                                >
+                                                  {t.label}
+                                                </button>
+                                              ))}
+                                            </div>
+                                          )}
+
+                                          {/* Drawer Main Content Cards */}
+                                          <div className="drawer-content-sections">
+                                            {/* CANDIDATE SHOWCASE VIEW */}
+                                            {selectedUser.role_name !== "RECRUITER" ? (
+                                              <>
+                                                {drawerActiveTab === "overview" && (
+                                                  <>
+                                                    <Card className="profile-card-premium" title="Basic Contact Information">
+                                                      <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "16px 24px" }}>
+                                                        <div className="info-item-box">
+                                                          <div className="info-item-icon-wrapper"><MailOutlined /></div>
+                                                          <div>
+                                                            <div className="info-item-label">Email</div>
+                                                            <div className="info-item-value">{selectedUser.email}</div>
+                                                          </div>
+                                                        </div>
+                                                        <div className="info-item-box">
+                                                          <div className="info-item-icon-wrapper"><PhoneOutlined /></div>
+                                                          <div>
+                                                            <div className="info-item-label">Phone</div>
+                                                            <div className="info-item-value">{selectedUser.phone_code ? `${selectedUser.phone_code} ` : ""}{selectedUser.phone || "N/A"}</div>
+                                                          </div>
+                                                        </div>
+                                                        <div className="info-item-box">
+                                                          <div className="info-item-icon-wrapper"><UserOutlined /></div>
+                                                          <div>
+                                                            <div className="info-item-label">Gender</div>
+                                                            <div className="info-item-value">{selectedUser.gender || "N/A"}</div>
+                                                          </div>
+                                                        </div>
+                                                        <div className="info-item-box">
+                                                          <div className="info-item-icon-wrapper"><CalendarOutlined /></div>
+                                                          <div>
+                                                            <div className="info-item-label">Joined On</div>
+                                                            <div className="info-item-value">{new Date(selectedUser.created_date).toLocaleDateString()}</div>
+                                                          </div>
+                                                        </div>
+                                                      </div>
+                                                    </Card>
+
+                                                    {selectedUser.about && (
+                                                      <Card className="profile-card-premium" title="About Candidate">
+                                                        <p style={{ color: "#475569", fontSize: 14, lineHeight: "1.6", margin: 0 }}>
+                                                          {selectedUser.about}
+                                                        </p>
+                                                      </Card>
+                                                    )}
+
+                                                    {selectedUser.skills?.length > 0 && (
+                                                      <Card className="profile-card-premium" title="Key Professional Skills">
+                                                        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                                                          {selectedUser.skills.map((skill, idx) => (
+                                                            <Tag key={idx} style={{
+                                                              background: "#f6efffff",
+                                                              color: "#6025ebff",
+                                                              border: "1px solid #e0bffeff",
+                                                              borderRadius: 50,
+                                                              padding: "4px 14px",
+                                                              fontSize: 13,
+                                                              fontWeight: 600,
+                                                              margin: 0
+                                                            }}>{skill}</Tag>
+                                                          ))}
+                                                        </div>
+                                                      </Card>
+                                                    )}
+                                                  </>
                                                 )}
-                                              </div>
-                                            </Card>
-                                          )}
 
-                                          {selectedUser.about && (
-                                            <Card
-                                              title="About"
-                                              className="info-card"
-                                            >
-                                              <div className="about-container">
-                                                <div className="about-text">
-                                                  {selectedUser.about}
-                                                </div>
-                                              </div>
-                                            </Card>
-                                          )}
+                                                {drawerActiveTab === "edu_exp" && (
+                                                  <>
+                                                    <Card className="profile-card-premium" title="Professional Experience">
+                                                      {selectedUser.professional && selectedUser.professional.length > 0 ? (
+                                                        <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+                                                          {selectedUser.professional.map((exp, idx) => (
+                                                            <div key={idx} className="timeline-card-node">
+                                                              <div className="timeline-bullet-active" />
+                                                              <div className="timeline-card-time">
+                                                                {exp.start_date} – {exp.currently_working ? "Present" : exp.end_date}
+                                                              </div>
+                                                              <div className="timeline-card-title">{exp.designation || exp.job_title}</div>
+                                                              <div className="timeline-card-subtitle">{exp.company_name}</div>
+                                                              {exp.skills && exp.skills.length > 0 && (
+                                                                <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginTop: 8 }}>
+                                                                  {exp.skills.map((s, i) => (
+                                                                    <Tag key={i} size="small" style={{ borderRadius: 6, fontSize: 11, background: "#f1f5f9", border: "none" }}>{s}</Tag>
+                                                                  ))}
+                                                                </div>
+                                                              )}
+                                                            </div>
+                                                          ))}
+                                                        </div>
+                                                      ) : (
+                                                        <span style={{ color: "#64748b", fontStyle: "italic" }}>No professional experience registered.</span>
+                                                      )}
+                                                    </Card>
 
-                                          {selectedUser.resume && (
-                                            <Card
-                                              title="Resume"
-                                              className="info-card"
-                                            >
-                                              <iframe
-                                                src={getImageUrl(selectedUser.resume)}
-                                                title="Resume"
-                                                width="100%"
-                                                height="500px"
-                                                style={{
-                                                  border: "1px solid #ddd",
-                                                  borderRadius: "8px",
-                                                  marginBottom: 0,
-                                                }}
-                                              />
-                                            </Card>
-                                          )}
+                                                    <Card className="profile-card-premium" title="Education Details">
+                                                      {selectedUser.education && selectedUser.education.length > 0 ? (
+                                                        <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+                                                          {selectedUser.education.map((edu, idx) => (
+                                                            <div key={idx} className="timeline-card-node">
+                                                              <div className="timeline-bullet-active" style={{ background: "#10b981", boxShadow: "0 0 0 3px rgba(16, 185, 129, 0.2)" }} />
+                                                              <div className="timeline-card-time" style={{ color: "#10b981" }}>
+                                                                {edu.start_date} – {edu.end_date}
+                                                              </div>
+                                                              <div className="timeline-card-title">{edu.course}</div>
+                                                              <div className="timeline-card-subtitle">{edu.college}</div>
+                                                              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
+                                                                {edu.qualification && <span className="timeline-card-score" style={{ background: "#f5f3ff", color: "#6d28d9" }}>{edu.qualification}</span>}
+                                                                {edu.specialization && <span className="timeline-card-score" style={{ background: "#eff6ff", color: "#1d4ed8" }}>{edu.specialization}</span>}
+                                                                {edu.cgpa && <span className="timeline-card-score">CGPA: {edu.cgpa}</span>}
+                                                                {edu.percentage && <span className="timeline-card-score">Percentage: {edu.percentage}%</span>}
+                                                              </div>
+                                                            </div>
+                                                          ))}
+                                                        </div>
+                                                      ) : (
+                                                        <span style={{ color: "#64748b", fontStyle: "italic" }}>No education credentials provided.</span>
+                                                      )}
+                                                    </Card>
+                                                  </>
+                                                )}
+
+                                                {drawerActiveTab === "projects" && (
+                                                  <>
+                                                    <Card className="profile-card-premium" title="Academic & Personal Projects">
+                                                      {selectedUser.projects && selectedUser.projects.length > 0 ? (
+                                                        <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+                                                          {selectedUser.projects.map((proj, idx) => (
+                                                            <div key={idx} style={{ paddingBottom: 16, borderBottom: idx !== selectedUser.projects.length - 1 ? "1px solid #f1f5f9" : "none" }}>
+                                                              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap" }}>
+                                                                <span style={{ fontWeight: 700, fontSize: 16, color: "#1e293b" }}>{proj.project_title}</span>
+                                                                <span style={{ fontSize: 12, color: "#64748b", fontWeight: 600 }}>{proj.start_date} – {proj.end_date}</span>
+                                                              </div>
+                                                              <div style={{ fontSize: 13, color: "#4f46e5", fontWeight: 600, marginTop: 2 }}>{proj.project_type || "Personal"}</div>
+                                                              <p style={{ fontSize: 13, color: "#475569", lineHeight: "1.6", marginTop: 8, marginBottom: 0 }}>{proj.description}</p>
+                                                            </div>
+                                                          ))}
+                                                        </div>
+                                                      ) : (
+                                                        <span style={{ color: "#64748b", fontStyle: "italic" }}>No projects listed.</span>
+                                                      )}
+                                                    </Card>
+
+                                                    <Card className="profile-card-premium" title="Resume Document">
+                                                      {selectedUser.resume ? (
+                                                        <div>
+                                                          <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 12 }}>
+                                                            <Button
+                                                              type="primary"
+                                                              icon={<DownloadOutlined />}
+                                                              onClick={() => window.open(getImageUrl(selectedUser.resume))}
+                                                              style={{ borderRadius: 10, fontWeight: 700 }}
+                                                            >
+                                                              Download Resume
+                                                            </Button>
+                                                          </div>
+                                                          <iframe
+                                                            src={getImageUrl(selectedUser.resume)}
+                                                            title="Candidate Resume"
+                                                            width="100%"
+                                                            height="550px"
+                                                            style={{
+                                                              border: "1px solid #cbd5e1",
+                                                              borderRadius: "16px",
+                                                              boxShadow: "0 4px 12px rgba(0,0,0,0.03)",
+                                                            }}
+                                                          />
+                                                        </div>
+                                                      ) : (
+                                                        <div style={{ textAlign: "center", padding: "40px 0" }}>
+                                                          <FileTextOutlined style={{ fontSize: 40, color: "#94a3b8" }} />
+                                                          <div style={{ color: "#64748b", marginTop: 12, fontSize: 14 }}>No resume uploaded.</div>
+                                                        </div>
+                                                      )}
+                                                    </Card>
+                                                  </>
+                                                )}
+                                              </>
+                                            ) : (
+                                              /* RECRUITER SHOWCASE VIEW */
+                                              <>
+                                                <Card className="profile-card-premium" title="Recruiter Basic Profile">
+                                                  <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "16px 24px" }}>
+                                                    <div className="info-item-box">
+                                                      <div className="info-item-icon-wrapper" style={{ background: "rgba(16, 185, 129, 0.08)", color: "#10b981" }}><MailOutlined /></div>
+                                                      <div>
+                                                        <div className="info-item-label">Corporate Email</div>
+                                                        <div className="info-item-value">{selectedUser.email}</div>
+                                                      </div>
+                                                    </div>
+                                                    <div className="info-item-box">
+                                                      <div className="info-item-icon-wrapper" style={{ background: "rgba(16, 185, 129, 0.08)", color: "#10b981" }}><PhoneOutlined /></div>
+                                                      <div>
+                                                        <div className="info-item-label">Contact Phone</div>
+                                                        <div className="info-item-value">{selectedUser.phone || "N/A"}</div>
+                                                      </div>
+                                                    </div>
+                                                  </div>
+                                                </Card>
+                                              </>
+                                            )}
+                                          </div>
                                         </div>
-                                      </div>
+                                      )}
                                     </Drawer>
                                   )}
                                   {loading ? (
@@ -1617,7 +1465,7 @@ export default function AdminDashboard() {
                           <Text
                             style={{
                               fontSize: 16,
-                              fontWeight: 700,
+                              fontWeight: 600,
                               color: "var(--text-main)",
                             }}
                           >
@@ -1629,9 +1477,9 @@ export default function AdminDashboard() {
                           boxShadow: "0 4px 20px rgba(0, 0, 0, 0.02)",
                           border: "1px solid var(--border)",
                         }}
-                        styles={{ 
+                        styles={{
                           header: { borderBottom: "1px solid var(--border)", padding: "16px 24px" },
-                          body: { padding: "24px" } 
+                          body: { padding: "24px" }
                         }}
                         extra={
                           postDetails.length > 0 && (
@@ -1813,7 +1661,7 @@ export default function AdminDashboard() {
                                 />
                               ))}
                             </Pie>
-                            <Tooltip
+                            <ChartTooltip
                               content={<CustomTooltip />}
                               wrapperStyle={{ zIndex: 1000 }}
                             />
@@ -1867,7 +1715,7 @@ export default function AdminDashboard() {
                             tickLine={false}
                             axisLine={false}
                           />
-                          <Tooltip
+                          <ChartTooltip
                             content={<CustomTooltip />}
                             wrapperStyle={{ zIndex: 1000 }}
                           />

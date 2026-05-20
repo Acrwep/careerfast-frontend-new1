@@ -20,6 +20,14 @@
     font-family: 'Inter', sans-serif;
 }
 
+.basicdetails_edit .form-group {
+    margin-bottom: 15px;
+}
+
+.basicdetails_edit .ant-btn-variant-solid {
+    margin-top: 18px;
+}
+
 .njd-container {
     max-width: 1300px;
     margin: 0 auto;
