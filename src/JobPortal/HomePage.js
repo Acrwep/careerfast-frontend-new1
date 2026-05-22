@@ -478,36 +478,6 @@ export default function HomePage() {
         return statsMap[slug] || { duration: '8 Weeks', rating: '4.8', learners: '15,000+', color: '#f8f9ff', tagColor: '#4f46e5', bgGlow: 'rgba(79, 70, 229, 0.15)' };
     };
 
-    const fallbackCourses = [
-        {
-            title: "Full Stack Web Development",
-            description: "Master MERN stack and build real-world applications.",
-            slug: "full-stack-web-development",
-            category: "Tech",
-            image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=600&q=80"
-        },
-        {
-            title: "Data Science & Machine Learning",
-            description: "Learn Python, R, and build predictive models.",
-            slug: "data-science-machine-learning",
-            category: "Tech",
-            image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=600&q=80"
-        },
-        {
-            title: "Digital Marketing Masterclass",
-            description: "SEO, SEM, Social Media Marketing, and Analytics.",
-            slug: "digital-marketing-masterclass",
-            category: "Marketing",
-            image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=600&q=80"
-        },
-        {
-            title: "UI/UX Design Professional",
-            description: "Design stunning user interfaces and experiences.",
-            slug: "ui-ux-design-professional",
-            category: "Design",
-            image: "https://images.unsplash.com/photo-1586717791821-3f44a563eb4c?auto=format&fit=crop&w=600&q=80"
-        }
-    ];
 
     const premiumServices = [
         {
@@ -1153,7 +1123,7 @@ export default function HomePage() {
                     </div>
 
                     <div className="hp-cert-grid">
-                        {(coursesList.length > 0 ? coursesList : fallbackCourses)
+                        {coursesList
                             .filter(course => activeCourseCategory === "All Programs" || course.category === activeCourseCategory)
                             .slice(0, 6)
                             .map((course, idx) => {
