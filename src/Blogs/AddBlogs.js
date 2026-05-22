@@ -1,5 +1,6 @@
 'use client';
 import { getImageUrl } from "../utils/getImageUrl";
+import { compressImage } from "../utils/imageCompressor";
 import React, { useState } from "react";
 import { CommonToaster } from "../Common/CommonToaster";
 import { addBlog } from "../ApiService/action";
@@ -31,18 +32,17 @@ export default function AddBlogs() {
         setForm({ ...form, blogDescription: value });
     };
 
-    const handleImageUpload = (e) => {
+    const handleImageUpload = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
-        if (file.size > 1.5 * 1024 * 1024) {
-            CommonToaster("Image size must be less than 1.5 MB", "error");
-            return;
+
+        try {
+            const compressedBase64 = await compressImage(file, 200);
+            setForm({ ...form, blogImage: compressedBase64 });
+        } catch (err) {
+            console.error("Compression error:", err);
+            CommonToaster("Error compressing image. Please try again.", "error");
         }
-        const reader = new FileReader();
-        reader.onloadend = () => {
-            setForm({ ...form, blogImage: reader.result });
-        };
-        reader.readAsDataURL(file);
     };
 
 

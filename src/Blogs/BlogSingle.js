@@ -1,5 +1,6 @@
 'use client';
 import { getImageUrl } from "../utils/getImageUrl";
+import { compressImage } from "../utils/imageCompressor";
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "@/routing-shim";
 import { motion } from "framer-motion";
@@ -525,19 +526,17 @@ export default function BlogSingle({ initialData, serverSlug }) {
                                                             className="hidden-file-input"
                                                             type="file"
                                                             accept="image/*"
-                                                            onChange={(e) => {
+                                                            onChange={async (e) => {
                                                                 const file = e.target.files[0];
                                                                 if (!file) return;
 
-                                                                if (file.size > 1.5 * 1024 * 1024) {
-                                                                    return CommonToaster("Image must be less than 1.5 MB", "error");
+                                                                try {
+                                                                    const compressedBase64 = await compressImage(file, 200);
+                                                                    setForm({ ...form, blogImage: compressedBase64 });
+                                                                } catch (err) {
+                                                                    console.error("Compression error:", err);
+                                                                    CommonToaster("Error compressing image. Please try again.", "error");
                                                                 }
-
-                                                                const reader = new FileReader();
-                                                                reader.onloadend = () => {
-                                                                    setForm({ ...form, blogImage: reader.result });
-                                                                };
-                                                                reader.readAsDataURL(file);
                                                             }}
                                                         />
                                                     </button>

@@ -9,6 +9,7 @@ import { App } from "antd";
 import { motion } from "framer-motion";
 import logo from "../images/careerfastlogofinal.png";
 import { getImageUrl } from "../utils/getImageUrl";
+import { compressImage } from "../utils/imageCompressor";
 import "../css/PostCourses.css";
 
 const INITIAL_FORM_STATE = {
@@ -246,14 +247,16 @@ export default function PostCourses() {
         });
     };
 
-    const handleImageUpload = (e) => {
+    const handleImageUpload = async (e) => {
         const file = e.target.files[0];
         if (file) {
-            const reader = new FileReader();
-            reader.onloadend = () => {
-                setCourseData(prev => ({ ...prev, imageBase64: reader.result }));
-            };
-            reader.readAsDataURL(file);
+            try {
+                const compressed = await compressImage(file, 150);
+                setCourseData(prev => ({ ...prev, imageBase64: compressed }));
+            } catch (err) {
+                console.error("Error compressing image:", err);
+                toast.error("Failed to compress image");
+            }
         }
     };
 
@@ -333,9 +336,13 @@ export default function PostCourses() {
             {loading && (
                 <div className="hp-loader-container">
                     <motion.div
-                        initial={{ opacity: 0, scale: 0.9 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 0.5 }}
+                        initial={{ opacity: 0.3, scale: 0.95 }}
+                        animate={{ opacity: [0.3, 1, 0.3], scale: [0.95, 1, 0.95] }}
+                        transition={{
+                            duration: 1.5,
+                            repeat: Infinity,
+                            ease: "easeInOut"
+                        }}
                         className="hp-loader-content"
                     >
                         <img src={getImageUrl(logo)} alt="CareerFast Logo" className="hp-loader-logo" style={{ marginBottom: 0 }} />
@@ -804,14 +811,16 @@ export default function PostCourses() {
                                                     <FaImage />
                                                     <span>Click to upload certificate mockup</span>
                                                     <p style={{ fontSize: '0.8rem', color: '#94a3b8', marginTop: '5px' }}>Optimal size: 800x600px</p>
-                                                    <input type="file" accept="image/*" hidden onChange={(e) => {
+                                                    <input type="file" accept="image/*" hidden onChange={async (e) => {
                                                         const file = e.target.files[0];
                                                         if (file) {
-                                                            const reader = new FileReader();
-                                                            reader.onloadend = () => {
-                                                                setCourseData(prev => ({ ...prev, content: { ...prev.content, certification: { ...(prev.content.certification || {}), certificateImage: reader.result } } }));
-                                                            };
-                                                            reader.readAsDataURL(file);
+                                                            try {
+                                                                 const compressed = await compressImage(file, 150);
+                                                                 setCourseData(prev => ({ ...prev, content: { ...prev.content, certification: { ...(prev.content.certification || {}), certificateImage: compressed } } }));
+                                                            } catch (err) {
+                                                                 console.error("Error compressing certificate image:", err);
+                                                                 toast.error("Failed to compress certificate mockup image");
+                                                            }
                                                         }
                                                     }} />
                                                 </label>

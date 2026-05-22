@@ -1,5 +1,6 @@
 'use client';
 import { getImageUrl } from "../utils/getImageUrl";
+import { compressImage } from "../utils/imageCompressor";
 import React, { StrictMode, useEffect, useRef, useState } from "react";
 import {
   Row,
@@ -842,16 +843,19 @@ export default function PostJobs() {
                     >
                       <Upload
                         showUploadList={false}
-                        beforeUpload={(file) => {
+                        beforeUpload={async (file) => {
                           const isImage = file.type.startsWith("image/");
                           if (!isImage) {
                             message.error("Only image files are allowed");
                             return false;
                           }
-                          const reader = new FileReader();
-                          reader.onload = (e) => setLogoUrl(e.target.result);
-                          reader.readAsDataURL(file);
-                          // setLogoFile(file);
+                          try {
+                            const compressedBase64 = await compressImage(file, 200);
+                            setLogoUrl(compressedBase64);
+                          } catch (err) {
+                            console.error("Logo compression error:", err);
+                            message.error("Error compressing logo. Please try again.");
+                          }
                           return false;
                         }}
                       >

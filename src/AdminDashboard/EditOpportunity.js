@@ -1,5 +1,6 @@
 'use client';
 import { getImageUrl } from "../utils/getImageUrl";
+import { compressImage } from "../utils/imageCompressor";
 import React, { useEffect, useState } from "react";
 import {
   Button,
@@ -1125,16 +1126,22 @@ const EditOpportunity = () => {
                 >
                   <Upload
                     showUploadList={false}
-                    beforeUpload={(file) => {
+                    beforeUpload={async (file) => {
                       const isImage = file.type.startsWith("image/");
                       if (!isImage) {
                         message.error("Only image files are allowed");
                         return false;
                       }
-                      const reader = new FileReader();
-                      reader.onload = (e) => setLogoUrl(e.target.result);
-                      reader.readAsDataURL(file);
-                      setLogoFile(file);
+                      try {
+                        const compressedBase64 = await compressImage(file, 200);
+                        setLogoUrl(compressedBase64);
+                        // Convert the compressed base64 back to a File/Blob if needed, but since beforeUpload returns false,
+                        // setting the URL state is what's used for submission. We also update setLogoFile for consistency.
+                        setLogoFile(file);
+                      } catch (err) {
+                        console.error("Logo compression error:", err);
+                        message.error("Error compressing logo. Please try again.");
+                      }
                       return false;
                     }}
                   >

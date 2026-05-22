@@ -540,9 +540,13 @@ export default function HomePage() {
         return (
             <div className="hp-loader-container">
                 <motion.div
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.5 }}
+                    initial={{ opacity: 0.3, scale: 0.95 }}
+                    animate={{ opacity: [0.3, 1, 0.3], scale: [0.95, 1, 0.95] }}
+                    transition={{
+                        duration: 1.5,
+                        repeat: Infinity,
+                        ease: "easeInOut"
+                    }}
                     className="hp-loader-content"
                 >
                     <img src={getImageUrl(logo)} alt="CareerFast Logo" className="hp-loader-logo" style={{ marginBottom: 0 }} />
