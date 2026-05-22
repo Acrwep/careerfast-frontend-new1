@@ -12,12 +12,6 @@ const Loader = () => {
           className="hp-loader-content"
       >
         <img src="/careerfast-training-logo.png" alt="CareerFast Logo" className="hp-loader-logo" />
-
-        <div className="hp-loader-dots">
-          <div className="hp-loader-dot"></div>
-          <div className="hp-loader-dot"></div>
-          <div className="hp-loader-dot"></div>
-        </div>
       </motion.div>
 
       <style jsx>{`
@@ -45,39 +39,8 @@ const Loader = () => {
 
         .hp-loader-logo {
           width: 220px;
-          margin-bottom: 32px;
+          margin-bottom: 0px;
           object-fit: contain;
-        }
-
-        .hp-loader-dots {
-          display: flex;
-          gap: 10px;
-          justify-content: center;
-        }
-
-        .hp-loader-dot {
-          width: 12px;
-          height: 12px;
-          background: #ff7300;
-          border-radius: 50%;
-          animation: hp-bounce 0.6s infinite;
-        }
-
-        .hp-loader-dot:nth-child(2) {
-          animation-delay: 0.2s;
-        }
-
-        .hp-loader-dot:nth-child(3) {
-          animation-delay: 0.4s;
-        }
-
-        @keyframes hp-bounce {
-          0%, 100% {
-            transform: translateY(0);
-          }
-          50% {
-            transform: translateY(-10px);
-          }
         }
       `}</style>
     </div>

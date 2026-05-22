@@ -484,28 +484,28 @@ export default function HomePage() {
             description: "Master MERN stack and build real-world applications.",
             slug: "full-stack-web-development",
             category: "Tech",
-            image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085"
+            image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=600&q=80"
         },
         {
             title: "Data Science & Machine Learning",
             description: "Learn Python, R, and build predictive models.",
             slug: "data-science-machine-learning",
             category: "Tech",
-            image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71"
+            image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=600&q=80"
         },
         {
             title: "Digital Marketing Masterclass",
             description: "SEO, SEM, Social Media Marketing, and Analytics.",
             slug: "digital-marketing-masterclass",
             category: "Marketing",
-            image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f"
+            image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=600&q=80"
         },
         {
             title: "UI/UX Design Professional",
             description: "Design stunning user interfaces and experiences.",
             slug: "ui-ux-design-professional",
             category: "Design",
-            image: "https://images.unsplash.com/photo-1586717791821-3f44a563eb4c"
+            image: "https://images.unsplash.com/photo-1586717791821-3f44a563eb4c?auto=format&fit=crop&w=600&q=80"
         }
     ];
 
@@ -545,25 +545,7 @@ export default function HomePage() {
                     transition={{ duration: 0.5 }}
                     className="hp-loader-content"
                 >
-                    <img src={getImageUrl(logo)} alt="CareerFast Logo" className="hp-loader-logo" />
-
-                    <div className="hp-loader-dots">
-                        <motion.div
-                            className="hp-loader-dot"
-                            animate={{ y: [0, -10, 0] }}
-                            transition={{ duration: 0.6, repeat: Infinity, delay: 0 }}
-                        />
-                        <motion.div
-                            className="hp-loader-dot"
-                            animate={{ y: [0, -10, 0] }}
-                            transition={{ duration: 0.6, repeat: Infinity, delay: 0.2 }}
-                        />
-                        <motion.div
-                            className="hp-loader-dot"
-                            animate={{ y: [0, -10, 0] }}
-                            transition={{ duration: 0.6, repeat: Infinity, delay: 0.4 }}
-                        />
-                    </div>
+                    <img src={getImageUrl(logo)} alt="CareerFast Logo" className="hp-loader-logo" style={{ marginBottom: 0 }} />
                 </motion.div>
             </div>
         );

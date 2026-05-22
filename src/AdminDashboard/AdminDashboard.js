@@ -25,7 +25,6 @@ import "../css/AdminDashboard.css";
 import { useNavigate } from "@/routing-shim";
 import styled from "styled-components";
 import {
-  Legend,
   ResponsiveContainer,
   PieChart,
   Pie,
@@ -35,7 +34,6 @@ import {
   XAxis,
   YAxis,
   Bar,
-  LabelList,
   Tooltip as ChartTooltip,
 } from "recharts";
 import {
@@ -45,19 +43,11 @@ import {
   MailOutlined,
   EnvironmentOutlined,
   CheckCircleOutlined,
-  ExclamationCircleOutlined,
   LinkedinOutlined,
   PhoneOutlined,
   UserOutlined,
   CalendarOutlined,
-  BankOutlined,
-  ApartmentOutlined,
-  ExperimentOutlined,
-  FieldTimeOutlined,
   FileTextOutlined,
-  TrophyOutlined,
-  SwapOutlined,
-  TagsOutlined,
   DownloadOutlined,
 } from "@ant-design/icons";
 import "../css/AllRegisteredCandidates.css";
@@ -81,7 +71,6 @@ import {
   Drawer,
   message,
   Skeleton,
-  Alert,
   Tooltip,
 } from "antd";
 import ManageCandidate from "./ManageCandidate";

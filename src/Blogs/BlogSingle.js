@@ -266,25 +266,7 @@ export default function BlogSingle({ initialData, serverSlug }) {
                     transition={{ duration: 0.5 }}
                     className="hp-loader-content"
                 >
-                    <img src={getImageUrl(logo)} alt="CareerFast Logo" className="hp-loader-logo" />
-
-                    <div className="hp-loader-dots">
-                        <motion.div
-                            className="hp-loader-dot"
-                            animate={{ y: [0, -10, 0] }}
-                            transition={{ duration: 0.6, repeat: Infinity, delay: 0 }}
-                        />
-                        <motion.div
-                            className="hp-loader-dot"
-                            animate={{ y: [0, -10, 0] }}
-                            transition={{ duration: 0.6, repeat: Infinity, delay: 0.2 }}
-                        />
-                        <motion.div
-                            className="hp-loader-dot"
-                            animate={{ y: [0, -10, 0] }}
-                            transition={{ duration: 0.6, repeat: Infinity, delay: 0.4 }}
-                        />
-                    </div>
+                    <img src={getImageUrl(logo)} alt="CareerFast Logo" className="hp-loader-logo" style={{ marginBottom: 0 }} />
                 </motion.div>
             </div>
         );

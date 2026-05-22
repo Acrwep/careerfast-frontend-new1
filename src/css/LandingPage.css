@@ -2268,7 +2268,7 @@
   height: 420px;
   background: linear-gradient(rgba(13, 0, 55, 0.6),
       rgba(13, 0, 55, 0.75)),
-    url("https://images.unsplash.com/photo-1522202176988-66273c2fd55f") center/cover no-repeat;
+    url("https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1200&q=80") center/cover no-repeat;
   display: flex;
   align-items: center;
   justify-content: center;

@@ -14,11 +14,11 @@ const generateSlug = (text) => {
 const getBlogBySlug = async (slug) => {
   try {
     const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL || 'https://api.careerfast.in';
-    const allBlogs = await axios.get(`${apiBaseUrl}/api/getBlogs`);
-    const found = allBlogs.data?.data?.find(b => generateSlug(b.blogTitle) === slug);
+    const allBlogs = await axios.get(`${apiBaseUrl}/api/blogs/all-blogs`);
+    const found = allBlogs.data?.find(b => generateSlug(b.blogTitle) === slug);
     if (found) {
-      const res = await axios.get(`${apiBaseUrl}/api/getBlogById/${found.id}`);
-      return res.data?.data;
+      const res = await axios.get(`${apiBaseUrl}/api/blogs/${found.id}`);
+      return res.data;
     }
     return null;
   } catch (error) {

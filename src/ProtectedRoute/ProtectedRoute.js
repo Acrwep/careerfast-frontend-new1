@@ -82,27 +82,8 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
                     <img 
                         src={getImageUrl(logo)} 
                         alt="CareerFast Logo" 
-                        style={{ width: 180, marginBottom: 24, objectFit: 'contain' }} 
+                        style={{ width: 180, objectFit: 'contain' }} 
                     />
-                    <div style={{ display: 'flex', gap: 8, justifyContent: 'center' }}>
-                        {[0, 1, 2].map((i) => (
-                            <motion.div
-                                key={i}
-                                style={{
-                                    width: 10,
-                                    height: 10,
-                                    background: '#5f2eea',
-                                    borderRadius: '50%'
-                                }}
-                                animate={{ y: [0, -10, 0] }}
-                                transition={{ 
-                                    duration: 0.6, 
-                                    repeat: Infinity, 
-                                    delay: i * 0.2 
-                                }}
-                            />
-                        ))}
-                    </div>
                 </motion.div>
             </div>
         );
