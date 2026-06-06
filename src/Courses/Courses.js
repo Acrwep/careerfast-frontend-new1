@@ -8,7 +8,6 @@ import "../css/PostCourse.css";
 import Header from "../Header/Header";
 import Footer from "../Footer/Footer";
 import Link from "next/link";
-import Loader from "../Components/Loader";
 
 const testimonials = [
     {
@@ -184,10 +183,6 @@ export default function Courses() {
             transition: { type: "spring", stiffness: 100 }
         }
     };
-
-    if (loading) {
-        return <Loader />;
-    }
 
     return (
         <>

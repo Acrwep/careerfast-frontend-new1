@@ -53,7 +53,6 @@ import {
 } from "recharts";
 import { getSuperAdminDashboardStats } from "../ApiService/action";
 import "../css/Dashboard.css";
-import Loader from "../Components/Loader";
 
 const { Text } = Typography;
 const { Option } = Select;
@@ -235,17 +234,12 @@ export default function Dashboard() {
     }));
   };
 
-  // Colors for Charts
   const chartColors = {
     Candidates: "#6366f1",
     Recruiters: "#06b6d4",
     Jobs: "#f59e0b",
     Applications: "#10b981",
   };
-
-  if (loading) {
-    return <Loader />;
-  }
 
   // Filter lists based on Search & Select filters
   const filteredCandidates = (data?.lists?.candidates || []).filter(c => {

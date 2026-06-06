@@ -3,7 +3,6 @@ import React, { useState } from "react";
 import Header from "../Header/Header";
 import Footer from "../Footer/Footer";
 import "../css/CourseSingle.css";
-import Loader from "../Components/Loader";
 import {
     FaCheckCircle,
     FaRocket,
@@ -27,8 +26,6 @@ import {
 import { useParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import SEO from "../Components/SEO/SEO";
-import logo from "../images/careerfastlogofinal.png";
-import { getImageUrl } from "../utils/getImageUrl";
 
 export default function CourseSingle() {
     const params = useParams();
@@ -76,7 +73,7 @@ export default function CourseSingle() {
     }, [slug]);
 
     if (loading) {
-        return <Loader />;
+        return null;
     }
 
     if (!courseData) {

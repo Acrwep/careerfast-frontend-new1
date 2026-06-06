@@ -317,26 +317,7 @@ export default function InternshipLandingPage() {
 
   // ✅ Loader overlay
   if (loading) {
-    return (
-      <>
-        <SEO
-          title="CareerFast | Find Internships"
-          description="Discover premium internship opportunities with top-tier companies and unlock your professional potential."
-        />
-        <div style={{
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          height: "100vh",
-          background: "#fff",
-        }}>
-          <div style={{ textAlign: "center" }}>
-            <Spin size="large" />
-            <div style={{ marginTop: 16, color: "#666" }}>Loading internships...</div>
-          </div>
-        </div>
-      </>
-    );
+    return null;
   }
 
   return (
