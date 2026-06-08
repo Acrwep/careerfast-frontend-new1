@@ -506,9 +506,9 @@ export default function HomePage() {
         { name: "Remote", img: RemoteCity }
     ];
 
-    if (loading) {
-        return null;
-    }
+    //    if (loading) {
+    //         return null;
+    //     }
 
     return (
         <div className="hp-container">
