@@ -3,98 +3,68 @@ import React, { useState, useEffect } from "react";
 import Header from "../Header/Header";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FaPlus, FaTrash, FaSave, FaImage, FaLayerGroup, FaEdit, FaTimes, FaListUl, FaExternalLinkAlt } from "react-icons/fa";
+import { FaPlus, FaTrash, FaSave, FaImage, FaLayerGroup, FaEdit, FaTimes, FaExternalLinkAlt } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { App } from "antd";
-import { motion } from "framer-motion";
-import logo from "../images/careerfastlogofinal.png";
-import { getImageUrl } from "../utils/getImageUrl";
 import { compressImage } from "../utils/imageCompressor";
 import "../css/PostCourses.css";
+import Loader from "../Components/Loader";
 
 const INITIAL_FORM_STATE = {
     title: "",
     slug: "",
     category: "",
     description: "",
-    link: "",
+    enrollmentCount: "128,343",
     imageBase64: "",
     content: {
+        duration: "8 weeks online course, 1 hour/day",
         hero: {
-            subtitle: "",
             highlights: [
-                { text: "Learn the concepts", subtext: "Enough to start building" }
+                { text: "Build modern websites from scratch", subtext: "using the latest AI tools" }
             ],
             prices: {
-                original: "3999",
-                discounted: "3499",
-                expiry: "4th May",
-                benefits: ["Placement Assistance", "8-week intense training", "Certificate of Training", "Hands-on Projects"]
+                original: "2999",
+                discounted: "999",
+                expiry: "21st May"
             }
         },
-        benefits: {
-            title: "Why this launchpad?",
-            subtitle: "Everything you need to go from a beginner to a job-ready professional.",
-            items: [
-                { title: "Learn the concepts", desc: "Master industry-standard tools", icon: "FaLaptopCode" }
-            ]
-        },
+        skills: [
+            "Cloud Architecture", "Virtualization & Containers", "Cloud Security", "Cloud Storage",
+            "Infrastructure as Code", "DevOps Automation", "Serverless Computing", "Cloud Monitoring"
+        ],
+        tools: [
+            "Amazon Web Services", "IBM Cloud", "Google Cloud Platform", "Microsoft Azure", "Terraform", "CloudZero",
+            "DigitalOcean", "Alibaba Cloud", "Ansible", "Chef", "Kubernetes", "VMware"
+        ],
         curriculum: [
-            { title: "Module 1", content: "Details about module 1" }
+            { title: "Introduction to Cloud Computing", content: "Basics of cloud architecture..." }
         ],
-        projects: [
-            { title: "Project 1", desc: "Description", icon: "🏠" }
-        ],
-        practice: {
-            title: "Practice Interviews",
-            subtitle: "Use AI tools to prepare and improve",
-            features: [
-                "Role & resume-customized questions",
-                "Personalised feedback",
-                "Ideal answers"
+        careerSection: {
+            title: "Career Opportunities & Salary",
+            description: "The Cloud Computing Certification Course Program covers cloud platforms, architecture, and security with hands-on training. Gain real-world experience through industry projects and a Cloud Computing Internship, enhancing your skills in deployment, automation, and cost optimization. With 100% Cloud Computing Placement support and flexible Cloud Computing course fees, explore top career opportunities in leading IT firms.",
+            roles: [
+                {
+                    title: 'Cloud Computing Architect',
+                    minSalary: '8L',
+                    avgSalary: '12L',
+                    maxSalary: '22L',
+                    companies: [
+                        { name: 'Accenture', logo: 'https://upload.wikimedia.org/wikipedia/commons/c/cd/Accenture.svg' },
+                        { name: 'IBM', logo: 'https://upload.wikimedia.org/wikipedia/commons/5/51/IBM_logo.svg' },
+                        { name: 'Amazon', logo: 'https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg' },
+                        { name: 'American Express', logo: 'https://upload.wikimedia.org/wikipedia/commons/f/fa/American_Express_logo_%282018%29.svg' }
+                    ]
+                }
             ]
         },
-        workflow: {
-            title: "3x your chances of getting selected",
-            subtitle: "Our automated workflow ensures you stand out.",
-            steps: [
-                { title: "AI Resume Builder", desc: "Create an ATS-friendly resume", tag: "Step 1: Preparation", icon: "FaFileAlt" },
-                { title: "Priority Alerts", desc: "Instant WhatsApp notifications", tag: "Step 2: Discovery", icon: "FaWhatsapp" },
-                { title: "Smart Feedback", desc: "Get actionable AI-driven feedback", tag: "Step 3: Optimization", icon: "FaRocket" }
-            ]
-        },
-        comparison: {
-            title: "What changes after this program?",
-            subtitle: "You don't just learn, you become ready to apply.",
-            before: ["No idea where to start", "No projects to show", "Empty or basic resume", "No interview practice", "Applying blindly", "Low confidence"],
-            after: ["Clear roadmap to follow", "3-5 real projects in your portfolio", "Resume built with AI tools", "Mock interviews with feedback", "Better visibility on CareerFast", "Ready to apply with confidence"]
-        },
-        faqs: [
-            { q: "Is this for beginners?", a: "Yes." }
-        ],
-        reviews: [
-            { name: "John Doe", role: "Placed at Google", text: "Great course!", img: "https://randomuser.me/api/portraits/men/1.jpg" }
-        ],
-        certification: {
-            title: "Professional Certification",
-            description: "Boost your resume with a verified certificate from CareerFast. Showcase your skills to top employers and gain a competitive edge in the job market.",
-            features: [
-                "Shareable on LinkedIn & Resumes",
-                "Verified Credential ID",
-                "Recognized by Top Tech Companies"
-            ],
-            certificateImage: ""
-        },
-        howItWorks: {
-            title: "How it works?",
-            subtitle: "A simple 4-step process to launch your career.",
-            steps: [
-                { icon: "FaLaptopCode", title: "Learn Concepts", desc: "Learn from industry experts through structured video tutorials and live masterclasses." },
-                { icon: "FaRocket", title: "Build Projects", desc: "Apply your learning by building real-world projects and assignments." },
-                { icon: "FaCertificate", title: "Get Certified", desc: "Clear the final exam to get your verified certificate and showcase your skills." },
-                { icon: "FaBriefcase", title: "Get Placed", desc: "Get access to top internships and jobs with profile boost and placement support." }
-            ]
-        }
+        certificationQs: [
+            { q: "Question 1", a: "Answer 1" },
+            { q: "Question 2", a: "Answer 2" },
+            { q: "Question 3", a: "Answer 3" },
+            { q: "Question 4", a: "Answer 4" },
+            { q: "Question 5", a: "Answer 5" }
+        ]
     }
 };
 
@@ -165,13 +135,13 @@ export default function PostCourses() {
         });
     };
 
-    const handleHeroChange = (e) => {
+    const handleContentChange = (e) => {
         const { name, value } = e.target;
         setCourseData(prev => ({
             ...prev,
             content: {
                 ...prev.content,
-                hero: { ...prev.content.hero, [name]: value }
+                [name]: value
             }
         }));
     };
@@ -190,13 +160,12 @@ export default function PostCourses() {
         }));
     };
 
-    // Dynamic list handlers
     const addListItem = (section, item) => {
         setCourseData(prev => ({
             ...prev,
             content: {
                 ...prev.content,
-                [section]: [...prev.content[section], item]
+                [section]: [...(prev.content[section] || []), item]
             }
         }));
     };
@@ -206,43 +175,20 @@ export default function PostCourses() {
             ...prev,
             content: {
                 ...prev.content,
-                [section]: prev.content[section].filter((_, i) => i !== index)
+                [section]: (prev.content[section] || []).filter((_, i) => i !== index)
             }
         }));
     };
 
     const updateListItem = (section, index, field, value) => {
         setCourseData(prev => {
-            const newList = [...prev.content[section]];
-            newList[index] = { ...newList[index], [field]: value };
+            const newList = [...(prev.content[section] || [])];
+            if (newList[index]) {
+                newList[index] = { ...newList[index], [field]: value };
+            }
             return {
                 ...prev,
                 content: { ...prev.content, [section]: newList }
-            };
-        });
-    };
-
-    const handleBenefitChange = (e) => {
-        const { name, value } = e.target;
-        setCourseData(prev => ({
-            ...prev,
-            content: {
-                ...prev.content,
-                benefits: { ...prev.content.benefits, [name]: value }
-            }
-        }));
-    };
-
-    const updateBenefitItem = (index, field, value) => {
-        setCourseData(prev => {
-            const newItems = [...prev.content.benefits.items];
-            newItems[index] = { ...newItems[index], [field]: value };
-            return {
-                ...prev,
-                content: {
-                    ...prev.content,
-                    benefits: { ...prev.content.benefits, items: newItems }
-                }
             };
         });
     };
@@ -267,11 +213,19 @@ export default function PostCourses() {
         const url = formMode === "edit" ? `${API_URL}/api/courses/${currentCourseId}` : `${API_URL}/api/courses`;
         const method = formMode === "edit" ? "PUT" : "POST";
 
+        const payload = JSON.parse(JSON.stringify(courseData));
+        if (typeof payload.content?.skills === 'string') {
+            payload.content.skills = payload.content.skills.split(",").map(s => s.trim()).filter(Boolean);
+        }
+        if (typeof payload.content?.tools === 'string') {
+            payload.content.tools = payload.content.tools.split(",").map(s => s.trim()).filter(Boolean);
+        }
+
         try {
             const response = await fetch(url, {
                 method: method,
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(courseData)
+                body: JSON.stringify(payload)
             });
 
             const data = await response.json();
@@ -333,22 +287,7 @@ export default function PostCourses() {
 
     return (
         <div className="post-courses-page">
-            {loading && (
-                <div className="hp-loader-container">
-                    <motion.div
-                        initial={{ opacity: 0.3, scale: 0.95 }}
-                        animate={{ opacity: [0.3, 1, 0.3], scale: [0.95, 1, 0.95] }}
-                        transition={{
-                            duration: 1.5,
-                            repeat: Infinity,
-                            ease: "easeInOut"
-                        }}
-                        className="hp-loader-content"
-                    >
-                        <img src={getImageUrl(logo)} alt="CareerFast Logo" className="hp-loader-logo" style={{ marginBottom: 0 }} />
-                    </motion.div>
-                </div>
-            )}
+            {loading && <Loader />}
             <Header />
             <div className="cms-container">
                 <div className="cms-header">
@@ -419,8 +358,8 @@ export default function PostCourses() {
                                     <input name="category" value={courseData.category} onChange={handleInputChange} placeholder="e.g. Development" />
                                 </div>
                                 <div className="form-group">
-                                    <label>External Link</label>
-                                    <input name="link" value={courseData.link} onChange={handleInputChange} placeholder="e.g. /enroll/web-dev" />
+                                    <label>Enrollment Count</label>
+                                    <input name="enrollmentCount" value={courseData.enrollmentCount || ""} onChange={handleInputChange} placeholder="e.g. 128,343" />
                                 </div>
                             </div>
                             <div className="form-group full-width">
@@ -439,44 +378,44 @@ export default function PostCourses() {
                             </div>
                         </div>
 
-                        {/* Hero Section CMS */}
+                        {/* Hero / Pricing Section CMS */}
                         <div className="cms-section-card">
-                            <h3>Hero Section</h3>
+                            <h3>Pricing & Hero Data</h3>
                             <div className="form-group full-width">
-                                <label>Hero Subtitle</label>
-                                <input name="subtitle" value={courseData.content.hero.subtitle} onChange={handleHeroChange} placeholder="Catchy subtitle..." />
+                                <label>Course Duration / Mode</label>
+                                <input name="duration" value={courseData.content.duration || ""} onChange={handleContentChange} placeholder="e.g. 8 weeks online course, 1 hour/day" />
                             </div>
                             <div className="form-grid">
                                 <div className="form-group">
-                                    <label>Original Price</label>
-                                    <input name="original" value={courseData.content.hero.prices.original} onChange={handlePriceChange} />
+                                    <label>Original Price (₹)</label>
+                                    <input name="original" value={courseData.content.hero?.prices?.original || ""} onChange={handlePriceChange} placeholder="2999" />
                                 </div>
                                 <div className="form-group">
-                                    <label>Discounted Price</label>
-                                    <input name="discounted" value={courseData.content.hero.prices.discounted} onChange={handlePriceChange} />
+                                    <label>Discounted Price (₹)</label>
+                                    <input name="discounted" value={courseData.content.hero?.prices?.discounted || ""} onChange={handlePriceChange} placeholder="999" />
                                 </div>
                                 <div className="form-group">
                                     <label>Offer Expiry</label>
-                                    <input name="expiry" value={courseData.content.hero.prices.expiry} onChange={handlePriceChange} />
+                                    <input name="expiry" value={courseData.content.hero?.prices?.expiry || ""} onChange={handlePriceChange} placeholder="21st May" />
                                 </div>
                             </div>
 
-                            <div className="dynamic-list">
-                                <label>Hero Highlights</label>
-                                {courseData.content.hero.highlights.map((h, i) => (
+                            <div className="dynamic-list" style={{ marginTop: '20px' }}>
+                                <label>Hero Highlights (Checkmarks)</label>
+                                {(courseData.content.hero?.highlights || []).map((h, i) => (
                                     <div key={i} className="list-item-row">
-                                        <input placeholder="Title" value={h.text} onChange={(e) => {
-                                            const newH = [...courseData.content.hero.highlights];
+                                        <input placeholder="Text (e.g. Build modern websites from scratch)" value={h.text} onChange={(e) => {
+                                            const newH = [...(courseData.content.hero.highlights || [])];
                                             newH[i].text = e.target.value;
                                             setCourseData(prev => ({ ...prev, content: { ...prev.content, hero: { ...prev.content.hero, highlights: newH } } }));
                                         }} />
-                                        <input placeholder="Subtext" value={h.subtext} onChange={(e) => {
-                                            const newH = [...courseData.content.hero.highlights];
+                                        <input placeholder="Subtext (e.g. using the latest AI tools)" value={h.subtext} onChange={(e) => {
+                                            const newH = [...(courseData.content.hero.highlights || [])];
                                             newH[i].subtext = e.target.value;
                                             setCourseData(prev => ({ ...prev, content: { ...prev.content, hero: { ...prev.content.hero, highlights: newH } } }));
                                         }} />
                                         <button type="button" onClick={() => {
-                                            const newH = courseData.content.hero.highlights.filter((_, idx) => idx !== i);
+                                            const newH = (courseData.content.hero.highlights || []).filter((_, idx) => idx !== i);
                                             setCourseData(prev => ({ ...prev, content: { ...prev.content, hero: { ...prev.content.hero, highlights: newH } } }));
                                         }} className="delete-btn"><FaTrash /></button>
                                     </div>
@@ -488,87 +427,11 @@ export default function PostCourses() {
                                             ...prev.content,
                                             hero: {
                                                 ...prev.content.hero,
-                                                highlights: [...prev.content.hero.highlights, { text: "", subtext: "" }]
+                                                highlights: [...(prev.content.hero?.highlights || []), { text: "", subtext: "" }]
                                             }
                                         }
                                     }));
                                 }} className="add-btn"><FaPlus /> Add Highlight</button>
-                            </div>
-
-                            <div className="dynamic-list" style={{ marginTop: '20px' }}>
-                                <label>Pricing Card Benefits</label>
-                                {(courseData.content.hero.prices.benefits || []).map((b, i) => (
-                                    <div key={i} className="list-item-row">
-                                        <input placeholder="Benefit (e.g. Placement Assistance)" value={b} onChange={(e) => {
-                                            const newB = [...courseData.content.hero.prices.benefits];
-                                            newB[i] = e.target.value;
-                                            setCourseData(prev => ({ ...prev, content: { ...prev.content, hero: { ...prev.content.hero, prices: { ...prev.content.hero.prices, benefits: newB } } } }));
-                                        }} />
-                                        <button type="button" onClick={() => {
-                                            const newB = courseData.content.hero.prices.benefits.filter((_, idx) => idx !== i);
-                                            setCourseData(prev => ({ ...prev, content: { ...prev.content, hero: { ...prev.content.hero, prices: { ...prev.content.hero.prices, benefits: newB } } } }));
-                                        }} className="delete-btn"><FaTrash /></button>
-                                    </div>
-                                ))}
-                                <button type="button" onClick={() => {
-                                    setCourseData(prev => ({
-                                        ...prev,
-                                        content: {
-                                            ...prev.content,
-                                            hero: {
-                                                ...prev.content.hero,
-                                                prices: {
-                                                    ...prev.content.hero.prices,
-                                                    benefits: [...(prev.content.hero.prices.benefits || []), ""]
-                                                }
-                                            }
-                                        }
-                                    }));
-                                }} className="add-btn"><FaPlus /> Add Pricing Benefit</button>
-                            </div>
-                        </div>
-
-                        {/* Benefits CMS */}
-                        <div className="cms-section-card">
-                            <h3>Core Benefits (Why this launchpad?)</h3>
-                            <div className="form-group full-width">
-                                <label>Section Title</label>
-                                <input name="title" value={courseData.content.benefits.title} onChange={handleBenefitChange} placeholder="e.g. Why this launchpad?" />
-                            </div>
-                            <div className="form-group full-width">
-                                <label>Section Subtitle</label>
-                                <textarea name="subtitle" value={courseData.content.benefits.subtitle} onChange={handleBenefitChange} rows="2" placeholder="e.g. Everything you need to go from a beginner..." />
-                            </div>
-                            <div className="dynamic-list">
-                                <label>Benefit Cards</label>
-                                {courseData.content.benefits.items.map((item, i) => (
-                                    <div key={i} className="list-item-block">
-                                        <div className="block-header">
-                                            <span>Benefit {i + 1}</span>
-                                            <button type="button" onClick={() => {
-                                                const newItems = courseData.content.benefits.items.filter((_, idx) => idx !== i);
-                                                setCourseData(prev => ({ ...prev, content: { ...prev.content, benefits: { ...prev.content.benefits, items: newItems } } }));
-                                            }} className="delete-btn"><FaTrash /></button>
-                                        </div>
-                                        <div className="form-grid">
-                                            <input placeholder="Benefit Title" value={item.title} onChange={(e) => updateBenefitItem(i, "title", e.target.value)} />
-                                            <input placeholder="Icon (FaIconName)" value={item.icon} onChange={(e) => updateBenefitItem(i, "icon", e.target.value)} />
-                                        </div>
-                                        <input placeholder="Short Description" value={item.desc} onChange={(e) => updateBenefitItem(i, "desc", e.target.value)} />
-                                    </div>
-                                ))}
-                                <button type="button" onClick={() => {
-                                    setCourseData(prev => ({
-                                        ...prev,
-                                        content: {
-                                            ...prev.content,
-                                            benefits: {
-                                                ...prev.content.benefits,
-                                                items: [...prev.content.benefits.items, { title: "", desc: "", icon: "FaLaptopCode" }]
-                                            }
-                                        }
-                                    }));
-                                }} className="add-btn"><FaPlus /> Add Benefit</button>
                             </div>
                         </div>
 
@@ -576,80 +439,113 @@ export default function PostCourses() {
                         <div className="cms-section-card">
                             <h3>Curriculum / Modules</h3>
                             <div className="dynamic-list">
-                                {courseData.content.curriculum.map((m, i) => (
+                                {(courseData.content.curriculum || []).map((m, i) => (
                                     <div key={i} className="list-item-block">
                                         <div className="block-header">
                                             <span>Module {i + 1}</span>
                                             <button type="button" onClick={() => removeListItem("curriculum", i)} className="delete-btn"><FaTrash /></button>
                                         </div>
                                         <input placeholder="Module Title" value={m.title} onChange={(e) => updateListItem("curriculum", i, "title", e.target.value)} />
-                                        <textarea placeholder="Module Content" value={m.content} onChange={(e) => updateListItem("curriculum", i, "content", e.target.value)} rows="2"></textarea>
+                                        <textarea placeholder="Module Content (What you will learn)" value={m.content} onChange={(e) => updateListItem("curriculum", i, "content", e.target.value)} rows="2"></textarea>
                                     </div>
                                 ))}
                                 <button type="button" onClick={() => addListItem("curriculum", { title: "", content: "" })} className="add-btn"><FaPlus /> Add Module</button>
                             </div>
                         </div>
 
-                        {/* Projects CMS */}
+                        {/* Career Opportunities CMS */}
                         <div className="cms-section-card">
-                            <h3>Projects</h3>
-                            <div className="dynamic-list">
-                                {courseData.content.projects.map((p, i) => (
-                                    <div key={i} className="list-item-block">
-                                        <div className="block-header">
-                                            <span>Project {i + 1}</span>
-                                            <button type="button" onClick={() => removeListItem("projects", i)} className="delete-btn"><FaTrash /></button>
-                                        </div>
-                                        <div className="form-grid">
-                                            <input placeholder="Project Title" value={p.title} onChange={(e) => updateListItem("projects", i, "title", e.target.value)} />
-                                            <input placeholder="Icon (Emoji)" value={p.icon} onChange={(e) => updateListItem("projects", i, "icon", e.target.value)} />
-                                        </div>
-                                        <textarea placeholder="Project Description" value={p.desc} onChange={(e) => updateListItem("projects", i, "desc", e.target.value)} rows="2"></textarea>
-                                    </div>
-                                ))}
-                                <button type="button" onClick={() => addListItem("projects", { title: "", desc: "", icon: "🚀" })} className="add-btn"><FaPlus /> Add Project</button>
-                            </div>
-                        </div>
+                            <h3>Career Opportunities & Salary</h3>
 
-                        {/* How it works CMS */}
-                        <div className="cms-section-card">
-                            <h3>How it works?</h3>
-                            <div className="form-group">
-                                <label>Section Title</label>
-                                <input value={courseData.content.howItWorks?.title} onChange={(e) => setCourseData(prev => ({ ...prev, content: { ...prev.content, howItWorks: { ...prev.content.howItWorks, title: e.target.value } } }))} />
-                            </div>
-                            <div className="form-group">
-                                <label>Section Subtitle</label>
-                                <input value={courseData.content.howItWorks?.subtitle} onChange={(e) => setCourseData(prev => ({ ...prev, content: { ...prev.content, howItWorks: { ...prev.content.howItWorks, subtitle: e.target.value } } }))} />
-                            </div>
                             <div className="dynamic-list">
-                                <label>Steps (Usually 4 steps)</label>
-                                {(courseData.content.howItWorks?.steps || []).map((s, i) => (
-                                    <div key={i} className="list-item-block">
+                                <label>Career Roles</label>
+                                {(courseData.content.careerSection?.roles || []).map((r, i) => (
+                                    <div key={i} className="list-item-block" style={{ background: '#f8fafc', padding: '15px', borderRadius: '8px', marginBottom: '15px' }}>
                                         <div className="block-header">
-                                            <span>Step {i + 1}</span>
+                                            <span>Role {i + 1}</span>
                                             <button type="button" onClick={() => {
-                                                const newSteps = courseData.content.howItWorks.steps.filter((_, idx) => idx !== i);
-                                                setCourseData(prev => ({ ...prev, content: { ...prev.content, howItWorks: { ...prev.content.howItWorks, steps: newSteps } } }));
+                                                const newRoles = (courseData.content.careerSection?.roles || []).filter((_, idx) => idx !== i);
+                                                setCourseData(prev => ({ ...prev, content: { ...prev.content, careerSection: { ...(prev.content.careerSection || {}), roles: newRoles } } }));
                                             }} className="delete-btn"><FaTrash /></button>
                                         </div>
-                                        <div className="form-grid">
-                                            <input placeholder="Title" value={s.title} onChange={(e) => {
-                                                const newSteps = [...courseData.content.howItWorks.steps];
-                                                newSteps[i].title = e.target.value;
-                                                setCourseData(prev => ({ ...prev, content: { ...prev.content, howItWorks: { ...prev.content.howItWorks, steps: newSteps } } }));
-                                            }} />
-                                            <input placeholder="Icon (FaIconName)" value={s.icon} onChange={(e) => {
-                                                const newSteps = [...courseData.content.howItWorks.steps];
-                                                newSteps[i].icon = e.target.value;
-                                                setCourseData(prev => ({ ...prev, content: { ...prev.content, howItWorks: { ...prev.content.howItWorks, steps: newSteps } } }));
-                                            }} />
+                                        <div className="form-group full-width">
+                                            <label>Role Title</label>
+                                            <input value={r.title} onChange={(e) => {
+                                                const newRoles = [...(courseData.content.careerSection?.roles || [])];
+                                                newRoles[i].title = e.target.value;
+                                                setCourseData(prev => ({ ...prev, content: { ...prev.content, careerSection: { ...(prev.content.careerSection || {}), roles: newRoles } } }));
+                                            }} placeholder="e.g. Cloud Computing Architect" />
                                         </div>
-                                        <textarea placeholder="Description" value={s.desc} onChange={(e) => {
-                                            const newSteps = [...courseData.content.howItWorks.steps];
-                                            newSteps[i].desc = e.target.value;
-                                            setCourseData(prev => ({ ...prev, content: { ...prev.content, howItWorks: { ...prev.content.howItWorks, steps: newSteps } } }));
-                                        }} rows="2"></textarea>
+                                        <div className="form-grid">
+                                            <div className="form-group">
+                                                <label>Min Salary</label>
+                                                <input value={r.minSalary} onChange={(e) => {
+                                                    const newRoles = [...(courseData.content.careerSection?.roles || [])];
+                                                    newRoles[i].minSalary = e.target.value;
+                                                    setCourseData(prev => ({ ...prev, content: { ...prev.content, careerSection: { ...(prev.content.careerSection || {}), roles: newRoles } } }));
+                                                }} placeholder="8L" />
+                                            </div>
+                                            <div className="form-group">
+                                                <label>Avg Salary</label>
+                                                <input value={r.avgSalary} onChange={(e) => {
+                                                    const newRoles = [...(courseData.content.careerSection?.roles || [])];
+                                                    newRoles[i].avgSalary = e.target.value;
+                                                    setCourseData(prev => ({ ...prev, content: { ...prev.content, careerSection: { ...(prev.content.careerSection || {}), roles: newRoles } } }));
+                                                }} placeholder="12L" />
+                                            </div>
+                                            <div className="form-group">
+                                                <label>Max Salary</label>
+                                                <input value={r.maxSalary} onChange={(e) => {
+                                                    const newRoles = [...(courseData.content.careerSection?.roles || [])];
+                                                    newRoles[i].maxSalary = e.target.value;
+                                                    setCourseData(prev => ({ ...prev, content: { ...prev.content, careerSection: { ...(prev.content.careerSection || {}), roles: newRoles } } }));
+                                                }} placeholder="22L" />
+                                            </div>
+                                        </div>
+
+                                        <div className="dynamic-list" style={{ marginTop: '15px' }}>
+                                            <label>Top Recruiting Companies</label>
+                                            {(r.companies || []).map((comp, compIdx) => (
+                                                <div key={compIdx} className="list-item-row" style={{ display: 'grid', gridTemplateColumns: '1fr 2fr auto', gap: '10px', alignItems: 'center' }}>
+                                                    <input placeholder="Company Name" value={comp.name} onChange={(e) => {
+                                                        const newRoles = [...(courseData.content.careerSection?.roles || [])];
+                                                        newRoles[i].companies[compIdx].name = e.target.value;
+                                                        setCourseData(prev => ({ ...prev, content: { ...prev.content, careerSection: { ...(prev.content.careerSection || {}), roles: newRoles } } }));
+                                                    }} />
+                                                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                                        <input type="file" accept="image/*" onChange={async (e) => {
+                                                            const file = e.target.files[0];
+                                                            if (file) {
+                                                                try {
+                                                                    const compressed = await compressImage(file, 100);
+                                                                    const newRoles = [...(courseData.content.careerSection?.roles || [])];
+                                                                    newRoles[i].companies[compIdx].logo = compressed;
+                                                                    setCourseData(prev => ({ ...prev, content: { ...prev.content, careerSection: { ...(prev.content.careerSection || {}), roles: newRoles } } }));
+                                                                } catch (err) {
+                                                                    console.error("Error compressing logo:", err);
+                                                                    toast.error("Failed to compress logo");
+                                                                }
+                                                            }
+                                                        }} style={{ padding: '8px', border: '1px solid #ddd', borderRadius: '4px', width: '100%' }} />
+                                                        {comp.logo && (
+                                                            <div style={{ width: '40px', height: '40px', flexShrink: 0, borderRadius: '4px', overflow: 'hidden', border: '1px solid #ddd', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#fff' }}>
+                                                                <img src={comp.logo.startsWith('http') ? comp.logo : comp.logo} alt="logo preview" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                    <button type="button" onClick={() => {
+                                                        const newRoles = [...(courseData.content.careerSection?.roles || [])];
+                                                        newRoles[i].companies = newRoles[i].companies.filter((_, idx) => idx !== compIdx);
+                                                        setCourseData(prev => ({ ...prev, content: { ...prev.content, careerSection: { ...(prev.content.careerSection || {}), roles: newRoles } } }));
+                                                    }} className="delete-btn"><FaTrash /></button>
+                                                </div>
+                                            ))}
+                                            <button type="button" onClick={() => {
+                                                const newRoles = [...(courseData.content.careerSection?.roles || [])];
+                                                newRoles[i].companies.push({ name: "", logo: "" });
+                                                setCourseData(prev => ({ ...prev, content: { ...prev.content, careerSection: { ...(prev.content.careerSection || {}), roles: newRoles } } }));
+                                            }} className="add-btn"><FaPlus /> Add Company</button>
+                                        </div>
                                     </div>
                                 ))}
                                 <button type="button" onClick={() => {
@@ -657,212 +553,74 @@ export default function PostCourses() {
                                         ...prev,
                                         content: {
                                             ...prev.content,
-                                            howItWorks: {
-                                                ...prev.content.howItWorks,
-                                                steps: [...(prev.content.howItWorks?.steps || []), { title: "", desc: "", icon: "FaRocket" }]
+                                            careerSection: {
+                                                ...(prev.content.careerSection || {}),
+                                                roles: [...(prev.content.careerSection?.roles || []), { title: "", minSalary: "", avgSalary: "", maxSalary: "", companies: [] }]
                                             }
                                         }
                                     }));
-                                }} className="add-btn"><FaPlus /> Add Step</button>
+                                }} className="add-btn"><FaPlus /> Add Career Role</button>
                             </div>
                         </div>
 
-                        {/* Practice CMS */}
+                        {/* Skills & Tools CMS */}
                         <div className="cms-section-card">
-                            <h3>Practice Interviews</h3>
-                            <div className="form-group">
-                                <label>Title</label>
-                                <input value={courseData.content.practice?.title} onChange={(e) => setCourseData(prev => ({ ...prev, content: { ...prev.content, practice: { ...prev.content.practice, title: e.target.value } } }))} />
+                            <h3>Skills & Tools</h3>
+                            <div className="form-group full-width">
+                                <label>Top Skills You Will Master (Comma separated)</label>
+                                <textarea
+                                    value={Array.isArray(courseData.content.skills) ? courseData.content.skills.join(", ") : (courseData.content.skills || "")}
+                                    onChange={(e) => setCourseData(prev => ({ ...prev, content: { ...prev.content, skills: e.target.value } }))}
+                                    rows="3"
+                                    placeholder="e.g. Cloud Architecture, Virtualization, Cloud Security..."
+                                />
                             </div>
-                            <div className="form-group">
-                                <label>Subtitle</label>
-                                <input value={courseData.content.practice?.subtitle} onChange={(e) => setCourseData(prev => ({ ...prev, content: { ...prev.content, practice: { ...prev.content.practice, subtitle: e.target.value } } }))} />
+                            <div className="form-group full-width">
+                                <label>Tools Covered (Comma separated)</label>
+                                <textarea
+                                    value={Array.isArray(courseData.content.tools) ? courseData.content.tools.join(", ") : (courseData.content.tools || "")}
+                                    onChange={(e) => setCourseData(prev => ({ ...prev, content: { ...prev.content, tools: e.target.value } }))}
+                                    rows="3"
+                                    placeholder="e.g. Amazon Web Services, Terraform, Docker..."
+                                />
                             </div>
-                            <div className="dynamic-list">
-                                <label>Features</label>
-                                {courseData.content.practice?.features.map((f, i) => (
-                                    <div key={i} className="list-item-row">
-                                        <input value={f} onChange={(e) => {
-                                            const newF = [...courseData.content.practice.features];
-                                            newF[i] = e.target.value;
-                                            setCourseData(prev => ({ ...prev, content: { ...prev.content, practice: { ...prev.content.practice, features: newF } } }));
-                                        }} />
-                                        <button type="button" onClick={() => {
-                                            const newF = courseData.content.practice.features.filter((_, idx) => idx !== i);
-                                            setCourseData(prev => ({ ...prev, content: { ...prev.content, practice: { ...prev.content.practice, features: newF } } }));
-                                        }} className="delete-btn"><FaTrash /></button>
+                        </div>
+
+                        {/* Certification FAQs CMS */}
+                        <div className="cms-section-card">
+                            <h3>Exam & Certification FAQs</h3>
+                            {(courseData.content.certificationQs || []).map((item, index) => (
+                                <div key={index} className="module-edit-box">
+                                    <div className="form-group full-width">
+                                        <label>Question {index + 1}</label>
+                                        <input
+                                            type="text"
+                                            value={item.q}
+                                            onChange={(e) => updateListItem("certificationQs", index, "q", e.target.value)}
+                                            placeholder="e.g. What are the prerequisites?"
+                                        />
                                     </div>
-                                ))}
-                                <button type="button" onClick={() => setCourseData(prev => ({ ...prev, content: { ...prev.content, practice: { ...prev.content.practice, features: [...prev.content.practice.features, ""] } } }))} className="add-btn"><FaPlus /> Add Feature</button>
-                            </div>
-                        </div>
-
-                        {/* Workflow CMS */}
-                        <div className="cms-section-card">
-                            <h3>Selection Workflow</h3>
-                            <div className="form-group">
-                                <label>Title</label>
-                                <input value={courseData.content.workflow?.title} onChange={(e) => setCourseData(prev => ({ ...prev, content: { ...prev.content, workflow: { ...prev.content.workflow, title: e.target.value } } }))} />
-                            </div>
-                            <div className="dynamic-list">
-                                {courseData.content.workflow?.steps.map((s, i) => (
-                                    <div key={i} className="list-item-block">
-                                        <div className="form-grid">
-                                            <input placeholder="Title" value={s.title} onChange={(e) => {
-                                                const newS = [...courseData.content.workflow.steps];
-                                                newS[i].title = e.target.value;
-                                                setCourseData(prev => ({ ...prev, content: { ...prev.content, workflow: { ...prev.content.workflow, steps: newS } } }));
-                                            }} />
-                                            <input placeholder="Icon (FaIconName)" value={s.icon} onChange={(e) => {
-                                                const newS = [...courseData.content.workflow.steps];
-                                                newS[i].icon = e.target.value;
-                                                setCourseData(prev => ({ ...prev, content: { ...prev.content, workflow: { ...prev.content.workflow, steps: newS } } }));
-                                            }} />
-                                        </div>
-                                        <input placeholder="Tag" value={s.tag} onChange={(e) => {
-                                            const newS = [...courseData.content.workflow.steps];
-                                            newS[i].tag = e.target.value;
-                                            setCourseData(prev => ({ ...prev, content: { ...prev.content, workflow: { ...prev.content.workflow, steps: newS } } }));
-                                        }} />
-                                        <textarea placeholder="Description" value={s.desc} onChange={(e) => {
-                                            const newS = [...courseData.content.workflow.steps];
-                                            newS[i].desc = e.target.value;
-                                            setCourseData(prev => ({ ...prev, content: { ...prev.content, workflow: { ...prev.content.workflow, steps: newS } } }));
-                                        }} rows="2"></textarea>
+                                    <div className="form-group full-width">
+                                        <label>Answer {index + 1}</label>
+                                        <textarea
+                                            value={item.a}
+                                            onChange={(e) => updateListItem("certificationQs", index, "a", e.target.value)}
+                                            rows="2"
+                                            placeholder="Answer to the question..."
+                                        />
                                     </div>
-                                ))}
-                            </div>
-                        </div>
-
-                        {/* Comparison CMS */}
-                        <div className="cms-section-card">
-                            <h3>Comparison Section (Before vs After)</h3>
-                            <div className="form-grid">
-                                <div className="dynamic-list">
-                                    <label>Before Joining</label>
-                                    {courseData.content.comparison?.before.map((b, i) => (
-                                        <div key={i} className="list-item-row">
-                                            <input value={b} onChange={(e) => {
-                                                const newB = [...courseData.content.comparison.before];
-                                                newB[i] = e.target.value;
-                                                setCourseData(prev => ({ ...prev, content: { ...prev.content, comparison: { ...prev.content.comparison, before: newB } } }));
-                                            }} />
-                                        </div>
-                                    ))}
+                                    <button type="button" className="remove-btn" onClick={() => removeListItem("certificationQs", index)}>
+                                        <FaTrash /> Remove FAQ
+                                    </button>
                                 </div>
-                                <div className="dynamic-list">
-                                    <label>After Completing</label>
-                                    {courseData.content.comparison?.after.map((a, i) => (
-                                        <div key={i} className="list-item-row">
-                                            <input value={a} onChange={(e) => {
-                                                const newA = [...courseData.content.comparison.after];
-                                                newA[i] = e.target.value;
-                                                setCourseData(prev => ({ ...prev, content: { ...prev.content, comparison: { ...prev.content.comparison, after: newA } } }));
-                                            }} />
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Certification CMS */}
-                        <div className="cms-section-card">
-                            <h3>Certification Section</h3>
-                            <div className="cms-grid-2">
-                                <div className="cms-col-left">
-                                    <div className="form-group">
-                                        <label>Section Title</label>
-                                        <input value={courseData.content.certification?.title} onChange={(e) => setCourseData(prev => ({ ...prev, content: { ...prev.content, certification: { ...(prev.content.certification || {}), title: e.target.value } } }))} placeholder="Professional Certification" />
-                                    </div>
-                                    <div className="form-group">
-                                        <label>Section Description</label>
-                                        <textarea value={courseData.content.certification?.description} onChange={(e) => setCourseData(prev => ({ ...prev, content: { ...prev.content, certification: { ...(prev.content.certification || {}), description: e.target.value } } }))} rows="3" placeholder="Describe the certification benefits..."></textarea>
-                                    </div>
-                                    <div className="dynamic-list">
-                                        <label>Key Points / Features</label>
-                                        {(courseData.content.certification?.features || []).map((f, i) => (
-                                            <div key={i} className="list-item-row">
-                                                <input value={f} onChange={(e) => {
-                                                    const newF = [...(courseData.content.certification?.features || [])];
-                                                    newF[i] = e.target.value;
-                                                    setCourseData(prev => ({ ...prev, content: { ...prev.content, certification: { ...(prev.content.certification || {}), features: newF } } }));
-                                                }} />
-                                                <button type="button" onClick={() => {
-                                                    const newF = (courseData.content.certification?.features || []).filter((_, idx) => idx !== i);
-                                                    setCourseData(prev => ({ ...prev, content: { ...prev.content, certification: { ...(prev.content.certification || {}), features: newF } } }));
-                                                }} className="delete-btn"><FaTrash /></button>
-                                            </div>
-                                        ))}
-                                        <button type="button" onClick={() => setCourseData(prev => ({ ...prev, content: { ...prev.content, certification: { ...(prev.content.certification || {}), features: [...(prev.content.certification?.features || []), ""] } } }))} className="add-btn"><FaPlus /> Add Key Point</button>
-                                    </div>
-                                </div>
-
-                                <div className="cms-col-right">
-                                    <div className="form-group">
-                                        <label>Certificate Design (Mockup Image)</label>
-                                        <div className="image-upload-box">
-                                            {courseData.content.certification?.certificateImage ? (
-                                                <div className="image-preview-container">
-                                                    <img src={courseData.content.certification.certificateImage} alt="Certificate" />
-                                                    <button type="button" onClick={() => setCourseData(prev => ({ ...prev, content: { ...prev.content, certification: { ...(prev.content.certification || {}), certificateImage: "" } } }))} className="remove-image-btn"><FaTimes /></button>
-                                                </div>
-                                            ) : (
-                                                <label className="upload-placeholder">
-                                                    <FaImage />
-                                                    <span>Click to upload certificate mockup</span>
-                                                    <p style={{ fontSize: '0.8rem', color: '#94a3b8', marginTop: '5px' }}>Optimal size: 800x600px</p>
-                                                    <input type="file" accept="image/*" hidden onChange={async (e) => {
-                                                        const file = e.target.files[0];
-                                                        if (file) {
-                                                            try {
-                                                                 const compressed = await compressImage(file, 150);
-                                                                 setCourseData(prev => ({ ...prev, content: { ...prev.content, certification: { ...(prev.content.certification || {}), certificateImage: compressed } } }));
-                                                            } catch (err) {
-                                                                 console.error("Error compressing certificate image:", err);
-                                                                 toast.error("Failed to compress certificate mockup image");
-                                                            }
-                                                        }
-                                                    }} />
-                                                </label>
-                                            )}
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* FAQ CMS */}
-                        <div className="cms-section-card">
-                            <h3>FAQs</h3>
-                            <div className="dynamic-list">
-                                {courseData.content.faqs.map((f, i) => (
-                                    <div key={i} className="list-item-block">
-                                        <input placeholder="Question" value={f.q} onChange={(e) => updateListItem("faqs", i, "q", e.target.value)} />
-                                        <textarea placeholder="Answer" value={f.a} onChange={(e) => updateListItem("faqs", i, "a", e.target.value)} rows="2"></textarea>
-                                        <button type="button" onClick={() => removeListItem("faqs", i)} className="delete-btn"><FaTrash /></button>
-                                    </div>
-                                ))}
-                                <button type="button" onClick={() => addListItem("faqs", { q: "", a: "" })} className="add-btn"><FaPlus /> Add FAQ</button>
-                            </div>
-                        </div>
-
-                        {/* Reviews CMS */}
-                        <div className="cms-section-card">
-                            <h3>Success Stories</h3>
-                            <div className="dynamic-list">
-                                {courseData.content.reviews.map((r, i) => (
-                                    <div key={i} className="list-item-block">
-                                        <div className="form-grid">
-                                            <input placeholder="Name" value={r.name} onChange={(e) => updateListItem("reviews", i, "name", e.target.value)} />
-                                            <input placeholder="Role/Company" value={r.role} onChange={(e) => updateListItem("reviews", i, "role", e.target.value)} />
-                                        </div>
-                                        <input placeholder="Image URL" value={r.img} onChange={(e) => updateListItem("reviews", i, "img", e.target.value)} />
-                                        <textarea placeholder="Review Text" value={r.text} onChange={(e) => updateListItem("reviews", i, "text", e.target.value)} rows="2"></textarea>
-                                        <button type="button" onClick={() => removeListItem("reviews", i)} className="delete-btn"><FaTrash /></button>
-                                    </div>
-                                ))}
-                                <button type="button" onClick={() => addListItem("reviews", { name: "", role: "", text: "", img: "" })} className="add-btn"><FaPlus /> Add Review</button>
-                            </div>
+                            ))}
+                            <button
+                                type="button"
+                                className="add-btn"
+                                onClick={() => addListItem("certificationQs", { q: "New Question", a: "New Answer" })}
+                            >
+                                + Add FAQ
+                            </button>
                         </div>
 
                         <div className="cms-footer-actions">
@@ -873,6 +631,57 @@ export default function PostCourses() {
                     </form>
                 )}
             </div>
+
+            <style jsx>{`
+                .remove-btn {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 6px;
+                    padding: 8px 16px;
+                    background-color: #fee2e2;
+                    color: #ef4444;
+                    border: 1px solid #fca5a5;
+                    border-radius: 6px;
+                    font-size: 14px;
+                    font-weight: 600;
+                    cursor: pointer;
+                    transition: all 0.2s ease;
+                    margin-top: 10px;
+                }
+                .remove-btn:hover {
+                    background-color: #fecaca;
+                    color: #dc2626;
+                }
+                .add-btn {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 6px;
+                    padding: 10px 20px;
+                    background-color: #ecfdf5;
+                    color: #059669;
+                    border: 1px dashed #6ee7b7;
+                    border-radius: 6px;
+                    font-size: 15px;
+                    font-weight: 600;
+                    cursor: pointer;
+                    transition: all 0.2s ease;
+                    margin-top: 15px;
+                    width: 100%;
+                    justify-content: center;
+                }
+                .add-btn:hover {
+                    background-color: #d1fae5;
+                    color: #047857;
+                }
+                /* Additional generic nice styles for module-edit-box if needed */
+                .module-edit-box {
+                    background: #f8fafc;
+                    border: 1px solid #e2e8f0;
+                    border-radius: 8px;
+                    padding: 20px;
+                    margin-bottom: 20px;
+                }
+            `}</style>
         </div>
     );
 }

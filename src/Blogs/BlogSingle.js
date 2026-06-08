@@ -3,7 +3,6 @@ import { getImageUrl } from "../utils/getImageUrl";
 import { compressImage } from "../utils/imageCompressor";
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "@/routing-shim";
-import { motion } from "framer-motion";
 import SEO from "../Components/SEO/SEO";
 import { CommonToaster } from "../Common/CommonToaster";
 import { getBlogById, deleteBlog, updateBlog, getBlogs } from "../ApiService/action";
@@ -25,6 +24,7 @@ const ReactQuill = dynamic(() => import("react-quill-new"), { ssr: false });
 import "react-quill-new/dist/quill.snow.css";
 import { Upload } from "lucide-react";
 import logo from "../images/careerfastlogofinal.png";
+import Loader from "../Components/Loader";
 
 export default function BlogSingle({ initialData, serverSlug }) {
     const { slug: clientSlug } = useParams();
@@ -259,18 +259,7 @@ export default function BlogSingle({ initialData, serverSlug }) {
     };
 
     if (loading) {
-        return (
-            <div className="hp-loader-container">
-                <motion.div
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.5 }}
-                    className="hp-loader-content"
-                >
-                    <img src={getImageUrl(logo)} alt="CareerFast Logo" className="hp-loader-logo" style={{ marginBottom: 0 }} />
-                </motion.div>
-            </div>
-        );
+        return <Loader />;
     }
     if (!blog) return <div className="singleblog-notfound">Blog not found</div>;
 
