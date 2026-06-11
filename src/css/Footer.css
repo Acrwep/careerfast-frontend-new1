@@ -189,16 +189,21 @@
 
 @media (max-width: 768px) {
   .footer {
-    padding: 60px 0 30px;
+    padding: 60px 15px 30px;
   }
 
   .footer-grid {
     grid-template-columns: 1fr;
-    gap: 40px;
+    gap: 25px;
+    margin-bottom: 20px;
   }
 
   .footer-newsletter {
     grid-column: span 1;
+  }
+
+  .footer-logo img {
+    width: auto;
   }
 
   .footer-bottom {

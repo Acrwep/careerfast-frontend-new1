@@ -28,19 +28,34 @@ import {
     FaGraduationCap,
     FaRegUser,
     FaHistory,
-    FaRegCalendarAlt
+    FaRegCalendarAlt,
+    FaRegClock,
+    FaVideo,
+    FaDownload,
+    FaPlus,
+    FaMinus,
+    FaAws,
+    FaMicrosoft,
+    FaCloud,
+    FaDocker,
+    FaHome,
+    FaRobot
 } from "react-icons/fa";
+import {
+    SiAmazonwebservices, SiGooglecloud, SiTerraform, SiKubernetes,
+    SiAnsible, SiJenkins, SiChef, SiVmware, SiDigitalocean, SiAlibabacloud
+} from "react-icons/si";
 import { useParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import SEO from "../Components/SEO/SEO";
-import logo from "../images/careerfastlogofinal.png";
+import logo from "../images/favicon.png";
 
 export default function CourseSingle() {
     const params = useParams();
     const { slug } = params;
     const [activeModule, setActiveModule] = useState(0);
     const [activeDesignation, setActiveDesignation] = useState(0);
-    const [activeReviewTab, setActiveReviewTab] = useState('Video Reviews');
+    const [activeReviewTab, setActiveReviewTab] = useState('All');
     const [openFaqIndex, setOpenFaqIndex] = useState(null);
     const [openCertFaqIndex, setOpenCertFaqIndex] = useState(null);
     const [activeCertIndex, setActiveCertIndex] = useState(0);
@@ -74,6 +89,13 @@ export default function CourseSingle() {
     const [relatedCourses, setRelatedCourses] = useState([]);
     const [loading, setLoading] = useState(true);
 
+
+    React.useEffect(() => {
+        const interval = setInterval(() => {
+            setActiveCertIndex((prev) => (prev + 1) % certifications.length);
+        }, 3000);
+        return () => clearInterval(interval);
+    }, [certifications.length]);
 
     React.useEffect(() => {
         const fetchCourse = async () => {
@@ -151,7 +173,7 @@ export default function CourseSingle() {
             avgSalary: '9L',
             maxSalary: '16L',
             companies: [
-                { name: 'TCS', logo: 'https://cdn.worldvectorlogo.com/logos/tata-consultancy-services.svg' },
+                { name: 'TCS', logo: 'https://www.learnovita.com/wp-content/uploads/2025/01/tcsacte.png' },
                 { name: 'Infosys', logo: 'https://upload.wikimedia.org/wikipedia/commons/9/95/Infosys_logo.svg' },
                 { name: 'Wipro', logo: 'https://upload.wikimedia.org/wikipedia/commons/a/a0/Wipro_Primary_Logo_Color_RGB.svg' },
                 { name: 'Oracle', logo: 'https://upload.wikimedia.org/wikipedia/commons/5/50/Oracle_logo.svg' }
@@ -194,9 +216,8 @@ export default function CourseSingle() {
                     <div className="hero-background-overlay"></div>
                     <div className="hero-content-flex">
                         <div className="hero-left">
-                            <div className="hero-badges">
-                                <span className="badge-govt">Govt-certified</span>
-                                <span className="badge-rating"><span className="star-icon">★</span> 4.5 <span className="badge-sep">|</span> {courseData.enrollmentCount || '128,343'} Enrolled</span>
+                            <div className="course-breadcrumbs">
+                                Home » <span style={{ color: "#fff" }}>{courseData.category || "Cloud Computing"}</span> » <span style={{ color: "#ff6e00" }}>{courseData.title || "Cloud Computing Online Course"}</span>
                             </div>
 
                             <motion.h1
@@ -204,231 +225,324 @@ export default function CourseSingle() {
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ duration: 0.5 }}
                             >
-                                {courseData.title || "Full Stack Web Development with AI"}
+                                {courseData.title || "Cloud Computing Online Course"}
                             </motion.h1>
 
-                            <div className="hero-highlights-list">
-                                {highlights.length > 0 ? (
-                                    highlights.map((h, i) => (
-                                        <div key={i} className="highlight-row">
-                                            <FaCheckCircle className="highlight-icon" />
-                                            <span>{h.text} {h.subtext}</span>
-                                        </div>
-                                    ))
-                                ) : (
-                                    <>
-                                        <div className="highlight-row">
-                                            <FaCheckCircle className="highlight-icon" />
-                                            <span>Build modern websites from scratch using the latest AI tools like Copilot, ChatGPT, and Cursor AI</span>
-                                        </div>
-                                        <div className="highlight-row">
-                                            <FaCheckCircle className="highlight-icon" />
-                                            <span>Includes placement assistance</span>
-                                        </div>
-                                    </>
-                                )}
+                            <div className="hero-ratings-row">
+                                <span className="rating-score">(4.5)</span>
+                                <div className="rating-stars">
+                                    <FaStar /><FaStar /><FaStar /><FaStar /><FaStar />
+                                </div>
+                                <span className="rating-separator">|</span>
+                                <span className="rating-count">{courseData.enrollmentCount || '11896'} Ratings</span>
+                                <span className="rating-separator">|</span>
+                                <div className="rating-platform">
+                                    <img src="https://www.learnovita.com/wp-content/uploads/2025/03/icons8-google-23.png" alt="Google" className="rating-icon-g" />
+                                    <span>4.7/5</span>
+                                </div>
+                                <div className="rating-platform">
+                                    <div className="rating-icon-circle course-report-circle">
+                                        <img src="https://www.learnovita.com/wp-content/uploads/2025/03/CR_Logo_Circle-1.png" alt="SwitchUp" className="rating-icon-su" />
+                                    </div>
+                                    <span>4.8/5</span>
+                                </div>
+                                <div className="rating-platform">
+                                    <div className="rating-icon-circle switchup-circle">
+                                        <img src="https://www.learnovita.com/wp-content/uploads/2025/03/switchup.png" alt="SwitchUp" className="rating-icon-su" />
+                                    </div>
+                                    <span>4.8/5</span>
+                                </div>
                             </div>
 
-                            <div className="hero-info-cards">
-                                <div className="course-info-group">
-                                    <div className="course-meta-banner">
-                                        {content.duration || "8 weeks online course, 1 hour/day"}
-                                    </div>
-                                    <div className="info-card cert-lang-card">
-                                        <div className="cert-section">
-                                            <span className="info-label">Certifications from</span>
-                                            <div className="cert-logos">
-                                                <img src={getImageUrl(logo)} alt="Careerfast" className="cert-logos-img" /> <span style={{ color: '#ddd' }}>|</span> <img src="https://www.acte.in/wp-content/uploads/2020/02/acte-logo.png" className="cert-logos-img1" alt="ACTE" />
-                                                <span style={{ color: '#ddd' }}>|</span> <img src="https://qubinex.com/wp-content/uploads/2025/01/q-logo.png" className="cert-logos-img" alt="QUBINEX" />
-                                            </div>
-                                        </div>
-                                        <div className="divider-vertical"></div>
-                                        <div className="lang-section">
-                                            <span className="info-label">Course Languages</span>
-                                            <div className="lang-text">English, हिन्दी</div>
-                                        </div>
-                                    </div>
+                            <div className="hero-highlights-list">
+                                <div className="highlight-row">
+                                    <svg className="highlight-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                    <span>Enroll in the <span className="highlight-yellow">Best Cloud Computing Online Training</span> to Gain Expertise in Leading Cloud Platforms and Services.</span>
                                 </div>
-                                <div className="info-card offer-card">
-                                    <div className="offer-icon-wrapper">
-                                        <span className="offer-icon">1+1</span>
-                                    </div>
-                                    <div className="offer-text">
-                                        <strong>1+1 Offer:</strong> Get an Internship & Job Preparation Training FREE on this purchase!
-                                    </div>
+                                <div className="highlight-row">
+                                    <svg className="highlight-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                    <span>Flexible Learning Formats: Weekday, Weekend, and Fast-Track Online Batches Available.</span>
                                 </div>
+                                <div className="highlight-row">
+                                    <svg className="highlight-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                    <span>Comprehensive Curriculum Covering AWS, Azure, Google Cloud, Virtualization, DevOps, and Cloud Security.</span>
+                                </div>
+                                <div className="highlight-row">
+                                    <svg className="highlight-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                    <span>Build Real-World Skills with <span className="highlight-yellow">Live Projects, Hands-On Labs, and Cloud Infrastructure Simulations</span>.</span>
+                                </div>
+                                <div className="highlight-row">
+                                    <svg className="highlight-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                    <span>Learn Key Concepts Like IaaS, PaaS, SaaS, Cloud Storage, Networking, and Resource Scaling.</span>
+                                </div>
+                                <div className="highlight-row">
+                                    <svg className="highlight-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                    <span>Receive Full Career Support with <span className="highlight-yellow">Resume Preparation, Certification Guidance, and Placement Assistance</span> in Cloud Roles.</span>
+                                </div>
+                            </div>
 
-                                {/* Trustable Addon Strip */}
-                                <div className="hero-trust-strip">
-                                    <span className="trust-strip-text">Trusted by learners from</span>
-                                    <div className="trust-strip-logos">
-                                        <img src="https://upload.wikimedia.org/wikipedia/commons/2/2f/Google_2015_logo.svg" alt="Google" />
-                                        <img src="https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg" alt="Microsoft" />
-                                        <img src="https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg" alt="Amazon" style={{ filter: 'brightness(0) invert(1)' }} />
-                                        <img src="https://cdn.brandfetch.io/idssig0_jY/theme/dark/logo.svg?c=1bxid64Mup7aczewSAYMX&t=1687855848599" alt="Zoho" />
+                            <div className="hero-stats-grid">
+                                <div className="stat-column">
+                                    <div className="stat-icon-wrapper duration-icon">
+                                        <FaRegClock />
+                                    </div>
+                                    <div className="stat-content">
+                                        <div className="stat-title">Course Duration</div>
+                                        <div className="stat-value">{content.duration || "45+ Hrs"}</div>
                                     </div>
                                 </div>
+                                <div className="stat-column">
+                                    <div className="stat-icon-wrapper project-icon">
+                                        <FaLaptopCode />
+                                    </div>
+                                    <div className="stat-content">
+                                        <div className="stat-title">Live Project</div>
+                                        <div className="stat-value">3 Projects</div>
+                                    </div>
+                                </div>
+                                <div className="stat-column">
+                                    <div className="stat-icon-wrapper cert-icon">
+                                        <FaAward />
+                                    </div>
+                                    <div className="stat-content">
+                                        <div className="stat-title">Certification Pass</div>
+                                        <div className="stat-value">Guaranteed</div>
+                                    </div>
+                                </div>
+                                <div className="stat-column">
+                                    <div className="stat-icon-wrapper format-icon">
+                                        <FaVideo />
+                                    </div>
+                                    <div className="stat-content">
+                                        <div className="stat-title">Training Format</div>
+                                        <div className="stat-value">Live Online</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="hero-action-buttons" style={{ marginTop: '30px' }}>
+                                <button className="btn-action btn-white-theme">Placement Report</button>
+                                <button className="btn-action btn-glass">Download Curriculum</button>
+                                <button className="btn-action btn-glass">Interview Questions</button>
                             </div>
                         </div>
 
                         <div className="hero-right">
-                            <div className="enroll-form-card">
-                                <div className="form-trust-header">
-                                    <div className="f-stars">
-                                        <FaStar /><FaStar /><FaStar /><FaStar /><FaStar />
-                                    </div>
-                                    <span><strong>4.8/5</strong> based on 10,000+ alumni reviews</span>
+                            <div className="counselling-form-card">
+                                <div className="counselling-form-header">
+                                    <h3>Book A Free Counselling Session</h3>
                                 </div>
-
-                                <div className="form-row">
-                                    <div className="form-group">
-                                        <label>First Name</label>
-                                        <input type="text" placeholder="John" />
+                                <div className="counselling-form-body">
+                                    <div className="form-group-compact">
+                                        <input type="text" placeholder="Your Name" />
                                     </div>
-                                    <div className="form-group">
-                                        <label>Last Name(Optional)</label>
-                                        <input type="text" placeholder="Doe" />
+                                    <div className="form-group-compact">
+                                        <input type="email" placeholder="Your Email" />
                                     </div>
+                                    <div className="form-row-compact">
+                                        <div className="form-group-compact">
+                                            <input type="tel" placeholder="Mobile Number" />
+                                        </div>
+                                        <div className="form-group-compact">
+                                            <select defaultValue="Training Mode">
+                                                <option value="Training Mode" disabled hidden>Training Mode</option>
+                                                <option value="online">Online</option>
+                                                <option value="offline">Offline</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div className="form-group-compact">
+                                        <input type="text" placeholder="Course Interested In" />
+                                    </div>
+                                    <div className="form-group-compact">
+                                        <textarea placeholder="Message" rows="2"></textarea>
+                                    </div>
+                                    <button className="counselling-submit-btn">
+                                        SUBMIT <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" /></svg>
+                                    </button>
                                 </div>
-
-                                <div className="form-group">
-                                    <label>Mobile Number</label>
-                                    <div className="phone-input">
-                                        <span className="country-code">+91</span>
-                                        <input type="text" placeholder="8586080747" />
-                                    </div>
-                                </div>
-
-                                <div className="form-row">
-                                    <div className="form-group coupon-group">
-                                        <label>Coupon code</label>
-                                        <input type="text" defaultValue="DEGREE10" />
-                                        <span className="coupon-saved">You saved an additional ₹111/-</span>
-                                    </div>
-                                    <div className="form-group">
-                                        <label>Choose batch</label>
-                                        <select>
-                                            <option>21st May, 2026</option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div className="form-pricing">
-                                    <span className="f-current">₹ {prices.discounted || 999}</span>
-                                    <span className="f-original">₹ {prices.original || 2999}</span>
-                                    <span className="f-valid">Valid till {prices.expiry || '21st May'}</span>
-                                </div>
-
-                                <button className="form-enroll-btn">
-                                    <FaLock style={{ marginRight: '8px', fontSize: '14px', position: 'relative', top: '-1px' }} />
-                                    Enroll Securely Now
-                                </button>
-
-                                <div className="trust-badges-form">
-                                    <div className="t-badge">
-                                        <FaShieldAlt className="t-icon" />
-                                        <span>100% Secure Payment</span>
-                                    </div>
-                                    <div className="t-badge">
-                                        <FaUndo className="t-icon" />
-                                        <span>7-Day Refund Policy</span>
-                                    </div>
-                                </div>
-
-                                <p className="form-terms">By enrolling, you agree to our <a href="#">Terms and Conditions</a>.</p>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                {/* Curriculum & Projects Redesign - Tabbed Interface */}
-                <section className="curriculum-section-tabs" id="curriculum">
-                    <div className="curriculum-tabs-header">
-                        <h2>Curriculum & <span className="highlight-gradient1">Projects</span></h2>
-                        <p>Comprehensive syllabus designed by industry experts to make you job-ready.</p>
+                {/* Curriculum & Projects Redesign - Professional Trustable Layout */}
+                <section className="curriculum-section-redesigned" id="curriculum">
+                    <div className="curriculum-bg-pattern"></div>
+                    <div className="reviews-pro-heading-wrapper" style={{ position: 'relative', zIndex: 2 }}>
+                        <h2 className="reviews-pro-title">Curriculum & <span className="highlight-gradient1">Projects</span></h2>
+                        <p className="reviews-pro-subtitle">Explore the modules and hands-on projects that make our curriculum comprehensive and industry-relevant.</p>
                     </div>
 
-                    <div className="curriculum-tabs-layout">
-                        <div className="curriculum-tabs-sidebar">
-                            <h3 className="sidebar-title">Program Modules</h3>
-                            <div className="module-tabs-list">
+                    <div className="curriculum-redesigned-layout">
+                        <div className="curriculum-left-column">
+                            <div className="curriculum-course-header">
+                                <h3 className="course-subtitle-heading">{courseData.title || "AWS Certified Solutions Architect – Associate Training Program"}</h3>
+                                <div className="course-duration-badge">
+                                    <FaRegClock /> {content.duration || "45+ Hrs"} of learning
+                                </div>
+                            </div>
+                            <div className="timeline-modules-list">
+                                <div className="timeline-line"></div>
                                 {(content.curriculum || [
-                                    { title: "Introduction to Cloud Computing", content: "Basics of cloud architecture..." },
-                                    { title: "Amazon EC2 and Amazon EBS", content: "Compute scaling and storage..." },
-                                    { title: "Amazon Storage Services S3", content: "Simple Storage Service details..." },
-                                    { title: "Cloud Watch & SNS", content: "Monitoring and notifications..." },
-                                    { title: "Scaling and Load Distribution", content: "Auto-scaling groups and ELB..." }
+                                    { title: "Introduction to Cloud Computing", content: "Basics of cloud architecture and AWS global infrastructure." },
+                                    { title: "Amazon EC2 and Amazon EBS", content: "Compute scaling, storage options, and EC2 instance types." },
+                                    { title: "Amazon Storage Services S3 (Simple Storage Services)", content: "Simple Storage Service details, versioning, and lifecycle policies." },
+                                    { title: "Cloud Watch & SNS", content: "Monitoring metrics, setting alarms, and notifications." },
+                                    { title: "Scaling and Load Distribution in AWS", content: "Auto-scaling groups, Elastic Load Balancing, and Route 53." }
                                 ]).map((module, index) => (
-                                    <button
-                                        key={index}
-                                        className={`module-tab-btn ${activeModule === index ? 'active' : ''}`}
-                                        onClick={() => setActiveModule(index)}
-                                    >
-                                        <div className="module-tab-left">
-                                            <span className="module-tab-number">{(index + 1).toString().padStart(2, '0')}</span>
-                                            <span className="module-tab-title">{module.title}</span>
+                                    <div key={index} className="timeline-module-item">
+                                        <div className="timeline-dot">
+                                            <div className="timeline-dot-inner"></div>
                                         </div>
-                                        <FaCheckCircle className="module-tab-icon" />
-                                    </button>
+                                        <button
+                                            className={`timeline-module-btn ${activeModule === index ? 'open' : ''}`}
+                                            onClick={() => setActiveModule(activeModule === index ? null : index)}
+                                        >
+                                            <div className="module-btn-left">
+                                                <span className="module-count-badge">{(index + 1).toString().padStart(2, '0')}</span>
+                                                <span className="module-title-text">{module.title}</span>
+                                            </div>
+                                            <span className="module-btn-icon">{activeModule === index ? <FaMinus /> : <FaPlus />}</span>
+                                        </button>
+                                        <AnimatePresence>
+                                            {activeModule === index && (
+                                                <motion.div
+                                                    initial={{ height: 0, opacity: 0 }}
+                                                    animate={{ height: "auto", opacity: 1 }}
+                                                    exit={{ height: 0, opacity: 0 }}
+                                                    className="timeline-module-content"
+                                                >
+                                                    <div className="module-content-inner">
+                                                        <div className="module-content-text">
+                                                            {module.content}
+                                                        </div>
+                                                        <div className="module-content-features">
+                                                            <span><FaCheckCircle className="check" /> Hands-on Lab</span>
+                                                            <span><FaCheckCircle className="check" /> Assignments</span>
+                                                        </div>
+                                                    </div>
+                                                </motion.div>
+                                            )}
+                                        </AnimatePresence>
+                                    </div>
                                 ))}
                             </div>
-                            <button className="download-curriculum-btn-tabbed">
-                                <FaFileAlt style={{ marginRight: '8px' }} /> Download Full Syllabus
-                            </button>
+                            <div className="more-lessons-btn-wrapper">
+                                <button className="more-lessons-btn">View All Modules <FaChevronDown style={{ fontSize: '12px' }} /></button>
+                            </div>
                         </div>
 
-                        <div className="curriculum-tabs-content">
-                            <AnimatePresence mode="wait">
-                                <motion.div
-                                    key={activeModule}
-                                    initial={{ opacity: 0, x: 20 }}
-                                    animate={{ opacity: 1, x: 0 }}
-                                    exit={{ opacity: 0, x: -20 }}
-                                    transition={{ duration: 0.3 }}
-                                    className="module-content-card"
-                                >
-                                    <div className="module-content-header">
-                                        <div className="module-badge">Module {(activeModule || 0) + 1}</div>
-                                        <h3>{(content.curriculum || [{ title: "Introduction to Cloud Computing" }])[activeModule || 0]?.title}</h3>
-                                    </div>
+                        <div className="curriculum-right-column">
+                            <div className="trustable-provider-card">
+                                <div className="trust-shield-icon-wrapper">
+                                    <FaAward className="trust-shield-icon" />
+                                </div>
+                                <h3 className="trust-card-main-title">Industry Recognized</h3>
+                                <p className="trust-card-subtitle">Curriculum designed and delivered in collaboration with top industry leaders.</p>
 
-                                    <div className="module-content-body">
-                                        <h4>What you will learn:</h4>
-                                        <div className="module-description">
-                                            {(content.curriculum || [{ content: "Basics of cloud architecture..." }])[activeModule || 0]?.content}
-                                        </div>
-
-                                        <div className="module-projects-section">
-                                            <h4>Hands-on Practice:</h4>
-                                            <ul>
-                                                <li><FaLaptopCode className="list-icon" /> Practical assignments and quizzes</li>
-                                                <li><FaLightbulb className="list-icon" /> Real-world case studies</li>
-                                            </ul>
+                                <div className="provider-cards-container">
+                                    <div className="provider-section">
+                                        <h4 className="provider-section-title">Course Design By</h4>
+                                        <div className="provider-logos-row">
+                                            <div className="provider-logos-group">
+                                                <div className="logo-circle bg-red">
+                                                    <span className="logo-text-small">ACTE</span>
+                                                </div>
+                                                <div className="logo-circle bg-white with-shadow">
+                                                    <img src={getImageUrl(logo)} alt="careerfast" className="small-logo-img" />
+                                                </div>
+                                            </div>
+                                            <span className="provider-text">CAREERFAST</span>
                                         </div>
                                     </div>
-                                </motion.div>
-                            </AnimatePresence>
 
-                            <div className="course-provider-card-horizontal">
-                                <div className="provider-block-horizontal">
-                                    <span className="provider-label">Course Design By</span>
-                                    <div className="provider-info">
-                                        <div className="provider-logos-stack">
-                                            <div className="p-logo circle nasscom">A</div>
-                                            <div className="p-logo circle wipro">L</div>
+                                    <div className="provider-divider-subtle"></div>
+
+                                    <div className="provider-section">
+                                        <h4 className="provider-section-title">Course Offered By</h4>
+                                        <div className="provider-logos-row">
+                                            <div className="logo-circle bg-gradient">
+                                                <img src="https://www.acte.in/wp-content/uploads/2020/02/acte-logo.png" alt="acte" className="small-logo-img" />
+                                            </div>
+                                            <span className="provider-text">ACTE</span>
                                         </div>
-                                        <span className="provider-name">ACTE & LEARNOVITA</span>
                                     </div>
                                 </div>
-                                <div className="provider-divider-vertical"></div>
-                                <div className="provider-block-horizontal">
-                                    <span className="provider-label">Course Offered By</span>
-                                    <div className="provider-info">
-                                        <div className="p-logo circle croma">C</div>
-                                        <span className="provider-name">CareerFast Campus</span>
+
+                                <div className="trust-features-list">
+                                    <div className="trust-feature-item">
+                                        <FaCheckCircle className="check-icon-green" /> <span>100% Placement Assistance</span>
                                     </div>
+                                    <div className="trust-feature-item">
+                                        <FaCheckCircle className="check-icon-green" /> <span>Live Projects & Case Studies</span>
+                                    </div>
+                                </div>
+
+                                <div className="provider-action-section">
+                                    <button className="download-curriculum-btn-trust">
+                                        <FaDownload className="download-icon" /> Download Full Curriculum
+                                    </button>
                                 </div>
                             </div>
+                        </div>
+                    </div>
+                </section>
+
+                {/* Industry Projects Corporate Redesign */}
+                <section className="industry-projects-corporate" id="projects">
+                    <div className="projects-corp-container">
+                        <div className="projects-corp-header">
+                            <h2 className="projects-corp-title">Hands-On <span className="highlight-gradient1">Industry Projects</span></h2>
+                            <p className="projects-corp-subtitle">Gain practical experience by building real-world applications using industry-standard tools and technologies.</p>
+                        </div>
+
+                        <div className="projects-corp-grid">
+                            {[
+                                {
+                                    id: 1,
+                                    title: "Real-Time Stock Market Analysis",
+                                    desc: "Create a real-time stock market analytics system with DynamoDB, Lambda and AWS Kinesis. Utilise Amazon QuickSight to visualize trends, store insights in S3 and process real time stock data streams. For tracking systems and alarms, use CloudWatch.",
+                                    icon: <FaChartLine />,
+                                    tech: ["AWS Kinesis", "DynamoDB", "Lambda"]
+                                },
+                                {
+                                    id: 2,
+                                    title: "IoT Smart Home Automation",
+                                    desc: "Create a remote-control smart home system with AWS IoT Core, Lambda, and DynamoDB. Send alerts via social media, store data in S3, and use AWS Analytics to examine usage trends. Use CloudWatch to keep an eye on device health for dependability.",
+                                    icon: <FaHome />,
+                                    tech: ["AWS IoT Core", "Lambda", "DynamoDB"]
+                                },
+                                {
+                                    id: 3,
+                                    title: "AI-Powered Chatbot on AWS",
+                                    desc: "Create a chatbot for real-time consumer interactions with Amazon Lex, Lambda and DynamoDB. Connect AWS Polly for text to speech and S3 for data storage. Use API Gateway for deployment and CloudWatch for performance monitoring and optimisation.",
+                                    icon: <FaRobot />,
+                                    tech: ["Amazon Lex", "Lambda", "AWS Polly"]
+                                }
+                            ].map((project, idx) => (
+                                <div key={idx} className="project-card-corp">
+                                    <div className="project-card-corp-inner">
+                                        <div className="project-corp-header">
+                                            <div className="project-corp-icon">
+                                                {project.icon}
+                                            </div>
+                                            <div className="project-corp-badge">Project {project.id}</div>
+                                        </div>
+                                        <div className="project-corp-content">
+                                            <h3 className="project-corp-title">{project.title}</h3>
+                                            <p className="project-corp-desc">{project.desc}</p>
+                                        </div>
+                                        <div className="project-corp-footer">
+                                            <div className="project-corp-tech">
+                                                {project.tech.map((t, i) => (
+                                                    <span key={i} className="corp-tech-tag">{t}</span>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
                         </div>
                     </div>
                 </section>
@@ -447,7 +561,7 @@ export default function CourseSingle() {
                             <div className="benefits-v2-sidebar">
                                 {careerBenefitsData.map((item, index) => (
                                     <div
-                                        key={item.id}
+                                        key={index}
                                         className={`benefit-tab ${activeDesignation === index ? 'active' : ''}`}
                                         onClick={() => setActiveDesignation(index)}
                                     >
@@ -517,57 +631,177 @@ export default function CourseSingle() {
                     </div>
                 </section>
 
+                {/* Skills and Tools UI Redesign - Corporate Trustable */}
+                <section className="skills-tools-corporate" id="skills">
+                    <div className="skills-corp-container">
+                        <div className="skills-corp-header">
+                            <h2 className="corp-section-title">Core Competencies & <span className="highlight-gradient1">Tools</span></h2>
+                            <p className="corp-section-subtitle">Master the industry-standard skills and technologies required by top employers globally to become a proficient {courseData.title || "professional"}.</p>
+                        </div>
 
-                {/* Skills and Tools UI Redesign V2 */}
-                <section className="skills-tools-pro-v2" id="skills">
-                    <div className="skills-v2-container">
-                        <div className="skills-v2-grid-layout">
-                            <div className="skills-v2-left">
-                                <div className="section-title-wrapper">
-                                    <h2 className="v2-section-title">Top Skills You Will <span className="highlight-gradient">Master</span></h2>
-                                    <p className="v2-section-subtitle">Acquire highly sought-after industry skills and become a proficient {courseData.title || "Certification"} professional.</p>
-                                </div>
-                                <div className="premium-skills-grid">
-                                    {(content.skills && content.skills.length > 0 ? content.skills : [
-                                        "xxxx", "xxxx", "xxxx", "xxxx",
-                                        "xxxx", "xxxx"
-                                    ]).map((skill, index) => (
-                                        <motion.div
-                                            key={index}
-                                            className="premium-skill-card"
-                                            initial={{ opacity: 0, y: 10 }}
-                                            whileInView={{ opacity: 1, y: 0 }}
-                                            viewport={{ once: true }}
-                                            transition={{ delay: index * 0.05 }}
-                                        >
-                                            <div className="skill-icon-wrapper">
-                                                <svg viewBox="0 0 24 24" className="skill-icon-gradient"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" /></svg>
-                                            </div>
-                                            <span className="premium-skill-text">{skill}</span>
-                                        </motion.div>
-                                    ))}
-                                </div>
-                            </div>
-                            <div className="tools-v2-right">
+                        <div className="skills-corp-layout single-column-layout">
+                            <div className="skills-corp-right full-width-panel">
+                                <h3 className="corp-subheading center-subheading"><FaLaptopCode className="heading-icon-blue" /> Tools & Platforms Covered</h3>
                                 <motion.div
-                                    className="tools-glass-panel"
-                                    initial={{ opacity: 0, scale: 0.95 }}
+                                    className="corp-tools-panel"
+                                    initial={{ opacity: 0, scale: 0.98 }}
                                     whileInView={{ opacity: 1, scale: 1 }}
                                     viewport={{ once: true }}
                                 >
-                                    <h3 className="tools-panel-title">{(content.tools || []).length > 0 ? content.tools.length : "12"}+ Tools Covered</h3>
-                                    <div className="premium-tools-flex">
+                                    <div className="corp-tools-flex">
                                         {(content.tools && content.tools.length > 0 ? content.tools : [
-                                            "xxxx", "xxxx", "xxxx", "xxxx", "xxxx", "xxxx",
-                                            "xxxx", "xxxx", "xxxx", "xxxx", "xxxx", "xxxx"
-                                        ]).map((tool, index) => (
-                                            <div key={index} className="premium-tool-badge">
-                                                <div className="tool-dot"></div>
-                                                {tool}
-                                            </div>
-                                        ))}
+                                            "Amazon Web Services", "Google Cloud Platform", "Microsoft Azure", "Terraform",
+                                            "Kubernetes", "Docker", "Ansible", "Jenkins", "Chef", "VMware", "IBM Cloud", "DigitalOcean", "Alibaba Cloud"
+                                        ]).map((tool, index) => {
+                                            const name = tool.toLowerCase();
+                                            let icon = <div className="tool-dot-blue"></div>;
+                                            if (name.includes('amazon') || name.includes('aws')) icon = <SiAmazonwebservices className="tool-logo-icon" style={{ color: '#FF9900' }} />;
+                                            else if (name.includes('google') || name.includes('gcp')) icon = <SiGooglecloud className="tool-logo-icon" style={{ color: '#4285F4' }} />;
+                                            else if (name.includes('azure') || name.includes('microsoft')) icon = <FaMicrosoft className="tool-logo-icon" style={{ color: '#00A4EF' }} />;
+                                            else if (name.includes('terraform')) icon = <SiTerraform className="tool-logo-icon" style={{ color: '#7B42BC' }} />;
+                                            else if (name.includes('kubernetes')) icon = <SiKubernetes className="tool-logo-icon" style={{ color: '#326CE5' }} />;
+                                            else if (name.includes('docker')) icon = <FaDocker className="tool-logo-icon" style={{ color: '#2496ED' }} />;
+                                            else if (name.includes('ansible')) icon = <SiAnsible className="tool-logo-icon" style={{ color: '#EE0000' }} />;
+                                            else if (name.includes('jenkins')) icon = <SiJenkins className="tool-logo-icon" style={{ color: '#D24939' }} />;
+                                            else if (name.includes('chef')) icon = <SiChef className="tool-logo-icon" style={{ color: '#F09820' }} />;
+                                            else if (name.includes('vmware')) icon = <SiVmware className="tool-logo-icon" style={{ color: '#607078' }} />;
+                                            else if (name.includes('ibm')) icon = <FaCloud className="tool-logo-icon" style={{ color: '#052FAD' }} />;
+                                            else if (name.includes('digitalocean')) icon = <SiDigitalocean className="tool-logo-icon" style={{ color: '#0080FF' }} />;
+                                            else if (name.includes('alibaba')) icon = <SiAlibabacloud className="tool-logo-icon" style={{ color: '#FF6A00' }} />;
+
+                                            return (
+                                                <div key={index} className="corp-tool-badge">
+                                                    {icon}
+                                                    {tool}
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                    <div className="corp-trust-banner">
+                                        <FaShieldAlt className="trust-icon-shield" />
+                                        <span>Curriculum aligned with official industry certification standards.</span>
                                     </div>
                                 </motion.div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                {/* Certification Showcase Section */}
+                <section className="cert-showcase-section" id="certification">
+                    <div className="cert-showcase-container">
+                        <div className="cert-showcase-left">
+                            <h2 className="cert-showcase-title">
+                                Showcase your Course Completion<br />
+                                <span className='highlight-gradient'>Certificate to Recruiters</span>
+                            </h2>
+
+                            <ul className="cert-showcase-features">
+                                <li>
+                                    <FaCheckCircle className="cert-check-icon" />
+                                    <span>Training Certificate is Govern By 12 Global Associations.</span>
+                                </li>
+                                <li>
+                                    <FaCheckCircle className="cert-check-icon" />
+                                    <span>Training Certificate is Powered by "Wipro DICE ID"</span>
+                                </li>
+                                <li>
+                                    <FaCheckCircle className="cert-check-icon" />
+                                    <span>Training Certificate is Powered by "Verifiable Skill Credentials"</span>
+                                </li>
+                            </ul>
+
+                            <div className="cert-collab-section">
+                                <div className="cert-collab-header">
+                                    <span className="cert-collab-text">in Collaboration with</span>
+                                    <div className="cert-collab-line"></div>
+                                </div>
+                                <div className="cert-collab-logos">
+                                    <div className="collab-logo-wrapper">
+                                        <img src="https://www.acte.in/wp-content/uploads/2020/02/acte-logo.png" alt="ACTE" />
+                                    </div>
+                                    <div className="collab-logo-wrapper">
+                                        <img src="https://qubinex.com/wp-content/uploads/2025/01/q-logo.png" alt="Qubinex" />
+                                    </div>
+                                    <div className="collab-logo-wrapper">
+                                        <img src="https://www.linkplux.com/wp-content/uploads/2023/11/cropped-Linkplux-Chennai.png" alt="LINKPLUX" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="cert-showcase-actions">
+                                <button className="cert-btn-primary">Get In Touch</button>
+                                <button className="cert-btn-secondary">Get a Sample Certificate</button>
+                            </div>
+                        </div>
+
+                        <div className="cert-showcase-right">
+                            <div className="cert-image-wrapper">
+                                <img
+                                    src={certifications[activeCertIndex].image}
+                                    alt={certifications[activeCertIndex].title}
+                                    className="cert-showcase-img"
+                                />
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                {/* Upcoming Batches & Pricing Section */}
+                <section className="batch-pro-section" id="batches">
+                    <div className="batch-pro-container">
+                        <div className="batch-pro-heading-wrapper">
+                            <h2 className="reviews-pro-title">Upcoming <span className="highlight-gradient1">Batches & Pricing</span></h2>
+                            <p className="reviews-pro-subtitle">Choose a schedule that fits your lifestyle. Limited seats available per batch.</p>
+                        </div>
+
+                        <div className="batch-pro-card">
+                            <div className="batch-pro-left">
+                                <div className="batch-pro-header">
+                                    <div className="batch-duration-badge">
+                                        <FaRegClock className="b-icon" /> Careefast Quality Learning Experience
+                                    </div>
+                                </div>
+                                <div className="batch-list-pro">
+                                    {[
+                                        { date: '13-Jun-2026', type: 'Weekend', days: 'SAT - SUN', slot: 'Mor | Aft | Eve - Slot' },
+                                        { date: '15-Jun-2026', type: 'Weekday', days: 'MON - FRI', slot: 'Mor | Aft | Eve - Slot' },
+                                        { date: '10-Jun-2026', type: 'Weekday', days: 'MON - FRI', slot: 'Mor | Aft | Eve - Slot' }
+                                    ].map((batch, idx) => (
+                                        <div className="batch-item-pro" key={idx}>
+                                            <div className="batch-date-col">
+                                                <FaRegCalendarAlt className="b-icon-sm" /> <span>{batch.date}*</span>
+                                            </div>
+                                            <div className="batch-divider">|</div>
+                                            <div className="batch-type-col">
+                                                <span className={`b-type-badge ${batch.type.toLowerCase()}`}>{batch.type}</span>
+                                            </div>
+                                            <div className="batch-divider">|</div>
+                                            <div className="batch-days-col">{batch.days}</div>
+                                            <div className="batch-divider">|</div>
+                                            <div className="batch-slot-col">{batch.slot}</div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="batch-pro-right">
+                                <div className="bp-price-header">Course Price :</div>
+                                <div className="bp-region-badge">For Indian</div>
+                                <div className="bp-price-original">₹ 17,700</div>
+                                <div className="bp-price-discounted">₹ 15,930</div>
+                                <div className="bp-discount-tag">10 % OFF, Save ₹ 1770</div>
+
+                                <div className="bp-timer-box">
+                                    <FaRegClock className="bp-timer-icon" /> Expires in: <strong>00D : 06H : 48M : 42S</strong>
+                                </div>
+
+                                <button className="bp-enroll-btn">
+                                    ENROLL NOW
+                                </button>
+                                <div className="bp-indicative-text">
+                                    Program fees are indicative only. <a href="#">*Know more</a>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -589,7 +823,7 @@ export default function CourseSingle() {
                                     <img src="https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg" alt="Amazon" />
                                     <img src="https://upload.wikimedia.org/wikipedia/commons/2/2f/Google_2015_logo.svg" alt="Google" />
                                     <img src="https://cdn.brandfetch.io/idssig0_jY/theme/dark/logo.svg?c=1bxid64Mup7aczewSAYMX&t=1687855848599" alt="Zoho" />
-                                    <img src="https://cdn.worldvectorlogo.com/logos/tata-consultancy-services.svg" alt="TCS" />
+                                    <img src="https://www.learnovita.com/wp-content/uploads/2025/01/tcsacte.png" alt="TCS" />
                                     <img src="https://upload.wikimedia.org/wikipedia/commons/1/18/Dell_logo_2016.svg" alt="Dell" />
                                     <img src="https://upload.wikimedia.org/wikipedia/commons/a/ad/HP_logo_2012.svg" alt="HP" />
                                 </div>
@@ -599,7 +833,7 @@ export default function CourseSingle() {
                                     <img src="https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg" alt="Amazon" />
                                     <img src="https://upload.wikimedia.org/wikipedia/commons/2/2f/Google_2015_logo.svg" alt="Google" />
                                     <img src="https://cdn.brandfetch.io/idssig0_jY/theme/dark/logo.svg?c=1bxid64Mup7aczewSAYMX&t=1687855848599" alt="Zoho" />
-                                    <img src="https://cdn.worldvectorlogo.com/logos/tata-consultancy-services.svg" alt="TCS" />
+                                    <img src="https://www.learnovita.com/wp-content/uploads/2025/01/tcsacte.png" alt="TCS" />
                                     <img src="https://upload.wikimedia.org/wikipedia/commons/1/18/Dell_logo_2016.svg" alt="Dell" />
                                     <img src="https://upload.wikimedia.org/wikipedia/commons/a/ad/HP_logo_2012.svg" alt="HP" />
                                 </div>
@@ -609,8 +843,7 @@ export default function CourseSingle() {
                                 <div className="partners-v2-marquee-content">
                                     <img src="https://upload.wikimedia.org/wikipedia/commons/5/50/Oracle_logo.svg" alt="Oracle" />
                                     <img src="https://upload.wikimedia.org/wikipedia/commons/9/9d/Capgemini_201x_logo.svg" alt="Capgemini" />
-                                    <img src="https://upload.wikimedia.org/wikipedia/commons/c/c9/Intel-logo.svg" alt="Intel" />
-                                    <img src="https://upload.wikimedia.org/wikipedia/commons/3/36/Tech_Mahindra_New_Logo.svg" alt="Tech Mahindra" />
+                                    <img src="https://www.learnovita.com/wp-content/uploads/2025/01/tech.png" alt="Tech Mahindra" />
                                     <img src="https://upload.wikimedia.org/wikipedia/commons/a/a0/Wipro_Primary_Logo_Color_RGB.svg" alt="Wipro" />
                                     <img src="https://upload.wikimedia.org/wikipedia/commons/7/7b/Adobe_Systems_logo_and_wordmark.svg" alt="Adobe" />
                                     <img src="https://upload.wikimedia.org/wikipedia/commons/9/95/Infosys_logo.svg" alt="Infosys" />
@@ -619,8 +852,7 @@ export default function CourseSingle() {
                                 <div className="partners-v2-marquee-content">
                                     <img src="https://upload.wikimedia.org/wikipedia/commons/5/50/Oracle_logo.svg" alt="Oracle" />
                                     <img src="https://upload.wikimedia.org/wikipedia/commons/9/9d/Capgemini_201x_logo.svg" alt="Capgemini" />
-                                    <img src="https://upload.wikimedia.org/wikipedia/commons/c/c9/Intel-logo.svg" alt="Intel" />
-                                    <img src="https://upload.wikimedia.org/wikipedia/commons/3/36/Tech_Mahindra_New_Logo.svg" alt="Tech Mahindra" />
+                                    <img src="https://www.learnovita.com/wp-content/uploads/2025/01/tech.png" alt="Tech Mahindra" />
                                     <img src="https://upload.wikimedia.org/wikipedia/commons/a/a0/Wipro_Primary_Logo_Color_RGB.svg" alt="Wipro" />
                                     <img src="https://upload.wikimedia.org/wikipedia/commons/7/7b/Adobe_Systems_logo_and_wordmark.svg" alt="Adobe" />
                                     <img src="https://upload.wikimedia.org/wikipedia/commons/9/95/Infosys_logo.svg" alt="Infosys" />
@@ -637,7 +869,7 @@ export default function CourseSingle() {
                         <div className="njs-content-left-neat">
                             <h2 className="njs-heading-neat">
                                 Not Just Studying,<br />
-                                <span>We're Doing Much More!</span>
+                                <span className="highlight-gradient1">We're Doing Much More!</span>
                             </h2>
                             <p className="njs-description-neat">
                                 Empowering your learning journey through real-world experiences, dedicated placement support, and continuous innovation.
@@ -714,140 +946,14 @@ export default function CourseSingle() {
                     </div>
                 </section>
 
-
-                {/* Exam & Certification Pro Section */}
-                <section className="pro-cert-section" id="certification">
-                    <div className="pro-cert-container">
-                        <div className="pro-cert-left">
-                            <div className="pro-cert-header">
-                                <h2 className="pro-cert-title">Exam & <span className="highlight-gradient">{courseData.title || "Java"}</span> Certification</h2>
-                                <p className="pro-cert-subtitle">Validate your skills and accelerate your career with our industry-recognized certification.</p>
-                            </div>
-
-                            <div className="pro-cert-faq-list">
-                                {(content.certificationQs && content.certificationQs.length > 0 ? content.certificationQs : [
-                                    { q: "Question 1", a: "Lorem ipsum dolor sit amet consectetur adipisicing elit. Quisquam, quod." },
-                                    { q: "Question 2", a: "Lorem ipsum dolor sit amet consectetur adipisicing elit. Quisquam, quod." },
-                                    { q: "Question 3", a: "Lorem ipsum dolor sit amet consectetur adipisicing elit. Quisquam, quod." },
-                                    { q: "Question 4", a: "Lorem ipsum dolor sit amet consectetur adipisicing elit. Quisquam, quod." },
-                                    { q: "Question 5", a: "Lorem ipsum dolor sit amet consectetur adipisicing elit. Quisquam, quod." }
-                                ]).map((item, i) => (
-                                    <div key={i} className={`pro-cert-faq-item ${openCertFaqIndex === i ? 'open' : ''}`}>
-                                        <div
-                                            className="pro-cert-faq-question"
-                                            onClick={() => setOpenCertFaqIndex(openCertFaqIndex === i ? null : i)}
-                                        >
-                                            <div className="pro-cert-q-flex">
-                                                <div className="pro-cert-q-icon">
-                                                    <FaCheckCircle className={openCertFaqIndex === i ? "active-icon" : "inactive-icon"} />
-                                                </div>
-                                                <span className="pro-cert-q-text">{item.q}</span>
-                                            </div>
-                                            <div className="pro-cert-faq-chevron">
-                                                <FaChevronDown className={openCertFaqIndex === i ? "rotated" : ""} />
-                                            </div>
-                                        </div>
-                                        <AnimatePresence>
-                                            {openCertFaqIndex === i && (
-                                                <motion.div
-                                                    initial={{ height: 0, opacity: 0 }}
-                                                    animate={{ height: "auto", opacity: 1 }}
-                                                    exit={{ height: 0, opacity: 0 }}
-                                                    transition={{ duration: 0.3, ease: "easeInOut" }}
-                                                    className="pro-cert-faq-answer"
-                                                >
-                                                    <div className="pro-cert-faq-answer-inner">
-                                                        <p>{item.a}</p>
-                                                    </div>
-                                                </motion.div>
-                                            )}
-                                        </AnimatePresence>
-                                    </div>
-                                ))}
-                            </div>
-
-                            <div className="pro-cert-action-btns">
-                                <button className="btn-pro-primary">
-                                    <FaAward className="btn-icon" /> GET CERTIFICATION
-                                </button>
-                                <button className="btn-pro-secondary">
-                                    <FaGraduationCap className="btn-icon" /> START LEARNING
-                                </button>
-                            </div>
-                        </div>
-
-                        <div className="pro-cert-right">
-                            <motion.div
-                                className="pro-cert-image-wrapper"
-                                initial={{ opacity: 0, y: 20 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                viewport={{ once: true }}
-                                transition={{ duration: 0.5 }}
-                            >
-                                <div className="pro-cert-badge-floating">
-                                    <img src="https://cdn-icons-png.flaticon.com/512/5968/5968282.png" alt="Java" className="tech-badge" />
-                                    <span>Official Certification</span>
-                                </div>
-                                <AnimatePresence mode="wait">
-                                    <motion.img
-                                        key={activeCertIndex}
-                                        src={certifications[activeCertIndex].image}
-                                        alt={certifications[activeCertIndex].title}
-                                        className="pro-cert-img"
-                                        initial={{ opacity: 0, x: 20 }}
-                                        animate={{ opacity: 1, x: 0 }}
-                                        exit={{ opacity: 0, x: -20 }}
-                                        transition={{ duration: 0.3 }}
-                                    />
-                                </AnimatePresence>
-                            </motion.div>
-
-                            <div className="pro-cert-slider-wrapper">
-                                <div className="pro-cert-slider-controls">
-                                    <button className="pro-cert-slider-btn prev" onClick={prevCert}>
-                                        <FaChevronLeft />
-                                    </button>
-                                    <div className="pro-cert-slider-text">
-                                        <AnimatePresence mode="wait">
-                                            <motion.div
-                                                key={activeCertIndex}
-                                                initial={{ opacity: 0, y: 10 }}
-                                                animate={{ opacity: 1, y: 0 }}
-                                                exit={{ opacity: 0, y: -10 }}
-                                                transition={{ duration: 0.3 }}
-                                            >
-                                                <h4>{certifications[activeCertIndex].title}</h4>
-                                                <span>{certifications[activeCertIndex].subtitle}</span>
-                                            </motion.div>
-                                        </AnimatePresence>
-                                    </div>
-                                    <button className="pro-cert-slider-btn next" onClick={nextCert}>
-                                        <FaChevronRight />
-                                    </button>
-                                </div>
-                                <div className="pro-cert-slider-dots">
-                                    {certifications.map((_, idx) => (
-                                        <span
-                                            key={idx}
-                                            className={`dot ${activeCertIndex === idx ? 'active' : ''}`}
-                                            onClick={() => setActiveCertIndex(idx)}
-                                            style={{ cursor: 'pointer' }}
-                                        ></span>
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
                 {/* Comparison Section */}
                 <section className="comparison-pro-section-v2" id="comparison">
                     <div className="comparison-pro-container-v2">
                         <div className="comparison-header-v2">
-                            <h2 className="comparison-title-v2">Why learn with <span className="highlight-gradient">CareerFast?</span></h2>
+                            <h2 className="comparison-title-v2">Why learn with <span className="highlight-gradient1">CareerFast?</span></h2>
                             <p className="comparison-subtitle-v2">Compare our features against standard learning platforms and see why we are the preferred choice for career transformation.</p>
                         </div>
-                        
+
                         <div className="comparison-table-wrapper-v2">
                             <div className="comparison-table-v2">
                                 <div className="c-row-v2 c-header-row-v2">
@@ -901,7 +1007,7 @@ export default function CourseSingle() {
 
                         <div className="reviews-tabs-header-wrapper">
                             <div className="reviews-tabs-header">
-                                {['Video Reviews', 'Placements', 'Voice Reviews'].map(tab => (
+                                {['All', 'Career Gap to IT', 'Freshers to IT', 'Non-IT to IT'].map(tab => (
                                     <button
                                         key={tab}
                                         className={`review-tab-btn ${activeReviewTab === tab ? 'active' : ''}`}
@@ -913,90 +1019,74 @@ export default function CourseSingle() {
                             </div>
                         </div>
 
-                        {activeReviewTab === 'Video Reviews' && (
+                        {activeReviewTab === 'All' && (
                             <div className="video-reviews-wrapper">
-                                <div className="video-reviews-grid">
-                                    {[
-                                        { name: "ALI SALIH MOHAMMEDNAJEED SALIH", course: "Python Django", img: "https://www.learnovita.com/wp-content/uploads/2026/06/DHINAKARAN.png", review: "Happy Learner", location: "SUDAN" },
-                                        { name: "ISHA KUMARI", course: "SP3D", img: "https://www.learnovita.com/wp-content/uploads/2026/06/DEVIPRIYA.png", review: "\"The trainer taught very well, and we regularly receive updates about all the latest job opportunities.\"", location: "" },
-                                        { name: "VISHAL KUMAR", course: "Digital Marketing", img: "https://www.learnovita.com/wp-content/uploads/2026/06/DIWAKAR.png", review: "Happy Learner", location: "" },
-                                        { name: "OMER MAHIR ELHAJ ABDALLA", course: "Python Django", img: "https://www.learnovita.com/wp-content/uploads/2026/06/ADHAVAN.png", review: "Happy Learner", location: "SUDAN" },
-                                        { name: "NASR AMEIR ELSHIEKH HASSAN", course: "Python Django", img: "https://www.learnovita.com/wp-content/uploads/2026/06/GANESH-RAJ.png", review: "Happy Learner", location: "SUDAN" },
-                                        { name: "SATYAM", course: "Data Analytics", img: "https://www.learnovita.com/wp-content/uploads/2026/06/NIRMAL.png", review: "\"I have learned so much at Croma Campus and will always proudly recommend it to everyone.\"", location: "" }
-                                    ].map((story, i) => (
-                                        <div key={i} className="video-review-card-pro">
-                                            <div className="video-thumbnail-pro">
-                                                <img src={story.img} alt={story.name} />
-                                                <div className="play-button-overlay-pro">
-                                                    <div className="play-button-circle-pro">
-                                                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+                                <div className="video-reviews-marquee-container">
+                                    <div className="video-reviews-marquee-track">
+                                        {[1, 2].map((trackIdx) => (
+                                            <div key={trackIdx} className="video-reviews-marquee-slide">
+                                                {[
+                                                    { name: "ALI SALIH MOHAMMEDNAJEED SALIH", course: "Python Django", img: "https://www.learnovita.com/wp-content/uploads/2026/06/DHINAKARAN.png", review: "Happy Learner", location: "SUDAN" },
+                                                    { name: "ISHA KUMARI", course: "SP3D", img: "https://www.learnovita.com/wp-content/uploads/2026/06/DEVIPRIYA.png", review: "\"The trainer taught very well, and we regularly receive updates about all the latest job opportunities.\"", location: "" },
+                                                    { name: "VISHAL KUMAR", course: "Digital Marketing", img: "https://www.learnovita.com/wp-content/uploads/2026/06/DIWAKAR.png", review: "Happy Learner", location: "" },
+                                                    { name: "OMER MAHIR ELHAJ ABDALLA", course: "Python Django", img: "https://www.learnovita.com/wp-content/uploads/2026/06/ADHAVAN.png", review: "Happy Learner", location: "SUDAN" },
+                                                    { name: "NASR AMEIR ELSHIEKH HASSAN", course: "Python Django", img: "https://www.learnovita.com/wp-content/uploads/2026/06/GANESH-RAJ.png", review: "Happy Learner", location: "SUDAN" },
+                                                    { name: "SATYAM", course: "Data Analytics", img: "https://www.learnovita.com/wp-content/uploads/2026/06/NIRMAL.png", review: "\"I have learned so much at Careerfast and will always proudly recommend it to everyone.\"", location: "" }
+                                                ].map((story, i) => (
+                                                    <div key={i} className="video-review-card-pro">
+                                                        <div className="video-thumbnail-pro">
+                                                            <img src={story.img} alt={story.name} />
+                                                            <div className="play-button-overlay-pro">
+                                                                <div className="play-button-circle-pro">
+                                                                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div className="video-review-content-pro">
+                                                            <div className="review-company-tag-pro">
+                                                                <span className="careerfast-badge">Careerfast</span> <span className="tag-text">#1 Asia's Leading Edtech</span>
+                                                            </div>
+                                                            <div className="review-text-pro">
+                                                                {story.review !== "Happy Learner" ? `"${story.review.replace(/^"|"$/g, '')}"` : `"I had a great learning experience. Highly recommended!"`}
+                                                            </div>
+                                                            <div className="reviewer-profile-pro">
+                                                                <div className="reviewer-info-pro">
+                                                                    <div className="reviewer-name-pro">{story.name}</div>
+                                                                    <div className="reviewer-course-pro">{story.course} {story.location && <span className="location-dot">• {story.location}</span>}</div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
                                                     </div>
-                                                </div>
+                                                ))}
                                             </div>
-                                            <div className="video-review-content-pro">
-                                                <div className="review-company-tag-pro">
-                                                    <span className="careerfast-badge">Careerfast</span> <span className="tag-text">#1 Asia's Leading Edtech</span>
-                                                </div>
-                                                <div className="review-text-pro">
-                                                    {story.review !== "Happy Learner" ? `"${story.review.replace(/^"|"$/g, '')}"` : `"I had a great learning experience. Highly recommended!"`}
-                                                </div>
-                                                <div className="reviewer-profile-pro">
-                                                    <div className="reviewer-info-pro">
-                                                        <div className="reviewer-name-pro">{story.name}</div>
-                                                        <div className="reviewer-course-pro">{story.course} {story.location && <span className="location-dot">• {story.location}</span>}</div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                                <button className="slider-nav-btn-pro next-btn">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                                </button>
-                            </div>
-                        )}
-                        {activeReviewTab === 'Placements' && (
-                            <div className="video-reviews-wrapper">
-                                <div className="placeholder-tab-content-pro">
-                                    Placements content coming soon.
+                                        ))}
+                                    </div>
                                 </div>
                             </div>
                         )}
-                        {activeReviewTab === 'Voice Reviews' && (
+                        {activeReviewTab === 'Career Gap to IT' && (
                             <div className="video-reviews-wrapper">
                                 <div className="placeholder-tab-content-pro">
-                                    Voice Reviews content coming soon.
+                                    Career Gap to IT content coming soon.
+                                </div>
+                            </div>
+                        )}
+                        {activeReviewTab === 'Freshers to IT' && (
+                            <div className="video-reviews-wrapper">
+                                <div className="placeholder-tab-content-pro">
+                                    Freshers to IT content coming soon.
+                                </div>
+                            </div>
+                        )}
+                        {activeReviewTab === 'Non-IT to IT' && (
+                            <div className="video-reviews-wrapper">
+                                <div className="placeholder-tab-content-pro">
+                                    Non-IT to IT content coming soon.
                                 </div>
                             </div>
                         )}
                     </div>
                 </section>
-
-                <div className="contact-support-banner">
-                    <div className="cs-container">
-                        <div className="cs-left">
-                            <div className="cs-subheading">FOR QUERIES, FEEDBACK OR ASSISTANCE</div>
-                            <div className="cs-heading">Contact <span className="highlight-gradient1">Careerfast</span> Learner Support</div>
-                            <div className="cs-text">Best of support with us</div>
-                        </div>
-                        <div className="cs-right">
-                            <div className="cs-btn-group">
-                                <div className="cs-btn-label">FOR VOICE SUPPORT</div>
-                                <a href="tel:+919711526942" className="cs-btn">
-                                    <span className="cs-icon red"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79c1.44 2.83 3.76 5.15 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" /></svg></span>
-                                    +91-971 152 6942
-                                </a>
-                            </div>
-                            <div className="cs-btn-group">
-                                <div className="cs-btn-label">FOR WHATSAPP SUPPORT</div>
-                                <a href="https://wa.me/919711526942" className="cs-btn">
-                                    <span className="cs-icon green"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.76.46 3.45 1.34 4.96L2 22l5.35-1.4c1.46.82 3.1 1.25 4.79 1.25 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zM17.15 14.65c-.27.76-1.57 1.45-2.2 1.54-.61.08-1.4.15-2.29-.14-1.07-.35-2.58-1.21-3.69-2.31-1.11-1.1-1.96-2.61-2.31-3.69-.29-.89-.22-1.68-.14-2.29.09-.63.78-1.93 1.54-2.2.35-.12.74-.15 1.1-.03.36.12.59.39.81.93.36.88.62 1.63.71 1.81.09.18.14.39.03.66-.11.27-.18.42-.36.63-.18.21-.36.39-.5.53-.14.15-.29.3-.12.6.17.3.73 1.58 2.01 1.09 1.01 2.01 1.33 2.31 1.5.3.17.48.14.66-.06.18-.21.75-.86.96-1.16.21-.3.42-.25.69-.15.27.1 1.73.81 2.02.96.3.15.5.22.56.36.06.14.06.81-.21 1.57z" /></svg></span>
-                                    +91-971 152 6942
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
 
                 {/* FAQ Section */}
                 <section className="section-card custom-faq-section" id="faq">
@@ -1037,61 +1127,86 @@ export default function CourseSingle() {
                     </div>
                 </section>
 
-                {/* Related Courses Section */}
-                {relatedCourses.length > 0 && (
-                    <section className="related-courses-section">
-                        <div className="rc-container">
-                            <div className="rc-v2-header">
-                                <span className="rc-v2-subtitle"><span className="rc-v2-line"></span> BROWSE RELATED COURSES <span className="rc-v2-line"></span></span>
-                                <h2 className="rc-v2-title">Most Popular Courses</h2>
+                <div className="promo-banner-section">
+                    <div className="promo-banner-container">
+                        <div className="promo-banner-left">
+                            <div className="promo-guarantee-pill">
+                                100% JOB GUARANTEE
                             </div>
-
-                            <div className="rc-v2-grid">
-                                {relatedCourses.map((course, index) => {
-                                    const courseContent = typeof course.content === 'string' ? JSON.parse(course.content) : (course.content || {});
-                                    const price = courseContent?.hero?.prices?.discounted || 999;
-                                    const students = course.enrollmentCount || "3.5k";
-                                    const duration = courseContent?.duration || "78h 15m";
-                                    const date = "10 May, 2024";
-                                    const instructorName = "Rose Marry";
-                                    const instructorImg = "https://i.pravatar.cc/150?u=" + index;
-
-                                    return (
-                                        <Link href={`/courses/${course.slug}`} key={course.id || index} className="rc-v2-card">
-                                            <div className="rc-v2-card-img-wrapper">
-                                                <img src={course.image || 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3'} alt={course.title} className="rc-v2-card-img" />
-                                                <div className="rc-v2-price-badge">₹{price}</div>
-                                            </div>
-                                            <div className="rc-v2-card-body">
-                                                <h3 className="rc-v2-card-title">{course.title}</h3>
-                                                <div className="rc-v2-meta-row">
-                                                    <div className="rc-v2-meta-item">
-                                                        <FaRegUser className="rc-v2-meta-icon" /> {students} Students
-                                                    </div>
-                                                    <div className="rc-v2-meta-item">
-                                                        <FaHistory className="rc-v2-meta-icon" /> {duration}
-                                                    </div>
-                                                    <div className="rc-v2-meta-item">
-                                                        <FaRegCalendarAlt className="rc-v2-meta-icon" /> {date}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div className="rc-v2-card-footer">
-                                                <div className="rc-v2-instructor">
-                                                    <img src={instructorImg} alt={instructorName} className="rc-v2-instructor-img" />
-                                                    <span className="rc-v2-instructor-name">{instructorName}</span>
-                                                </div>
-                                                <div className="rc-v2-rating">
-                                                    <FaStar /><FaStar /><FaStar /><FaStar /><FaStar />
-                                                </div>
-                                            </div>
-                                        </Link>
-                                    );
-                                })}
+                            <h2 className="promo-heading">
+                                Global Quality Training<br />
+                                <span className="promo-highlight">At The Lowest Fees & Expert Trainer</span>
+                            </h2>
+                            <div className="promo-flags-wrapper">
+                                <span className="promo-flags-text">AVAILABLE IN:</span>
+                                <div className="promo-flags-icons">
+                                    <img src="https://flagcdn.com/w160/in.png" alt="India" title="India" className="flag-icon" />
+                                    <img src="https://flagcdn.com/w160/ca.png" alt="Canada" title="Canada" className="flag-icon" />
+                                    <img src="https://flagcdn.com/w160/us.png" alt="USA" title="USA" className="flag-icon" />
+                                    <img src="https://flagcdn.com/w160/sg.png" alt="Singapore" title="Singapore" className="flag-icon" />
+                                    <img src="https://flagcdn.com/w160/ae.png" alt="UAE" title="UAE" className="flag-icon" />
+                                    <img src="https://flagcdn.com/w160/au.png" alt="Australia" title="Australia" className="flag-icon" />
+                                    <img src="https://flagcdn.com/w160/eu.png" alt="Europe" title="Europe" className="flag-icon" />
+                                    <img src="https://flagcdn.com/w160/de.png" alt="Germany" title="Germany" className="flag-icon" />
+                                </div>
                             </div>
                         </div>
-                    </section>
-                )}
+                        <div className="promo-banner-right">
+                            <div className="promo-enquiry-card">
+                                <div className="promo-enquiry-text">Need custom pricing?</div>
+                                <div className="promo-enquiry-actions">
+                                    <button className="promo-enquiry-btn">ENQUIRY NOW</button>
+                                    <a href="https://wa.me/919711526942" className="promo-whatsapp-btn" target="_blank" rel="noopener noreferrer">
+                                        <FaWhatsapp className="promo-wa-icon" />
+                                    </a>
+                                </div>
+                                <div className="promo-enquiry-rating">
+                                    <div className="promo-stars">
+                                        <FaStar /><FaStar /><FaStar /><FaStar /><FaStar />
+                                    </div>
+                                    <span className="promo-rating-text">4.9/5 from 50k+ students</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Theme Tags Section */}
+                <section className="theme-tags-section">
+                    <div className="theme-tags-container">
+
+                        <div className="theme-tags-category">
+                            <h3 className="theme-tags-title">Recommended Job Courses</h3>
+                            <div className="theme-tags-pills">
+                                {['Full Stack', 'UI & UX', 'Advanced excel', 'Cyber Ark', 'PMP', 'GEN AI', 'GEN AI & ML', 'AI & ML', 'PRIMAVERA P6', 'Business Analyst'].map(tag => (
+                                    <Link href="#" key={tag} className="tag-pill">{tag}</Link>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="theme-tags-category">
+                            <h3 className="theme-tags-title">Trending Courses</h3>
+                            <div className="theme-tags-inline-list">
+                                {['Artificial Intelligence', 'Salesforce', 'Power BI', 'Microsoft Azure', 'PMP', 'Cyber Security', 'Cloud Computing', 'Data Analytics', 'Scrum Master', 'Workday', 'Full Stack', 'Data Science', 'Dot Net', 'Java', 'Software Testing', 'Ethical Hacking', 'Devops', 'Python', 'AWS', 'Digital Marketing', 'Selenium'].map((tag, idx, arr) => (
+                                    <React.Fragment key={tag}>
+                                        <Link href="#" className="tag-inline">{tag}</Link>
+                                        {idx < arr.length - 1 && <span className="tag-separator">|</span>}
+                                    </React.Fragment>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="theme-tags-category">
+                            <h3 className="theme-tags-title">Find DevOps Training in <span className="highlight-theme">Other Cities</span></h3>
+                            <div className="theme-tags-pills">
+                                {['Chennai', 'Bangalore', 'Hyderabad', 'Pune', 'Delhi', 'Gurgaon', 'Kolkata', 'Mumbai', 'Noida'].map(tag => (
+                                    <Link href="#" key={tag} className="tag-pill">{tag}</Link>
+                                ))}
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
 
             </div>
             <Footer />
