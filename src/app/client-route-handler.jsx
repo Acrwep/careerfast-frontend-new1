@@ -4,6 +4,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { storeLoginStatus } from '../Redux/Slice';
+import { isTokenExpired, ShowModal } from '../ApiService/action';
 
 export default function ClientRouteHandler({ children }) {
   const pathname = usePathname();
@@ -21,6 +22,19 @@ export default function ClientRouteHandler({ children }) {
     } catch (error) {
       console.error("Invalid JSON in localStorage", error);
     }
+
+    const checkToken = () => {
+      const AccessToken = localStorage.getItem("AccessToken");
+      if (AccessToken && isTokenExpired(AccessToken)) {
+        ShowModal();
+        localStorage.removeItem("AccessToken");
+      }
+    };
+
+    checkToken();
+    const intervalId = setInterval(checkToken, 60000);
+
+    return () => clearInterval(intervalId);
   }, []);
 
   useEffect(() => {

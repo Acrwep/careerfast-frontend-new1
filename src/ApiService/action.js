@@ -41,7 +41,7 @@ api.interceptors.request.use(
 
 
 // TokenExpired
-const isTokenExpired = (token) => {
+export const isTokenExpired = (token) => {
   if (!token) return true; // No token means it's "expired"
 
   try {
@@ -63,7 +63,7 @@ const isTokenExpired = (token) => {
 };
 
 // modal
-const ShowModal = () => {
+export const ShowModal = () => {
   if (isModalVisible) {
     return; // Don't open a new modal if one is already visible
   }

@@ -10,36 +10,29 @@ import {
     FaCheckCircle,
     FaRocket,
     FaLaptopCode,
-    FaLightbulb,
     FaUsers,
     FaUserTie,
-    FaFileAlt,
     FaWhatsapp,
     FaBriefcase,
     FaChartLine,
     FaShieldAlt,
-    FaUndo,
-    FaLock,
     FaStar,
     FaChevronDown,
-    FaChevronLeft,
-    FaChevronRight,
     FaAward,
-    FaGraduationCap,
-    FaRegUser,
-    FaHistory,
     FaRegCalendarAlt,
     FaRegClock,
     FaVideo,
     FaDownload,
     FaPlus,
     FaMinus,
-    FaAws,
     FaMicrosoft,
     FaCloud,
     FaDocker,
     FaHome,
-    FaRobot
+    FaRobot,
+    FaPhoneAlt,
+    FaFileAlt,
+    FaCode
 } from "react-icons/fa";
 import {
     SiAmazonwebservices, SiGooglecloud, SiTerraform, SiKubernetes,
@@ -57,7 +50,6 @@ export default function CourseSingle() {
     const [activeDesignation, setActiveDesignation] = useState(0);
     const [activeReviewTab, setActiveReviewTab] = useState('All');
     const [openFaqIndex, setOpenFaqIndex] = useState(null);
-    const [openCertFaqIndex, setOpenCertFaqIndex] = useState(null);
     const [activeCertIndex, setActiveCertIndex] = useState(0);
 
     const certifications = [
@@ -78,13 +70,6 @@ export default function CourseSingle() {
         }
     ];
 
-    const nextCert = () => {
-        setActiveCertIndex((prev) => (prev + 1) % certifications.length);
-    };
-
-    const prevCert = () => {
-        setActiveCertIndex((prev) => (prev - 1 + certifications.length) % certifications.length);
-    };
     const [courseData, setCourseData] = useState(null);
     const [relatedCourses, setRelatedCourses] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -198,7 +183,6 @@ export default function CourseSingle() {
     const careerBenefitsData = content.careerSection?.roles && content.careerSection.roles.length > 0 ? content.careerSection.roles : defaultCareerRoles;
 
     const hero = content.hero || {};
-    const highlights = hero.highlights || [];
     const prices = hero.prices || { original: courseData.originalPrice, discounted: courseData.discountedPrice, expiry: courseData.offerExpiry };
 
 
@@ -229,66 +213,57 @@ export default function CourseSingle() {
                             </motion.h1>
 
                             <div className="hero-ratings-row">
-                                <span className="rating-score">(4.5)</span>
+                                <span className="rating-score">({hero?.ratings?.overall || "4.5"})</span>
                                 <div className="rating-stars">
                                     <FaStar /><FaStar /><FaStar /><FaStar /><FaStar />
                                 </div>
                                 <span className="rating-separator">|</span>
-                                <span className="rating-count">{courseData.enrollmentCount || '11896'} Ratings</span>
-                                <span className="rating-separator">|</span>
                                 <div className="rating-platform">
                                     <img src="https://www.learnovita.com/wp-content/uploads/2025/03/icons8-google-23.png" alt="Google" className="rating-icon-g" />
-                                    <span>4.7/5</span>
+                                    <span>{hero?.ratings?.google || "4.7/5"}</span>
                                 </div>
                                 <div className="rating-platform">
                                     <div className="rating-icon-circle course-report-circle">
-                                        <img src="https://www.learnovita.com/wp-content/uploads/2025/03/CR_Logo_Circle-1.png" alt="SwitchUp" className="rating-icon-su" />
+                                        <img src="https://www.learnovita.com/wp-content/uploads/2025/03/CR_Logo_Circle-1.png" alt="Course Report" className="rating-icon-su" />
                                     </div>
-                                    <span>4.8/5</span>
+                                    <span>{hero?.ratings?.courseReport || "4.8/5"}</span>
                                 </div>
                                 <div className="rating-platform">
                                     <div className="rating-icon-circle switchup-circle">
                                         <img src="https://www.learnovita.com/wp-content/uploads/2025/03/switchup.png" alt="SwitchUp" className="rating-icon-su" />
                                     </div>
-                                    <span>4.8/5</span>
+                                    <span>{hero?.ratings?.switchUp || "4.8/5"}</span>
                                 </div>
                             </div>
 
                             <div className="hero-highlights-list">
-                                <div className="highlight-row">
-                                    <svg className="highlight-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                    <span>Enroll in the <span className="highlight-yellow">Best Cloud Computing Online Training</span> to Gain Expertise in Leading Cloud Platforms and Services.</span>
-                                </div>
-                                <div className="highlight-row">
-                                    <svg className="highlight-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                    <span>Flexible Learning Formats: Weekday, Weekend, and Fast-Track Online Batches Available.</span>
-                                </div>
-                                <div className="highlight-row">
-                                    <svg className="highlight-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                    <span>Comprehensive Curriculum Covering AWS, Azure, Google Cloud, Virtualization, DevOps, and Cloud Security.</span>
-                                </div>
-                                <div className="highlight-row">
-                                    <svg className="highlight-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                    <span>Build Real-World Skills with <span className="highlight-yellow">Live Projects, Hands-On Labs, and Cloud Infrastructure Simulations</span>.</span>
-                                </div>
-                                <div className="highlight-row">
-                                    <svg className="highlight-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                    <span>Learn Key Concepts Like IaaS, PaaS, SaaS, Cloud Storage, Networking, and Resource Scaling.</span>
-                                </div>
-                                <div className="highlight-row">
-                                    <svg className="highlight-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                    <span>Receive Full Career Support with <span className="highlight-yellow">Resume Preparation, Certification Guidance, and Placement Assistance</span> in Cloud Roles.</span>
-                                </div>
+                                {hero?.highlights?.length > 0 ? hero.highlights.map((h, i) => (
+                                    <div key={i} className="highlight-row">
+                                        <svg className="highlight-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                        <span>{h.text} {h.subtext && <span className="highlight-yellow">{h.subtext}</span>}</span>
+                                    </div>
+                                )) : (
+                                    <>
+                                        <div className="highlight-row">
+                                            <svg className="highlight-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                            <span>Enroll in the <span className="highlight-yellow">Best Cloud Computing Online Training</span> to Gain Expertise in Leading Cloud Platforms and Services.</span>
+                                        </div>
+                                        <div className="highlight-row">
+                                            <svg className="highlight-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                            <span>Flexible Learning Formats: Weekday, Weekend, and Fast-Track Online Batches Available.</span>
+                                        </div>
+                                    </>
+                                )}
                             </div>
 
                             <div className="hero-stats-grid">
                                 <div className="stat-column">
                                     <div className="stat-icon-wrapper duration-icon">
-                                        <FaRegClock />
+                                        <FaUserTie />
                                     </div>
                                     <div className="stat-content">
-                                        <div className="stat-title">Course Duration</div>
-                                        <div className="stat-value">{content.duration || "45+ Hrs"}</div>
+                                        <div className="stat-title">Hiring Partners</div>
+                                        <div className="stat-value">{hero?.stats?.hiringPartners || "100+ Companies"}</div>
                                     </div>
                                 </div>
                                 <div className="stat-column">
@@ -297,7 +272,7 @@ export default function CourseSingle() {
                                     </div>
                                     <div className="stat-content">
                                         <div className="stat-title">Live Project</div>
-                                        <div className="stat-value">3 Projects</div>
+                                        <div className="stat-value">{hero?.stats?.liveProjects || "3 Projects"}</div>
                                     </div>
                                 </div>
                                 <div className="stat-column">
@@ -306,7 +281,7 @@ export default function CourseSingle() {
                                     </div>
                                     <div className="stat-content">
                                         <div className="stat-title">Certification Pass</div>
-                                        <div className="stat-value">Guaranteed</div>
+                                        <div className="stat-value">{hero?.stats?.certificationPass || "Guaranteed"}</div>
                                     </div>
                                 </div>
                                 <div className="stat-column">
@@ -315,10 +290,11 @@ export default function CourseSingle() {
                                     </div>
                                     <div className="stat-content">
                                         <div className="stat-title">Training Format</div>
-                                        <div className="stat-value">Live Online</div>
+                                        <div className="stat-value">{hero?.stats?.trainingFormat || "Live Online"}</div>
                                     </div>
                                 </div>
                             </div>
+
 
                             <div className="hero-action-buttons" style={{ marginTop: '30px' }}>
                                 <button className="btn-action btn-white-theme">Placement Report</button>
@@ -361,6 +337,31 @@ export default function CourseSingle() {
                                         SUBMIT <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" /></svg>
                                     </button>
                                 </div>
+                            </div>
+
+                            <div style={{ display: "flex", justifyContent: "center", alignItems: "center" }}>
+                                {prices?.discounted && (
+                                    <div className="offer-card" style={{ marginTop: '15px', padding: '12px 16px', borderRadius: '10px' }}>
+                                        <div className="offer-icon-wrapper" style={{ width: '42px', height: '42px' }}>
+                                            <span className="offer-icon" style={{ fontSize: '14px' }}>₹</span>
+                                        </div>
+                                        <div className="offer-text">
+                                            <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
+                                                <strong style={{ fontSize: '20px', letterSpacing: '0px' }}>₹{prices.discounted}</strong>
+                                                {prices.original && (
+                                                    <span style={{ textDecoration: 'line-through', color: '#94a3b8', fontSize: '13px' }}>
+                                                        ₹{prices.original}
+                                                    </span>
+                                                )}
+                                            </div>
+                                            {prices.expiry && (
+                                                <span style={{ display: 'block', fontSize: '12px', color: '#fcd34d', marginTop: '4px', fontWeight: '500', letterSpacing: '0.5px' }}>
+                                                    ⏳ Offer Valid till {prices.expiry}
+                                                </span>
+                                            )}
+                                        </div>
+                                    </div>
+                                )}
                             </div>
                         </div>
                     </div>
@@ -414,9 +415,7 @@ export default function CourseSingle() {
                                                     className="timeline-module-content"
                                                 >
                                                     <div className="module-content-inner">
-                                                        <div className="module-content-text">
-                                                            {module.content}
-                                                        </div>
+                                                        <div className="module-content-text module-rich-text" dangerouslySetInnerHTML={{ __html: module.content || "" }} />
                                                         <div className="module-content-features">
                                                             <span><FaCheckCircle className="check" /> Hands-on Lab</span>
                                                             <span><FaCheckCircle className="check" /> Assignments</span>
@@ -498,36 +497,33 @@ export default function CourseSingle() {
                         </div>
 
                         <div className="projects-corp-grid">
-                            {[
+                            {(content.projects || [
                                 {
-                                    id: 1,
                                     title: "Real-Time Stock Market Analysis",
                                     desc: "Create a real-time stock market analytics system with DynamoDB, Lambda and AWS Kinesis. Utilise Amazon QuickSight to visualize trends, store insights in S3 and process real time stock data streams. For tracking systems and alarms, use CloudWatch.",
-                                    icon: <FaChartLine />,
                                     tech: ["AWS Kinesis", "DynamoDB", "Lambda"]
                                 },
                                 {
-                                    id: 2,
                                     title: "IoT Smart Home Automation",
                                     desc: "Create a remote-control smart home system with AWS IoT Core, Lambda, and DynamoDB. Send alerts via social media, store data in S3, and use AWS Analytics to examine usage trends. Use CloudWatch to keep an eye on device health for dependability.",
-                                    icon: <FaHome />,
                                     tech: ["AWS IoT Core", "Lambda", "DynamoDB"]
                                 },
                                 {
-                                    id: 3,
                                     title: "AI-Powered Chatbot on AWS",
                                     desc: "Create a chatbot for real-time consumer interactions with Amazon Lex, Lambda and DynamoDB. Connect AWS Polly for text to speech and S3 for data storage. Use API Gateway for deployment and CloudWatch for performance monitoring and optimisation.",
-                                    icon: <FaRobot />,
                                     tech: ["Amazon Lex", "Lambda", "AWS Polly"]
                                 }
-                            ].map((project, idx) => (
+                            ]).map((project, idx) => {
+                                const icons = [<FaChartLine />, <FaHome />, <FaRobot />, <FaCode />, <FaCloud />];
+                                const icon = icons[idx % icons.length];
+                                return (
                                 <div key={idx} className="project-card-corp">
                                     <div className="project-card-corp-inner">
                                         <div className="project-corp-header">
                                             <div className="project-corp-icon">
-                                                {project.icon}
+                                                {icon}
                                             </div>
-                                            <div className="project-corp-badge">Project {project.id}</div>
+                                            <div className="project-corp-badge">Project {idx + 1}</div>
                                         </div>
                                         <div className="project-corp-content">
                                             <h3 className="project-corp-title">{project.title}</h3>
@@ -535,14 +531,15 @@ export default function CourseSingle() {
                                         </div>
                                         <div className="project-corp-footer">
                                             <div className="project-corp-tech">
-                                                {project.tech.map((t, i) => (
+                                                {(project.tech || []).map((t, i) => (
                                                     <span key={i} className="corp-tech-tag">{t}</span>
                                                 ))}
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-                            ))}
+                                );
+                            })}
                         </div>
                     </div>
                 </section>
@@ -619,13 +616,98 @@ export default function CourseSingle() {
                                             <div className="modern-company-grid">
                                                 {careerBenefitsData[activeDesignation].companies.map((company, i) => (
                                                     <div key={i} className="modern-company-logo">
-                                                        <img src={company.logo} alt={company.name} />
+                                                        {company.logo ? <img src={company.logo} alt={company.name} /> : <span className="company-name-fallback">{company.name}</span>}
                                                     </div>
                                                 ))}
                                             </div>
                                         </div>
                                     </motion.div>
                                 </AnimatePresence>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                {/* Why Learn at Careerfast Section */}
+                <section className="why-learn-section" id="why-learn">
+                    <div className="why-learn-container">
+                        <div className="why-learn-header">
+                            <h2>Why Learn at <span style={{ color: '#ff6e00' }}>Careerfast?</span></h2>
+                            <p className="why-learn-subtitle">
+                                Empowering students across various fields with branches in Velachery, Anna Nagar, T Nagar, Tambaram, Thoraipakkam (OMR), Porur, and Pallikaranai, we help you enhance your skills and provide unlimited placement support until you land your dream job. Ready to learn and make an impact?
+                            </p>
+                            <div className="why-learn-actions">
+                                <a href="tel:+919345045466" className="btn-call-white">
+                                    <FaWhatsapp className="whatsapp-icon" /> <span>+91 93450 45466</span>
+                                </a>
+                                <button className="btn-call-orange">
+                                    <FaPhoneAlt className="phone-icon" /> Request A Call Back
+                                </button>
+                            </div>
+                        </div>
+
+                        <div className="why-learn-content">
+                            <div className="why-learn-images">
+                                <div className="image-grid-why">
+                                    <div className="img-box img-1">
+                                        <img src="https://www.acte.in/wp-content/uploads/2026/05/course_new1.png" alt="Live Classroom" />
+                                        <div className="img-caption">Live Classroom Sessions</div>
+                                    </div>
+                                    <div className="img-box img-2">
+                                        <img src="https://www.acte.in/wp-content/uploads/2026/05/certificate-provide.jpeg" alt="Hands-on Projects" />
+                                        <div className="img-caption">Hands-on Projects</div>
+                                    </div>
+                                    <div className="img-box img-3">
+                                        <img src="https://www.acte.in/wp-content/uploads/2026/05/course_new2.png" alt="Placement Sessions" />
+                                        <div className="img-caption">Free Placement Sessions</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="why-learn-features">
+                                <div className="feature-card-why">
+                                    <div className="f-icon-wrap bg-orange-light">
+                                        <FaUsers className="f-icon text-orange" />
+                                    </div>
+                                    <div className="f-content">
+                                        <h4>Free Interview Clearing Workshops</h4>
+                                        <p>We help you prepare for job placement with mock interviews, aptitude practice, and HR round guidance, so you feel confident and job-ready.</p>
+                                        <span className="f-badge badge-orange">100% Free</span>
+                                    </div>
+                                </div>
+
+                                <div className="feature-card-why">
+                                    <div className="f-icon-wrap bg-blue-light">
+                                        <FaCode className="f-icon text-blue" />
+                                    </div>
+                                    <div className="f-content">
+                                        <h4>Hands-on Capstone Projects</h4>
+                                        <p>Work on real-world projects using live data and industry tools. By the end of the course, you'll have a solid portfolio that you can confidently showcase to recruiters.</p>
+                                        <span className="f-badge badge-blue">Portfolio Ready</span>
+                                    </div>
+                                </div>
+
+                                <div className="feature-card-why">
+                                    <div className="f-icon-wrap bg-green-light">
+                                        <FaRegClock className="f-icon text-green" />
+                                    </div>
+                                    <div className="f-content">
+                                        <h4>Real-time Industry Experts as Trainers</h4>
+                                        <p>Our trainers are working professionals with 8-15 years of experience. They focus on practical knowledge, not just theory, so you learn what's actually used in the industry today.</p>
+                                        <span className="f-badge badge-green">Industry Certified</span>
+                                    </div>
+                                </div>
+
+                                <div className="feature-card-why">
+                                    <div className="f-icon-wrap bg-purple-light">
+                                        <FaFileAlt className="f-icon text-purple" />
+                                    </div>
+                                    <div className="f-content">
+                                        <h4>Free Resume Preparation</h4>
+                                        <p>Get help creating a strong, professional resume that highlights your skills the right way. We make sure it's a clear, well-structured, and ATS-friendly resume.</p>
+                                        <span className="f-badge badge-purple">ATS Optimised</span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -652,27 +734,35 @@ export default function CourseSingle() {
                                         {(content.tools && content.tools.length > 0 ? content.tools : [
                                             "Amazon Web Services", "Google Cloud Platform", "Microsoft Azure", "Terraform",
                                             "Kubernetes", "Docker", "Ansible", "Jenkins", "Chef", "VMware", "IBM Cloud", "DigitalOcean", "Alibaba Cloud"
-                                        ]).map((tool, index) => {
-                                            const name = tool.toLowerCase();
+                                        ]).map((toolItem, index) => {
+                                            const toolName = typeof toolItem === 'string' ? toolItem : (toolItem.name || "");
+                                            const toolLogo = typeof toolItem === 'object' && toolItem.logo ? toolItem.logo : null;
+
+                                            const name = toolName.toLowerCase();
                                             let icon = <div className="tool-dot-blue"></div>;
-                                            if (name.includes('amazon') || name.includes('aws')) icon = <SiAmazonwebservices className="tool-logo-icon" style={{ color: '#FF9900' }} />;
-                                            else if (name.includes('google') || name.includes('gcp')) icon = <SiGooglecloud className="tool-logo-icon" style={{ color: '#4285F4' }} />;
-                                            else if (name.includes('azure') || name.includes('microsoft')) icon = <FaMicrosoft className="tool-logo-icon" style={{ color: '#00A4EF' }} />;
-                                            else if (name.includes('terraform')) icon = <SiTerraform className="tool-logo-icon" style={{ color: '#7B42BC' }} />;
-                                            else if (name.includes('kubernetes')) icon = <SiKubernetes className="tool-logo-icon" style={{ color: '#326CE5' }} />;
-                                            else if (name.includes('docker')) icon = <FaDocker className="tool-logo-icon" style={{ color: '#2496ED' }} />;
-                                            else if (name.includes('ansible')) icon = <SiAnsible className="tool-logo-icon" style={{ color: '#EE0000' }} />;
-                                            else if (name.includes('jenkins')) icon = <SiJenkins className="tool-logo-icon" style={{ color: '#D24939' }} />;
-                                            else if (name.includes('chef')) icon = <SiChef className="tool-logo-icon" style={{ color: '#F09820' }} />;
-                                            else if (name.includes('vmware')) icon = <SiVmware className="tool-logo-icon" style={{ color: '#607078' }} />;
-                                            else if (name.includes('ibm')) icon = <FaCloud className="tool-logo-icon" style={{ color: '#052FAD' }} />;
-                                            else if (name.includes('digitalocean')) icon = <SiDigitalocean className="tool-logo-icon" style={{ color: '#0080FF' }} />;
-                                            else if (name.includes('alibaba')) icon = <SiAlibabacloud className="tool-logo-icon" style={{ color: '#FF6A00' }} />;
+                                            
+                                            if (toolLogo) {
+                                                icon = <img src={toolLogo} alt={toolName} className="tool-logo-icon" style={{ width: '24px', height: '24px', objectFit: 'contain' }} />;
+                                            } else {
+                                                if (name.includes('amazon') || name.includes('aws')) icon = <SiAmazonwebservices className="tool-logo-icon" style={{ color: '#FF9900' }} />;
+                                                else if (name.includes('google') || name.includes('gcp')) icon = <SiGooglecloud className="tool-logo-icon" style={{ color: '#4285F4' }} />;
+                                                else if (name.includes('azure') || name.includes('microsoft')) icon = <FaMicrosoft className="tool-logo-icon" style={{ color: '#00A4EF' }} />;
+                                                else if (name.includes('terraform')) icon = <SiTerraform className="tool-logo-icon" style={{ color: '#7B42BC' }} />;
+                                                else if (name.includes('kubernetes')) icon = <SiKubernetes className="tool-logo-icon" style={{ color: '#326CE5' }} />;
+                                                else if (name.includes('docker')) icon = <FaDocker className="tool-logo-icon" style={{ color: '#2496ED' }} />;
+                                                else if (name.includes('ansible')) icon = <SiAnsible className="tool-logo-icon" style={{ color: '#EE0000' }} />;
+                                                else if (name.includes('jenkins')) icon = <SiJenkins className="tool-logo-icon" style={{ color: '#D24939' }} />;
+                                                else if (name.includes('chef')) icon = <SiChef className="tool-logo-icon" style={{ color: '#F09820' }} />;
+                                                else if (name.includes('vmware')) icon = <SiVmware className="tool-logo-icon" style={{ color: '#607078' }} />;
+                                                else if (name.includes('ibm')) icon = <FaCloud className="tool-logo-icon" style={{ color: '#052FAD' }} />;
+                                                else if (name.includes('digitalocean')) icon = <SiDigitalocean className="tool-logo-icon" style={{ color: '#0080FF' }} />;
+                                                else if (name.includes('alibaba')) icon = <SiAlibabacloud className="tool-logo-icon" style={{ color: '#FF6A00' }} />;
+                                            }
 
                                             return (
                                                 <div key={index} className="corp-tool-badge">
                                                     {icon}
-                                                    {tool}
+                                                    {toolName}
                                                 </div>
                                             );
                                         })}
@@ -763,37 +853,53 @@ export default function CourseSingle() {
                                     </div>
                                 </div>
                                 <div className="batch-list-pro">
-                                    {[
-                                        { date: '13-Jun-2026', type: 'Weekend', days: 'SAT - SUN', slot: 'Mor | Aft | Eve - Slot' },
-                                        { date: '15-Jun-2026', type: 'Weekday', days: 'MON - FRI', slot: 'Mor | Aft | Eve - Slot' },
-                                        { date: '10-Jun-2026', type: 'Weekday', days: 'MON - FRI', slot: 'Mor | Aft | Eve - Slot' }
-                                    ].map((batch, idx) => (
+                                    {(content.batches && content.batches.length > 0 ? content.batches : [
+                                        { date: '2026-06-13', type: 'Weekend', days: 'SAT - SUN', slot: 'Mor | Aft | Eve - Slot' },
+                                        { date: '2026-06-15', type: 'Weekday', days: 'MON - FRI', slot: 'Mor | Aft | Eve - Slot' },
+                                        { date: '2026-06-10', type: 'Weekday', days: 'MON - FRI', slot: 'Mor | Aft | Eve - Slot' }
+                                    ]).map((batch, idx) => {
+                                        // Formatting the date
+                                        const d = new Date(batch.date);
+                                        const formattedDate = isNaN(d.getTime()) ? batch.date : `${d.getDate()}-${d.toLocaleString('default', { month: 'short' })}-${d.getFullYear()}`;
+                                        return (
                                         <div className="batch-item-pro" key={idx}>
                                             <div className="batch-date-col">
-                                                <FaRegCalendarAlt className="b-icon-sm" /> <span>{batch.date}*</span>
+                                                <FaRegCalendarAlt className="b-icon-sm" /> <span>{formattedDate}*</span>
                                             </div>
                                             <div className="batch-divider">|</div>
                                             <div className="batch-type-col">
-                                                <span className={`b-type-badge ${batch.type.toLowerCase()}`}>{batch.type}</span>
+                                                <span className={`b-type-badge ${batch.type?.toLowerCase()}`}>{batch.type}</span>
                                             </div>
                                             <div className="batch-divider">|</div>
                                             <div className="batch-days-col">{batch.days}</div>
                                             <div className="batch-divider">|</div>
                                             <div className="batch-slot-col">{batch.slot}</div>
                                         </div>
-                                    ))}
+                                    )})}
                                 </div>
                             </div>
 
                             <div className="batch-pro-right">
                                 <div className="bp-price-header">Course Price :</div>
                                 <div className="bp-region-badge">For Indian</div>
-                                <div className="bp-price-original">₹ 17,700</div>
-                                <div className="bp-price-discounted">₹ 15,930</div>
-                                <div className="bp-discount-tag">10 % OFF, Save ₹ 1770</div>
+                                <div className="bp-price-original">₹ {content.hero?.prices?.original || "17,700"}</div>
+                                <div className="bp-price-discounted">₹ {content.hero?.prices?.discounted || "15,930"}</div>
+                                <div className="bp-discount-tag">
+                                    {(() => {
+                                        const origStr = content.hero?.prices?.original || "17700";
+                                        const discStr = content.hero?.prices?.discounted || "15930";
+                                        const orig = parseInt(origStr.toString().replace(/,/g, ''));
+                                        const disc = parseInt(discStr.toString().replace(/,/g, ''));
+                                        if (orig > disc && orig > 0) {
+                                            const pct = Math.round(((orig - disc) / orig) * 100);
+                                            return `${pct}% OFF, Save ₹ ${orig - disc}`;
+                                        }
+                                        return "10 % OFF, Save ₹ 1770";
+                                    })()}
+                                </div>
 
                                 <div className="bp-timer-box">
-                                    <FaRegClock className="bp-timer-icon" /> Expires in: <strong>00D : 06H : 48M : 42S</strong>
+                                    <FaRegClock className="bp-timer-icon" /> Expires in: <strong>{content.hero?.prices?.expiry || "00D : 06H : 48M : 42S"}</strong>
                                 </div>
 
                                 <button className="bp-enroll-btn">
@@ -1093,14 +1199,14 @@ export default function CourseSingle() {
                     <h2 className="custom-faq-title"> {courseData.title || "Certification"} <span className="highlight-gradient1">FAQs</span></h2>
 
                     <div className="custom-faq-list">
-                        {[
+                        {((content.faqs && content.faqs.length > 0) ? content.faqs : (content.certificationQs && content.certificationQs.length > 0) ? content.certificationQs : [
                             { q: "What is Web Development?", a: "Web development is the work involved in developing a website for the Internet or an intranet. It can range from developing a simple single static page to complex web applications." },
                             { q: "What are the 3 types of Web Development?", a: "The three main types are Front-end (client-side), Back-end (server-side), and Full-stack (both client and server) development." },
                             { q: "What are the 3 programming languages on which web development is dependent?", a: "The core technologies of the web are HTML (structure), CSS (styling), and JavaScript (interactivity and logic)." },
                             { q: "What is the difference between a front end, back end, and full stack web developer?", a: "Front-end developers build what users see, back-end developers build the infrastructure that powers it, and full-stack developers do both." },
                             { q: "What are the jobs you can opt for after learning web development?", a: "You can work as a Front-end Developer, Back-end Developer, Full-stack Developer, UI/UX Developer, or Web Designer." },
                             { q: "Is 3 months enough to learn web development?", a: "Yes, 3 months is enough to learn the basics of HTML, CSS, and JavaScript to start building simple projects, though mastering it takes more time." }
-                        ].map((item, i) => (
+                        ]).map((item, i) => (
                             <div key={i} className={`custom-faq-item ${openFaqIndex === i ? 'open' : ''}`}>
                                 <div
                                     className="custom-faq-question"

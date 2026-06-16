@@ -9,61 +9,66 @@ import { App } from "antd";
 import { compressImage } from "../utils/imageCompressor";
 import "../css/PostCourses.css";
 import Loader from "../Components/Loader";
+import dynamic from 'next/dynamic';
+const ReactQuill = dynamic(() => import("react-quill-new"), { ssr: false });
+import "react-quill-new/dist/quill.snow.css";
 
 const INITIAL_FORM_STATE = {
     title: "",
     slug: "",
     category: "",
     description: "",
-    enrollmentCount: "128,343",
+    enrollmentCount: "",
     imageBase64: "",
     content: {
-        duration: "8 weeks online course, 1 hour/day",
+        duration: "",
         hero: {
+            ratings: {
+                overall: "",
+                google: "",
+                courseReport: "",
+                switchUp: ""
+            },
+            stats: {
+                hiringPartners: "",
+                liveProjects: "",
+                certificationPass: "",
+                trainingFormat: ""
+            },
             highlights: [
-                { text: "Build modern websites from scratch", subtext: "using the latest AI tools" }
+                { text: "", subtext: "" }
             ],
             prices: {
-                original: "2999",
-                discounted: "999",
-                expiry: "21st May"
+                original: "",
+                discounted: "",
+                expiry: ""
             }
         },
-        skills: [
-            "Cloud Architecture", "Virtualization & Containers", "Cloud Security", "Cloud Storage",
-            "Infrastructure as Code", "DevOps Automation", "Serverless Computing", "Cloud Monitoring"
-        ],
-        tools: [
-            "Amazon Web Services", "IBM Cloud", "Google Cloud Platform", "Microsoft Azure", "Terraform", "CloudZero",
-            "DigitalOcean", "Alibaba Cloud", "Ansible", "Chef", "Kubernetes", "VMware"
-        ],
+        skills: [],
+        tools: [],
         curriculum: [
-            { title: "Introduction to Cloud Computing", content: "Basics of cloud architecture..." }
+            { title: "", content: "" }
+        ],
+        projects: [
+            { title: "", desc: "", tech: "" }
         ],
         careerSection: {
-            title: "Career Opportunities & Salary",
-            description: "The Cloud Computing Certification Course Program covers cloud platforms, architecture, and security with hands-on training. Gain real-world experience through industry projects and a Cloud Computing Internship, enhancing your skills in deployment, automation, and cost optimization. With 100% Cloud Computing Placement support and flexible Cloud Computing course fees, explore top career opportunities in leading IT firms.",
+            title: "",
+            description: "",
             roles: [
                 {
-                    title: 'Cloud Computing Architect',
-                    minSalary: '8L',
-                    avgSalary: '12L',
-                    maxSalary: '22L',
+                    title: "",
+                    minSalary: "",
+                    avgSalary: "",
+                    maxSalary: "",
                     companies: [
-                        { name: 'Accenture', logo: 'https://upload.wikimedia.org/wikipedia/commons/c/cd/Accenture.svg' },
-                        { name: 'IBM', logo: 'https://upload.wikimedia.org/wikipedia/commons/5/51/IBM_logo.svg' },
-                        { name: 'Amazon', logo: 'https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg' },
-                        { name: 'American Express', logo: 'https://upload.wikimedia.org/wikipedia/commons/f/fa/American_Express_logo_%282018%29.svg' }
+                        { name: "", logo: "" }
                     ]
                 }
             ]
         },
         certificationQs: [
-            { q: "Question 1", a: "Answer 1" },
-            { q: "Question 2", a: "Answer 2" },
-            { q: "Question 3", a: "Answer 3" },
-            { q: "Question 4", a: "Answer 4" },
-            { q: "Question 5", a: "Answer 5" }
+            { q: "", a: "" }
         ]
     }
 };
@@ -217,8 +222,11 @@ export default function PostCourses() {
         if (typeof payload.content?.skills === 'string') {
             payload.content.skills = payload.content.skills.split(",").map(s => s.trim()).filter(Boolean);
         }
-        if (typeof payload.content?.tools === 'string') {
-            payload.content.tools = payload.content.tools.split(",").map(s => s.trim()).filter(Boolean);
+        if (Array.isArray(payload.content?.projects)) {
+            payload.content.projects = payload.content.projects.map(p => ({
+                ...p,
+                tech: typeof p.tech === 'string' ? p.tech.split(",").map(t => t.trim()).filter(Boolean) : p.tech
+            }));
         }
 
         try {
@@ -246,10 +254,18 @@ export default function PostCourses() {
     };
 
     const handleEdit = (course) => {
+        const cContent = course.content || INITIAL_FORM_STATE.content;
+        if (typeof cContent.tools === 'string') {
+            cContent.tools = cContent.tools.split(",").map(s => ({ name: s.trim(), logo: "" })).filter(t => t.name);
+        } else if (Array.isArray(cContent.tools)) {
+            // Map any raw strings to objects for uniform UI handling
+            cContent.tools = cContent.tools.map(t => typeof t === 'string' ? { name: t, logo: "" } : t);
+        }
+
         setCourseData({
             ...course,
             imageBase64: course.image, // Map DB 'image' to form 'imageBase64'
-            content: course.content || INITIAL_FORM_STATE.content
+            content: cContent
         });
         setCurrentCourseId(course.id);
         setFormMode("edit");
@@ -357,14 +373,10 @@ export default function PostCourses() {
                                     <label>Category</label>
                                     <input name="category" value={courseData.category} onChange={handleInputChange} placeholder="e.g. Development" />
                                 </div>
-                                <div className="form-group">
-                                    <label>Enrollment Count</label>
-                                    <input name="enrollmentCount" value={courseData.enrollmentCount || ""} onChange={handleInputChange} placeholder="e.g. 128,343" />
-                                </div>
                             </div>
                             <div className="form-group full-width">
                                 <label>Short Description (SEO)</label>
-                                <textarea name="description" value={courseData.description} onChange={handleInputChange} rows="3"></textarea>
+                                <textarea placeholder="Enter Short description" name="description" value={courseData.description} onChange={handleInputChange} rows="3"></textarea>
                             </div>
                             <div className="form-group">
                                 <label>Featured Image</label>
@@ -378,25 +390,120 @@ export default function PostCourses() {
                             </div>
                         </div>
 
+                        {/* Batches CMS */}
+                        <div className="cms-section-card">
+                            <h3>Upcoming Batches</h3>
+                            <div className="dynamic-list">
+                                {(Array.isArray(courseData.content.batches) ? courseData.content.batches : []).map((b, i) => (
+                                    <div key={i} className="list-item-row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr auto', gap: '10px', alignItems: 'center', marginBottom: '10px' }}>
+                                        <input type="date" value={b.date} onChange={(e) => {
+                                            const newBatches = [...(Array.isArray(courseData.content.batches) ? courseData.content.batches : [])];
+                                            newBatches[i] = { ...newBatches[i], date: e.target.value };
+                                            setCourseData(prev => ({ ...prev, content: { ...prev.content, batches: newBatches } }));
+                                        }} />
+                                        <select value={b.type} onChange={(e) => {
+                                            const newBatches = [...(Array.isArray(courseData.content.batches) ? courseData.content.batches : [])];
+                                            newBatches[i] = { ...newBatches[i], type: e.target.value };
+                                            setCourseData(prev => ({ ...prev, content: { ...prev.content, batches: newBatches } }));
+                                        }} style={{ padding: '8px', border: '1px solid #ccc', borderRadius: '4px' }}>
+                                            <option value="">Select Type</option>
+                                            <option value="Weekend">Weekend</option>
+                                            <option value="Weekday">Weekday</option>
+                                        </select>
+                                        <input placeholder="Days (e.g. SAT - SUN)" value={b.days} onChange={(e) => {
+                                            const newBatches = [...(Array.isArray(courseData.content.batches) ? courseData.content.batches : [])];
+                                            newBatches[i] = { ...newBatches[i], days: e.target.value };
+                                            setCourseData(prev => ({ ...prev, content: { ...prev.content, batches: newBatches } }));
+                                        }} />
+                                        <input placeholder="Time Slot" value={b.slot} onChange={(e) => {
+                                            const newBatches = [...(Array.isArray(courseData.content.batches) ? courseData.content.batches : [])];
+                                            newBatches[i] = { ...newBatches[i], slot: e.target.value };
+                                            setCourseData(prev => ({ ...prev, content: { ...prev.content, batches: newBatches } }));
+                                        }} />
+                                        <button type="button" onClick={() => {
+                                            const newBatches = [...(Array.isArray(courseData.content.batches) ? courseData.content.batches : [])];
+                                            newBatches.splice(i, 1);
+                                            setCourseData(prev => ({ ...prev, content: { ...prev.content, batches: newBatches } }));
+                                        }} className="delete-btn"><FaTrash /></button>
+                                    </div>
+                                ))}
+                                <button type="button" onClick={() => {
+                                    const newBatches = [...(Array.isArray(courseData.content.batches) ? courseData.content.batches : [])];
+                                    newBatches.push({ date: "", type: "Weekend", days: "", slot: "" });
+                                    setCourseData(prev => ({ ...prev, content: { ...prev.content, batches: newBatches } }));
+                                }} className="add-btn" style={{ marginTop: '10px' }}><FaPlus /> Add Batch</button>
+                            </div>
+                        </div>
+
                         {/* Hero / Pricing Section CMS */}
                         <div className="cms-section-card">
                             <h3>Pricing & Hero Data</h3>
-                            <div className="form-group full-width">
-                                <label>Course Duration / Mode</label>
-                                <input name="duration" value={courseData.content.duration || ""} onChange={handleContentChange} placeholder="e.g. 8 weeks online course, 1 hour/day" />
-                            </div>
                             <div className="form-grid">
                                 <div className="form-group">
                                     <label>Original Price (₹)</label>
-                                    <input name="original" value={courseData.content.hero?.prices?.original || ""} onChange={handlePriceChange} placeholder="2999" />
+                                    <input placeholder="Enter Original Price" name="original" value={courseData.content.hero?.prices?.original || ""} onChange={handlePriceChange} />
                                 </div>
                                 <div className="form-group">
                                     <label>Discounted Price (₹)</label>
-                                    <input name="discounted" value={courseData.content.hero?.prices?.discounted || ""} onChange={handlePriceChange} placeholder="999" />
+                                    <input placeholder="Enter Discounted Price" name="discounted" value={courseData.content.hero?.prices?.discounted || ""} onChange={handlePriceChange} />
                                 </div>
                                 <div className="form-group">
                                     <label>Offer Expiry</label>
-                                    <input name="expiry" value={courseData.content.hero?.prices?.expiry || ""} onChange={handlePriceChange} placeholder="21st May" />
+                                    <input placeholder="Enter Offer Expiry" name="expiry" value={courseData.content.hero?.prices?.expiry || ""} onChange={handlePriceChange} />
+                                </div>
+                            </div>
+
+                            <div className="form-grid" style={{ marginTop: '20px' }}>
+                                <div className="form-group">
+                                    <label>Overall Rating</label>
+                                    <input placeholder="e.g. 4.5" name="overall" value={courseData.content.hero?.ratings?.overall || ""} onChange={(e) => {
+                                        setCourseData(prev => ({ ...prev, content: { ...prev.content, hero: { ...prev.content.hero, ratings: { ...prev.content.hero?.ratings, overall: e.target.value } } } }));
+                                    }} />
+                                </div>
+                                <div className="form-group">
+                                    <label>Google Rating</label>
+                                    <input placeholder="e.g. 4.7/5" name="google" value={courseData.content.hero?.ratings?.google || ""} onChange={(e) => {
+                                        setCourseData(prev => ({ ...prev, content: { ...prev.content, hero: { ...prev.content.hero, ratings: { ...prev.content.hero?.ratings, google: e.target.value } } } }));
+                                    }} />
+                                </div>
+                                <div className="form-group">
+                                    <label>Course Report Rating</label>
+                                    <input placeholder="e.g. 4.8/5" name="courseReport" value={courseData.content.hero?.ratings?.courseReport || ""} onChange={(e) => {
+                                        setCourseData(prev => ({ ...prev, content: { ...prev.content, hero: { ...prev.content.hero, ratings: { ...prev.content.hero?.ratings, courseReport: e.target.value } } } }));
+                                    }} />
+                                </div>
+                                <div className="form-group">
+                                    <label>SwitchUp Rating</label>
+                                    <input placeholder="e.g. 4.8/5" name="switchUp" value={courseData.content.hero?.ratings?.switchUp || ""} onChange={(e) => {
+                                        setCourseData(prev => ({ ...prev, content: { ...prev.content, hero: { ...prev.content.hero, ratings: { ...prev.content.hero?.ratings, switchUp: e.target.value } } } }));
+                                    }} />
+                                </div>
+                            </div>
+
+                            <div className="form-grid" style={{ marginTop: '20px' }}>
+                                <div className="form-group">
+                                    <label>Hiring Partners</label>
+                                    <input placeholder="e.g. 100+ Companies" name="hiringPartners" value={courseData.content.hero?.stats?.hiringPartners || ""} onChange={(e) => {
+                                        setCourseData(prev => ({ ...prev, content: { ...prev.content, hero: { ...prev.content.hero, stats: { ...prev.content.hero?.stats, hiringPartners: e.target.value } } } }));
+                                    }} />
+                                </div>
+                                <div className="form-group">
+                                    <label>Live Projects</label>
+                                    <input placeholder="e.g. 3 Projects" name="liveProjects" value={courseData.content.hero?.stats?.liveProjects || ""} onChange={(e) => {
+                                        setCourseData(prev => ({ ...prev, content: { ...prev.content, hero: { ...prev.content.hero, stats: { ...prev.content.hero?.stats, liveProjects: e.target.value } } } }));
+                                    }} />
+                                </div>
+                                <div className="form-group">
+                                    <label>Certification Pass</label>
+                                    <input placeholder="e.g. Guaranteed" name="certificationPass" value={courseData.content.hero?.stats?.certificationPass || ""} onChange={(e) => {
+                                        setCourseData(prev => ({ ...prev, content: { ...prev.content, hero: { ...prev.content.hero, stats: { ...prev.content.hero?.stats, certificationPass: e.target.value } } } }));
+                                    }} />
+                                </div>
+                                <div className="form-group">
+                                    <label>Training Format</label>
+                                    <input placeholder="e.g. Live Online" name="trainingFormat" value={courseData.content.hero?.stats?.trainingFormat || ""} onChange={(e) => {
+                                        setCourseData(prev => ({ ...prev, content: { ...prev.content, hero: { ...prev.content.hero, stats: { ...prev.content.hero?.stats, trainingFormat: e.target.value } } } }));
+                                    }} />
                                 </div>
                             </div>
 
@@ -446,10 +553,36 @@ export default function PostCourses() {
                                             <button type="button" onClick={() => removeListItem("curriculum", i)} className="delete-btn"><FaTrash /></button>
                                         </div>
                                         <input placeholder="Module Title" value={m.title} onChange={(e) => updateListItem("curriculum", i, "title", e.target.value)} />
-                                        <textarea placeholder="Module Content (What you will learn)" value={m.content} onChange={(e) => updateListItem("curriculum", i, "content", e.target.value)} rows="2"></textarea>
+                                        <div style={{ marginTop: '10px' }}>
+                                            <ReactQuill
+                                                theme="snow"
+                                                value={m.content}
+                                                onChange={(val) => updateListItem("curriculum", i, "content", val)}
+                                                placeholder="Module Content (Use formatting tools above)"
+                                            />
+                                        </div>
                                     </div>
                                 ))}
                                 <button type="button" onClick={() => addListItem("curriculum", { title: "", content: "" })} className="add-btn"><FaPlus /> Add Module</button>
+                            </div>
+                        </div>
+
+                        {/* Industry Projects CMS */}
+                        <div className="cms-section-card">
+                            <h3>Industry Projects</h3>
+                            <div className="dynamic-list">
+                                {(courseData.content.projects || []).map((p, i) => (
+                                    <div key={i} className="list-item-block">
+                                        <div className="block-header">
+                                            <span>Project {i + 1}</span>
+                                            <button type="button" onClick={() => removeListItem("projects", i)} className="delete-btn"><FaTrash /></button>
+                                        </div>
+                                        <input placeholder="Project Title" value={p.title || ""} onChange={(e) => updateListItem("projects", i, "title", e.target.value)} />
+                                        <textarea placeholder="Project Description" value={p.desc || ""} onChange={(e) => updateListItem("projects", i, "desc", e.target.value)} rows="3" style={{ marginTop: '10px' }}></textarea>
+                                        <input placeholder="Technologies (comma separated, e.g., AWS Kinesis, DynamoDB, Lambda)" value={Array.isArray(p.tech) ? p.tech.join(', ') : (p.tech || "")} onChange={(e) => updateListItem("projects", i, "tech", e.target.value)} style={{ marginTop: '10px' }} />
+                                    </div>
+                                ))}
+                                <button type="button" onClick={() => addListItem("projects", { title: "", desc: "", tech: "" })} className="add-btn"><FaPlus /> Add Project</button>
                             </div>
                         </div>
 
@@ -567,36 +700,77 @@ export default function PostCourses() {
                         <div className="cms-section-card">
                             <h3>Skills & Tools</h3>
                             <div className="form-group full-width">
-                                <label>Top Skills You Will Master (Comma separated)</label>
-                                <textarea
-                                    value={Array.isArray(courseData.content.skills) ? courseData.content.skills.join(", ") : (courseData.content.skills || "")}
-                                    onChange={(e) => setCourseData(prev => ({ ...prev, content: { ...prev.content, skills: e.target.value } }))}
-                                    rows="3"
-                                    placeholder="e.g. Cloud Architecture, Virtualization, Cloud Security..."
-                                />
-                            </div>
-                            <div className="form-group full-width">
-                                <label>Tools Covered (Comma separated)</label>
-                                <textarea
-                                    value={Array.isArray(courseData.content.tools) ? courseData.content.tools.join(", ") : (courseData.content.tools || "")}
-                                    onChange={(e) => setCourseData(prev => ({ ...prev, content: { ...prev.content, tools: e.target.value } }))}
-                                    rows="3"
-                                    placeholder="e.g. Amazon Web Services, Terraform, Docker..."
-                                />
+                                <label>Tools Covered</label>
+                                <div className="dynamic-list" style={{ marginTop: '10px' }}>
+                                    {(Array.isArray(courseData.content.tools) ? courseData.content.tools : []).map((t, i) => (
+                                        <div key={i} className="list-item-row" style={{ display: 'grid', gridTemplateColumns: '1fr 2fr auto', gap: '10px', alignItems: 'center', marginBottom: '10px' }}>
+                                            <input placeholder="Tool Name (e.g. Amazon Web Services)" value={t.name || (typeof t === 'string' ? t : "")} onChange={(e) => {
+                                                const newTools = [...(Array.isArray(courseData.content.tools) ? courseData.content.tools : [])];
+                                                if (typeof newTools[i] === 'string') {
+                                                    newTools[i] = { name: e.target.value, logo: "" };
+                                                } else {
+                                                    newTools[i] = { ...newTools[i], name: e.target.value };
+                                                }
+                                                setCourseData(prev => ({ ...prev, content: { ...prev.content, tools: newTools } }));
+                                            }} />
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                                <input type="file" accept="image/*" onChange={async (e) => {
+                                                    const file = e.target.files[0];
+                                                    if (file) {
+                                                        try {
+                                                            const compressed = await compressImage(file, 100);
+                                                            const newTools = [...(Array.isArray(courseData.content.tools) ? courseData.content.tools : [])];
+                                                            if (typeof newTools[i] === 'string') {
+                                                                newTools[i] = { name: newTools[i], logo: compressed };
+                                                            } else {
+                                                                newTools[i] = { ...newTools[i], logo: compressed };
+                                                            }
+                                                            setCourseData(prev => ({ ...prev, content: { ...prev.content, tools: newTools } }));
+                                                        } catch (err) {
+                                                            console.error("Error compressing tool logo:", err);
+                                                            toast.error("Failed to compress tool logo");
+                                                        }
+                                                    }
+                                                }} style={{ padding: '8px', border: '1px solid #ddd', borderRadius: '4px', width: '100%' }} />
+                                                {(t.logo) && (
+                                                    <div style={{ width: '40px', height: '40px', flexShrink: 0, borderRadius: '4px', overflow: 'hidden', border: '1px solid #ddd', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#fff' }}>
+                                                        <img src={t.logo} alt="logo preview" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
+                                                    </div>
+                                                )}
+                                            </div>
+                                            <button type="button" onClick={() => {
+                                                const newTools = [...(Array.isArray(courseData.content.tools) ? courseData.content.tools : [])];
+                                                newTools.splice(i, 1);
+                                                setCourseData(prev => ({ ...prev, content: { ...prev.content, tools: newTools } }));
+                                            }} className="delete-btn"><FaTrash /></button>
+                                        </div>
+                                    ))}
+                                    <button type="button" onClick={() => {
+                                        const newTools = [...(Array.isArray(courseData.content.tools) ? courseData.content.tools : [])];
+                                        newTools.push({ name: "", logo: "" });
+                                        setCourseData(prev => ({ ...prev, content: { ...prev.content, tools: newTools } }));
+                                    }} className="add-btn" style={{ marginTop: '10px' }}><FaPlus /> Add Tool</button>
+                                </div>
                             </div>
                         </div>
 
-                        {/* Certification FAQs CMS */}
+                        {/* Course FAQs CMS */}
                         <div className="cms-section-card">
-                            <h3>Exam & Certification FAQs</h3>
-                            {(courseData.content.certificationQs || []).map((item, index) => (
+                            <h3>Course FAQs</h3>
+                            {((courseData.content.faqs && courseData.content.faqs.length > 0) ? courseData.content.faqs : courseData.content.certificationQs || []).map((item, index) => (
                                 <div key={index} className="module-edit-box">
                                     <div className="form-group full-width">
                                         <label>Question {index + 1}</label>
                                         <input
                                             type="text"
                                             value={item.q}
-                                            onChange={(e) => updateListItem("certificationQs", index, "q", e.target.value)}
+                                            onChange={(e) => {
+                                                const faqsList = courseData.content.faqs || courseData.content.certificationQs || [];
+                                                if(!courseData.content.faqs) {
+                                                    setCourseData(prev => ({ ...prev, content: { ...prev.content, faqs: faqsList } }));
+                                                }
+                                                updateListItem("faqs", index, "q", e.target.value);
+                                            }}
                                             placeholder="e.g. What are the prerequisites?"
                                         />
                                     </div>
@@ -604,12 +778,18 @@ export default function PostCourses() {
                                         <label>Answer {index + 1}</label>
                                         <textarea
                                             value={item.a}
-                                            onChange={(e) => updateListItem("certificationQs", index, "a", e.target.value)}
+                                            onChange={(e) => {
+                                                const faqsList = courseData.content.faqs || courseData.content.certificationQs || [];
+                                                if(!courseData.content.faqs) {
+                                                    setCourseData(prev => ({ ...prev, content: { ...prev.content, faqs: faqsList } }));
+                                                }
+                                                updateListItem("faqs", index, "a", e.target.value);
+                                            }}
                                             rows="2"
                                             placeholder="Answer to the question..."
                                         />
                                     </div>
-                                    <button type="button" className="remove-btn" onClick={() => removeListItem("certificationQs", index)}>
+                                    <button type="button" className="remove-btn" onClick={() => removeListItem("faqs", index)}>
                                         <FaTrash /> Remove FAQ
                                     </button>
                                 </div>
@@ -617,7 +797,7 @@ export default function PostCourses() {
                             <button
                                 type="button"
                                 className="add-btn"
-                                onClick={() => addListItem("certificationQs", { q: "New Question", a: "New Answer" })}
+                                onClick={() => addListItem("faqs", { q: "", a: "" })}
                             >
                                 + Add FAQ
                             </button>
