@@ -373,7 +373,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 72%;
+  width: 85%;
   gap: 18px;
   border-radius: 12px;
   padding: 16px 24px;
@@ -911,16 +911,20 @@
   position: relative;
   z-index: 2;
   align-items: flex-start;
+  box-sizing: border-box;
 }
 
 .curriculum-left-column {
   flex: 1;
+  min-width: 0;
 }
 
 .curriculum-course-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
   margin-bottom: 30px;
   padding-bottom: 15px;
   border-bottom: 2px solid var(--internshala-border);
@@ -950,6 +954,8 @@
   flex-direction: column;
   gap: 8px;
   padding-left: 20px;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .timeline-line {
@@ -963,6 +969,8 @@
 
 .timeline-module-item {
   position: relative;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .timeline-dot {
@@ -1002,6 +1010,7 @@
 
 .timeline-module-btn {
   width: 100%;
+  box-sizing: border-box;
   background: #ffffff;
   border: 1px solid var(--internshala-border);
   padding: 16px 20px;
@@ -1077,6 +1086,8 @@
 
 .timeline-module-content {
   overflow: hidden;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .module-content-inner {
@@ -1085,6 +1096,7 @@
   border: 1px solid var(--internshala-border);
   border-top: none;
   border-radius: 0 0 12px 12px;
+  box-sizing: border-box;
 }
 
 .module-content-text {
@@ -1092,6 +1104,8 @@
   color: var(--internshala-text-gray);
   line-height: 1.6;
   margin-bottom: 15px;
+  word-break: break-word;
+  overflow-wrap: break-word;
 }
 
 .module-rich-text p {
@@ -1404,6 +1418,7 @@
 
 .benefits-v2-layout {
   display: flex;
+  height: 500px;
   gap: 30px;
   background: #ffffff;
   border-radius: 24px;
@@ -1416,7 +1431,27 @@
   flex: 0 0 320px;
   display: flex;
   flex-direction: column;
+  overflow: auto;
   gap: 20px;
+  padding: 10px;
+}
+
+/* Custom thin colored scrollbar for the sidebar */
+.benefits-v2-sidebar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.benefits-v2-sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.benefits-v2-sidebar::-webkit-scrollbar-thumb {
+  background: #c4b5fd;
+  border-radius: 10px;
+}
+
+.benefits-v2-sidebar::-webkit-scrollbar-thumb:hover {
+  background: #8b5cf6;
 }
 
 .benefit-tab {
@@ -4911,7 +4946,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  justify-content: center;
 }
 
 .corp-tech-tag {

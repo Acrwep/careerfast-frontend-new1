@@ -38,12 +38,14 @@ import {
 } from "react-icons/fa";
 import {
     SiAmazonwebservices, SiGooglecloud, SiTerraform, SiKubernetes,
-    SiAnsible, SiJenkins, SiChef, SiVmware, SiDigitalocean, SiAlibabacloud
+    SiAnsible, SiJenkins, SiChef, SiVmware, SiDigitalocean, SiAlibabacloud,
+    SiGit, SiGithub, SiPostman, SiReact, SiNodedotjs,
+    SiMongodb, SiExpress, SiTailwindcss, SiJest
 } from "react-icons/si";
+import { VscCode } from "react-icons/vsc";
 import { useParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import SEO from "../Components/SEO/SEO";
-import logo from "../images/favicon.png";
 import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
@@ -184,10 +186,26 @@ export default function CourseSingle() {
     ];
 
     const content = courseData.content || {};
-    const careerBenefitsData = content.careerSection?.roles && content.careerSection.roles.length > 0 ? content.careerSection.roles : defaultCareerRoles;
+    let careerBenefitsData = content.careerSection?.roles && content.careerSection.roles.length > 0 ? content.careerSection.roles : defaultCareerRoles;
 
     const hero = content.hero || {};
     const prices = hero.prices || { original: courseData.originalPrice, discounted: courseData.discountedPrice, expiry: courseData.offerExpiry };
+
+    const getRoleIcon = (iconName) => {
+        const icons = {
+            'FaLaptopCode': <FaLaptopCode />,
+            'SiReact': <SiReact />,
+            'FaDocker': <FaDocker />,
+            'FaCode': <FaCode />,
+            'SiNodedotjs': <SiNodedotjs />,
+            'SiMongodb': <SiMongodb />,
+            'FaCheckCircle': <FaCheckCircle />,
+            'FaBriefcase': <FaBriefcase />,
+            'FaUserTie': <FaUserTie />,
+            'FaCloud': <FaCloud />
+        };
+        return icons[iconName] || <FaUserTie />;
+    };
 
 
     return (
@@ -841,7 +859,7 @@ export default function CourseSingle() {
                                         className={`benefit-tab ${activeDesignation === index ? 'active' : ''}`}
                                         onClick={() => setActiveDesignation(index)}
                                     >
-                                        <span className="benefit-tab-icon"><FaUserTie /></span>
+                                        <span className="benefit-tab-icon">{getRoleIcon(item.icon)}</span>
                                         <span className="benefit-tab-title">{item.title}</span>
                                     </div>
                                 ))}
@@ -1055,6 +1073,16 @@ export default function CourseSingle() {
                                                 else if (name.includes('ibm')) icon = <FaCloud className="tool-logo-icon" style={{ color: '#052FAD' }} />;
                                                 else if (name.includes('digitalocean')) icon = <SiDigitalocean className="tool-logo-icon" style={{ color: '#0080FF' }} />;
                                                 else if (name.includes('alibaba')) icon = <SiAlibabacloud className="tool-logo-icon" style={{ color: '#FF6A00' }} />;
+                                                else if (name.includes('vs code') || name.includes('visual studio code')) icon = <VscCode className="tool-logo-icon" style={{ color: '#007ACC' }} />;
+                                                else if (name.includes('github')) icon = <SiGithub className="tool-logo-icon" style={{ color: '#181717' }} />;
+                                                else if (name.includes('git')) icon = <SiGit className="tool-logo-icon" style={{ color: '#F05032' }} />;
+                                                else if (name.includes('postman')) icon = <SiPostman className="tool-logo-icon" style={{ color: '#FF6C37' }} />;
+                                                else if (name.includes('react')) icon = <SiReact className="tool-logo-icon" style={{ color: '#61DAFB' }} />;
+                                                else if (name.includes('node')) icon = <SiNodedotjs className="tool-logo-icon" style={{ color: '#339933' }} />;
+                                                else if (name.includes('mongo')) icon = <SiMongodb className="tool-logo-icon" style={{ color: '#47A248' }} />;
+                                                else if (name.includes('express')) icon = <SiExpress className="tool-logo-icon" style={{ color: '#000000' }} />;
+                                                else if (name.includes('tailwind')) icon = <SiTailwindcss className="tool-logo-icon" style={{ color: '#06B6D4' }} />;
+                                                else if (name.includes('jest')) icon = <SiJest className="tool-logo-icon" style={{ color: '#C21325' }} />;
                                             }
 
                                             return (
