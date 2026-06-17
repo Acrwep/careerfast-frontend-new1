@@ -46,6 +46,12 @@ const INITIAL_FORM_STATE = {
         },
         skills: [],
         tools: [],
+        curriculumHeading: "",
+        curriculumDescription: "",
+        projectsHeading: "",
+        projectsDescription: "",
+        skillsHeading: "",
+        skillsDescription: "",
         curriculum: [
             { title: "", content: "" }
         ],
@@ -482,7 +488,7 @@ export default function PostCourses() {
 
                             <div className="form-grid" style={{ marginTop: '20px' }}>
                                 <div className="form-group">
-                                    <label>Hiring Partners</label>
+                                    <label>Hiring Crops</label>
                                     <input placeholder="e.g. 100+ Companies" name="hiringPartners" value={courseData.content.hero?.stats?.hiringPartners || ""} onChange={(e) => {
                                         setCourseData(prev => ({ ...prev, content: { ...prev.content, hero: { ...prev.content.hero, stats: { ...prev.content.hero?.stats, hiringPartners: e.target.value } } } }));
                                     }} />
@@ -494,7 +500,7 @@ export default function PostCourses() {
                                     }} />
                                 </div>
                                 <div className="form-group">
-                                    <label>Certification Pass</label>
+                                    <label>3 Certification</label>
                                     <input placeholder="e.g. Guaranteed" name="certificationPass" value={courseData.content.hero?.stats?.certificationPass || ""} onChange={(e) => {
                                         setCourseData(prev => ({ ...prev, content: { ...prev.content, hero: { ...prev.content.hero, stats: { ...prev.content.hero?.stats, certificationPass: e.target.value } } } }));
                                     }} />
@@ -545,6 +551,23 @@ export default function PostCourses() {
                         {/* Curriculum CMS */}
                         <div className="cms-section-card">
                             <h3>Curriculum / Modules</h3>
+                            <div className="form-group full-width" style={{ marginBottom: '20px' }}>
+                                <label>Curriculum Heading</label>
+                                <input 
+                                    placeholder="e.g. Curriculum & Projects" 
+                                    value={courseData.content.curriculumHeading || ""} 
+                                    onChange={(e) => setCourseData(prev => ({ ...prev, content: { ...prev.content, curriculumHeading: e.target.value } }))} 
+                                />
+                            </div>
+                            <div className="form-group full-width" style={{ marginBottom: '20px' }}>
+                                <label>Curriculum Description</label>
+                                <textarea 
+                                    placeholder="e.g. Explore the modules and hands-on projects that make our curriculum comprehensive and industry-relevant." 
+                                    value={courseData.content.curriculumDescription || ""} 
+                                    onChange={(e) => setCourseData(prev => ({ ...prev, content: { ...prev.content, curriculumDescription: e.target.value } }))} 
+                                    rows="2"
+                                ></textarea>
+                            </div>
                             <div className="dynamic-list">
                                 {(courseData.content.curriculum || []).map((m, i) => (
                                     <div key={i} className="list-item-block">
@@ -570,6 +593,23 @@ export default function PostCourses() {
                         {/* Industry Projects CMS */}
                         <div className="cms-section-card">
                             <h3>Industry Projects</h3>
+                            <div className="form-group full-width" style={{ marginBottom: '20px' }}>
+                                <label>Projects Heading</label>
+                                <input 
+                                    placeholder="e.g. Hands-On Industry Projects" 
+                                    value={courseData.content.projectsHeading || ""} 
+                                    onChange={(e) => setCourseData(prev => ({ ...prev, content: { ...prev.content, projectsHeading: e.target.value } }))} 
+                                />
+                            </div>
+                            <div className="form-group full-width" style={{ marginBottom: '20px' }}>
+                                <label>Projects Description</label>
+                                <textarea 
+                                    placeholder="e.g. Gain practical experience by building real-world applications using industry-standard tools and technologies." 
+                                    value={courseData.content.projectsDescription || ""} 
+                                    onChange={(e) => setCourseData(prev => ({ ...prev, content: { ...prev.content, projectsDescription: e.target.value } }))} 
+                                    rows="2"
+                                ></textarea>
+                            </div>
                             <div className="dynamic-list">
                                 {(courseData.content.projects || []).map((p, i) => (
                                     <div key={i} className="list-item-block">
@@ -589,6 +629,24 @@ export default function PostCourses() {
                         {/* Career Opportunities CMS */}
                         <div className="cms-section-card">
                             <h3>Career Opportunities & Salary</h3>
+                            <div className="form-group full-width" style={{ marginBottom: '20px' }}>
+                                <label>Career Section Heading</label>
+                                <input 
+                                    placeholder="e.g. Career Opportunities & Salary" 
+                                    value={courseData.content.careerSection?.title || ""} 
+                                    onChange={(e) => setCourseData(prev => ({ ...prev, content: { ...prev.content, careerSection: { ...(prev.content.careerSection || {}), title: e.target.value } } }))} 
+                                />
+                            </div>
+                            <div className="form-group full-width" style={{ marginBottom: '20px' }}>
+                                <label>Career Section Description</label>
+                                <textarea 
+                                    placeholder="e.g. The {courseData.title} Course Program covers industry-standard tools..." 
+                                    value={courseData.content.careerSection?.description || ""} 
+                                    onChange={(e) => setCourseData(prev => ({ ...prev, content: { ...prev.content, careerSection: { ...(prev.content.careerSection || {}), description: e.target.value } } }))} 
+                                    rows="3"
+                                ></textarea>
+                                <small style={{ color: '#64748b' }}>Use <b>{`{courseData.title}`}</b> to dynamically insert the course title in the description.</small>
+                            </div>
 
                             <div className="dynamic-list">
                                 <label>Career Roles</label>
@@ -699,6 +757,24 @@ export default function PostCourses() {
                         {/* Skills & Tools CMS */}
                         <div className="cms-section-card">
                             <h3>Skills & Tools</h3>
+                            <div className="form-group full-width" style={{ marginBottom: '20px' }}>
+                                <label>Skills Section Heading</label>
+                                <input 
+                                    placeholder="e.g. Core Competencies & Tools" 
+                                    value={courseData.content.skillsHeading || ""} 
+                                    onChange={(e) => setCourseData(prev => ({ ...prev, content: { ...prev.content, skillsHeading: e.target.value } }))} 
+                                />
+                            </div>
+                            <div className="form-group full-width" style={{ marginBottom: '20px' }}>
+                                <label>Skills Section Description</label>
+                                <textarea 
+                                    placeholder="e.g. Master the industry-standard skills and technologies required..." 
+                                    value={courseData.content.skillsDescription || ""} 
+                                    onChange={(e) => setCourseData(prev => ({ ...prev, content: { ...prev.content, skillsDescription: e.target.value } }))} 
+                                    rows="2"
+                                ></textarea>
+                                <small style={{ color: '#64748b' }}>Use <b>{`{courseData.title}`}</b> to dynamically insert the course title in the description.</small>
+                            </div>
                             <div className="form-group full-width">
                                 <label>Tools Covered</label>
                                 <div className="dynamic-list" style={{ marginTop: '10px' }}>
@@ -766,7 +842,7 @@ export default function PostCourses() {
                                             value={item.q}
                                             onChange={(e) => {
                                                 const faqsList = courseData.content.faqs || courseData.content.certificationQs || [];
-                                                if(!courseData.content.faqs) {
+                                                if (!courseData.content.faqs) {
                                                     setCourseData(prev => ({ ...prev, content: { ...prev.content, faqs: faqsList } }));
                                                 }
                                                 updateListItem("faqs", index, "q", e.target.value);
@@ -780,7 +856,7 @@ export default function PostCourses() {
                                             value={item.a}
                                             onChange={(e) => {
                                                 const faqsList = courseData.content.faqs || courseData.content.certificationQs || [];
-                                                if(!courseData.content.faqs) {
+                                                if (!courseData.content.faqs) {
                                                     setCourseData(prev => ({ ...prev, content: { ...prev.content, faqs: faqsList } }));
                                                 }
                                                 updateListItem("faqs", index, "a", e.target.value);

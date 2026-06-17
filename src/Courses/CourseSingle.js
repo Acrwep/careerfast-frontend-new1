@@ -32,7 +32,9 @@ import {
     FaRobot,
     FaPhoneAlt,
     FaFileAlt,
-    FaCode
+    FaCode,
+    FaChevronLeft,
+    FaChevronRight
 } from "react-icons/fa";
 import {
     SiAmazonwebservices, SiGooglecloud, SiTerraform, SiKubernetes,
@@ -42,7 +44,9 @@ import { useParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import SEO from "../Components/SEO/SEO";
 import logo from "../images/favicon.png";
-
+import Slider from "react-slick";
+import "slick-carousel/slick/slick.css";
+import "slick-carousel/slick/slick-theme.css";
 export default function CourseSingle() {
     const params = useParams();
     const { slug } = params;
@@ -201,7 +205,7 @@ export default function CourseSingle() {
                     <div className="hero-content-flex">
                         <div className="hero-left">
                             <div className="course-breadcrumbs">
-                                Home » <span style={{ color: "#fff" }}>{courseData.category || "Cloud Computing"}</span> » <span style={{ color: "#ff6e00" }}>{courseData.title || "Cloud Computing Online Course"}</span>
+                                Home » <span style={{ color: "#fff" }}>{courseData.category || "Cloud Computing"}</span> » <span style={{ color: "#ff6e00" }}>{courseData.title || "Cloud Computing Online Course"} Course</span>
                             </div>
 
                             <motion.h1
@@ -209,7 +213,7 @@ export default function CourseSingle() {
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ duration: 0.5 }}
                             >
-                                {courseData.title || "Cloud Computing Online Course"}
+                                {courseData.title || "Cloud Computing Online Course"} Course
                             </motion.h1>
 
                             <div className="hero-ratings-row">
@@ -262,7 +266,7 @@ export default function CourseSingle() {
                                         <FaUserTie />
                                     </div>
                                     <div className="stat-content">
-                                        <div className="stat-title">Hiring Partners</div>
+                                        <div className="stat-title">Hiring Crop</div>
                                         <div className="stat-value">{hero?.stats?.hiringPartners || "100+ Companies"}</div>
                                     </div>
                                 </div>
@@ -271,7 +275,7 @@ export default function CourseSingle() {
                                         <FaLaptopCode />
                                     </div>
                                     <div className="stat-content">
-                                        <div className="stat-title">Live Project</div>
+                                        <div className="stat-title">LMS</div>
                                         <div className="stat-value">{hero?.stats?.liveProjects || "3 Projects"}</div>
                                     </div>
                                 </div>
@@ -280,7 +284,7 @@ export default function CourseSingle() {
                                         <FaAward />
                                     </div>
                                     <div className="stat-content">
-                                        <div className="stat-title">Certification Pass</div>
+                                        <div className="stat-title">3 Certification</div>
                                         <div className="stat-value">{hero?.stats?.certificationPass || "Guaranteed"}</div>
                                     </div>
                                 </div>
@@ -297,9 +301,12 @@ export default function CourseSingle() {
 
 
                             <div className="hero-action-buttons" style={{ marginTop: '30px' }}>
-                                <button className="btn-action btn-white-theme">Placement Report</button>
-                                <button className="btn-action btn-glass">Download Curriculum</button>
-                                <button className="btn-action btn-glass">Interview Questions</button>
+                                <button className="btn-call-orange">
+                                    <FaPhoneAlt className="phone-icon" /> Request A Call Back
+                                </button>
+                                <a href="tel:+919345045466" className="btn-call-white">
+                                    <FaWhatsapp className="whatsapp-icon" /> <span>93450 45466</span>
+                                </a>
                             </div>
                         </div>
 
@@ -371,8 +378,21 @@ export default function CourseSingle() {
                 <section className="curriculum-section-redesigned" id="curriculum">
                     <div className="curriculum-bg-pattern"></div>
                     <div className="reviews-pro-heading-wrapper" style={{ position: 'relative', zIndex: 2 }}>
-                        <h2 className="reviews-pro-title">Curriculum & <span className="highlight-gradient1">Projects</span></h2>
-                        <p className="reviews-pro-subtitle">Explore the modules and hands-on projects that make our curriculum comprehensive and industry-relevant.</p>
+                        <h2 className="reviews-pro-title">
+                            {content.curriculumHeading ? (
+                                (() => {
+                                    const words = content.curriculumHeading.trim().split(' ');
+                                    if (words.length > 1) {
+                                        const lastWord = words.pop();
+                                        return <>{words.join(' ')} <span className="highlight-gradient1">{lastWord}</span></>;
+                                    }
+                                    return <>{content.curriculumHeading}</>;
+                                })()
+                            ) : (
+                                <>Curriculum & <span className="highlight-gradient1">Projects</span></>
+                            )}
+                        </h2>
+                        <p className="reviews-pro-subtitle">{content.curriculumDescription || "Explore the modules and hands-on projects that make our curriculum comprehensive and industry-relevant."}</p>
                     </div>
 
                     <div className="curriculum-redesigned-layout">
@@ -380,7 +400,7 @@ export default function CourseSingle() {
                             <div className="curriculum-course-header">
                                 <h3 className="course-subtitle-heading">{courseData.title || "AWS Certified Solutions Architect – Associate Training Program"}</h3>
                                 <div className="course-duration-badge">
-                                    <FaRegClock /> {content.duration || "45+ Hrs"} of learning
+                                    <FaBriefcase /> 100% Placement Assistance
                                 </div>
                             </div>
                             <div className="timeline-modules-list">
@@ -434,37 +454,44 @@ export default function CourseSingle() {
 
                         <div className="curriculum-right-column">
                             <div className="trustable-provider-card">
-                                <div className="trust-shield-icon-wrapper">
-                                    <FaAward className="trust-shield-icon" />
-                                </div>
-                                <h3 className="trust-card-main-title">Industry Recognized</h3>
-                                <p className="trust-card-subtitle">Curriculum designed and delivered in collaboration with top industry leaders.</p>
-
-                                <div className="provider-cards-container">
-                                    <div className="provider-section">
-                                        <h4 className="provider-section-title">Course Design By</h4>
-                                        <div className="provider-logos-row">
-                                            <div className="provider-logos-group">
-                                                <div className="logo-circle bg-red">
-                                                    <span className="logo-text-small">ACTE</span>
-                                                </div>
-                                                <div className="logo-circle bg-white with-shadow">
-                                                    <img src={getImageUrl(logo)} alt="careerfast" className="small-logo-img" />
-                                                </div>
-                                            </div>
-                                            <span className="provider-text">CAREERFAST</span>
-                                        </div>
+                                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '16px', marginBottom: '20px' }}>
+                                    <div className="trust-shield-icon-wrapper" style={{ margin: 0, flexShrink: 0 }}>
+                                        <FaAward className="trust-shield-icon" />
                                     </div>
+                                    <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
+                                        <h3 className="trust-card-main-title" style={{ margin: '0 0 6px 0' }}>Industry Recognized</h3>
+                                        <p className="trust-card-subtitle" style={{ margin: 0 }}>Curriculum designed and delivered in collaboration with top industry leaders.</p>
+                                    </div>
+                                </div>
 
-                                    <div className="provider-divider-subtle"></div>
-
-                                    <div className="provider-section">
-                                        <h4 className="provider-section-title">Course Offered By</h4>
-                                        <div className="provider-logos-row">
-                                            <div className="logo-circle bg-gradient">
-                                                <img src="https://www.acte.in/wp-content/uploads/2020/02/acte-logo.png" alt="acte" className="small-logo-img" />
-                                            </div>
-                                            <span className="provider-text">ACTE</span>
+                                <div className="provider-cards-container" style={{ padding: '15px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                                    <h4 className="provider-section-title" style={{ textAlign: 'center', marginBottom: '15px' }}>Our Certifications</h4>
+                                    <div className="certificate-slider-small" style={{ width: '100%', maxWidth: '280px', textAlign: 'center' }}>
+                                        <AnimatePresence mode="wait">
+                                            <motion.div
+                                                key={activeCertIndex}
+                                                initial={{ opacity: 0, x: 20 }}
+                                                animate={{ opacity: 1, x: 0 }}
+                                                exit={{ opacity: 0, x: -20 }}
+                                                transition={{ duration: 0.3 }}
+                                            >
+                                                <img
+                                                    src={certifications[activeCertIndex].image}
+                                                    alt={certifications[activeCertIndex].title}
+                                                    style={{ width: '100%', height: '200px', objectFit: 'contain', borderRadius: '8px', marginBottom: '12px' }}
+                                                />
+                                                <h5 style={{ margin: '0 0 4px', fontSize: '14px', fontWeight: '600', color: '#1e293b' }}>{certifications[activeCertIndex].title}</h5>
+                                                <p style={{ margin: '0', fontSize: '12px', color: '#64748b' }}>{certifications[activeCertIndex].subtitle}</p>
+                                            </motion.div>
+                                        </AnimatePresence>
+                                        <div className="cert-slider-dots" style={{ display: 'flex', justifyContent: 'center', gap: '6px', marginTop: '16px' }}>
+                                            {certifications.map((_, idx) => (
+                                                <div
+                                                    key={idx}
+                                                    onClick={() => setActiveCertIndex(idx)}
+                                                    style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: idx === activeCertIndex ? '#ff6e00' : '#cbd5e1', cursor: 'pointer', transition: 'background-color 0.3s' }}
+                                                ></div>
+                                            ))}
                                         </div>
                                     </div>
                                 </div>
@@ -475,6 +502,12 @@ export default function CourseSingle() {
                                     </div>
                                     <div className="trust-feature-item">
                                         <FaCheckCircle className="check-icon-green" /> <span>Live Projects & Case Studies</span>
+                                    </div>
+                                    <div className="trust-feature-item">
+                                        <FaCheckCircle className="check-icon-green" /> <span>LMS Access Lifetime</span>
+                                    </div>
+                                    <div className="trust-feature-item">
+                                        <FaCheckCircle className="check-icon-green" /> <span>3 Certifications Guaranteed</span>
                                     </div>
                                 </div>
 
@@ -488,16 +521,108 @@ export default function CourseSingle() {
                     </div>
                 </section>
 
+                {/* real succes stories */}
+                <section className="success-stories-section">
+                    <div className="container">
+                        <div className="stories-content">
+                            {/* Left Side: Title Area */}
+                            <div className="title-area">
+                                <div className="real-text-wrapper">
+                                    <h1 className="real-text">REAL</h1>
+                                    <div className="stars-icon">
+                                        <img src="https://www.learnovita.com/wp-content/uploads/2026/01/start.webp" alt="start" />
+                                    </div>
+                                </div>
+                                <div className="subtitle-bar">
+                                    <span>STORIES</span>
+                                    <span>SUCCESS</span>
+                                    <span>INSPIRATION</span>
+                                </div>
+                            </div>
+
+                            {/* Right Side: Cards */}
+                            <div className="cards-wrapper">
+
+                                {/* Card 1 */}
+                                <div className="story-card">
+                                    <div className="badge">CAREER<br />UPGRADE</div>
+                                    <div className="profile-image">
+                                        <img src="https://www.learnovita.com/wp-content/uploads/2025/03/003-sowmiya.jpg" alt="sowmiya" />
+                                    </div>
+                                    <h3 className="name">sowmiya</h3>
+                                    <div className="company-logo">
+                                        <span className="logo-text"><img src="https://www.learnovita.com/wp-content/uploads/2025/01/tech.png" alt="Tech Mahindra" /></span>
+                                    </div>
+                                </div>
+
+                                {/* Card 2 */}
+                                <div className="story-card">
+                                    <div className="badge">CAREER<br />UPGRADE</div>
+                                    <div className="profile-image">
+                                        <img src="https://www.learnovita.com/wp-content/uploads/2025/05/02-Rajkumar-smallpic.jpg" alt="Rajkumar" />
+                                    </div>
+                                    <h3 className="name">Rajkumar</h3>
+                                    <div className="company-logo">
+                                        <span className="logo-text"><img src="https://www.learnovita.com/wp-content/uploads/2025/01/wipro.png" alt="Wipro" /></span>
+                                    </div>
+                                </div>
+
+
+                                {/* Card 3 */}
+                                <div className="story-card">
+                                    <div className="badge">CAREER<br />UPGRADE</div>
+                                    <div className="profile-image">
+                                        <img src="https://www.learnovita.com/wp-content/uploads/2025/05/01-Thon-smallpic.jpg" alt="Thon" />
+                                    </div>
+                                    <h3 className="name">Thon</h3>
+                                    <div className="company-logo">
+                                        <span className="logo-text"><img src="https://www.learnovita.com/wp-content/uploads/2025/01/tech.png" alt="Tech Mahindra" /></span>
+                                    </div>
+                                </div>
+
+                                {/* Card 4 */}
+                                <div className="story-card">
+                                    <div className="badge">CAREER<br />UPGRADE</div>
+                                    <div className="profile-image">
+                                        <img src="https://www.learnovita.com/wp-content/uploads/2025/03/002-lavanya.jpg" alt="lavanya" />
+                                    </div>
+                                    <h3 className="name">Lavanya</h3>
+                                    <div className="company-logo">
+                                        <span className="logo-text"><img src="https://www.learnovita.com/wp-content/uploads/2025/01/zoho.png" alt="Zoho" /></span>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
                 {/* Industry Projects Corporate Redesign */}
                 <section className="industry-projects-corporate" id="projects">
                     <div className="projects-corp-container">
                         <div className="projects-corp-header">
-                            <h2 className="projects-corp-title">Hands-On <span className="highlight-gradient1">Industry Projects</span></h2>
-                            <p className="projects-corp-subtitle">Gain practical experience by building real-world applications using industry-standard tools and technologies.</p>
+                            <h2 className="projects-corp-title">
+                                {content.projectsHeading ? (
+                                    (() => {
+                                        const words = content.projectsHeading.trim().split(' ');
+                                        if (words.length > 2) {
+                                            const lastTwo = words.splice(-2).join(' ');
+                                            return <>{words.join(' ')} <span className="highlight-gradient1">{lastTwo}</span></>;
+                                        } else if (words.length > 1) {
+                                            const lastWord = words.pop();
+                                            return <>{words.join(' ')} <span className="highlight-gradient1">{lastWord}</span></>;
+                                        }
+                                        return <>{content.projectsHeading}</>;
+                                    })()
+                                ) : (
+                                    <>Hands-On <span className="highlight-gradient1">Industry Projects</span></>
+                                )}
+                            </h2>
+                            <p className="projects-corp-subtitle">{content.projectsDescription || "Gain practical experience by building real-world applications using industry-standard tools and technologies."}</p>
                         </div>
 
-                        <div className="projects-corp-grid">
-                            {(content.projects || [
+                        {(() => {
+                            const projectsList = content?.projects || [
                                 {
                                     title: "Real-Time Stock Market Analysis",
                                     desc: "Create a real-time stock market analytics system with DynamoDB, Lambda and AWS Kinesis. Utilise Amazon QuickSight to visualize trends, store insights in S3 and process real time stock data streams. For tracking systems and alarms, use CloudWatch.",
@@ -513,34 +638,167 @@ export default function CourseSingle() {
                                     desc: "Create a chatbot for real-time consumer interactions with Amazon Lex, Lambda and DynamoDB. Connect AWS Polly for text to speech and S3 for data storage. Use API Gateway for deployment and CloudWatch for performance monitoring and optimisation.",
                                     tech: ["Amazon Lex", "Lambda", "AWS Polly"]
                                 }
-                            ]).map((project, idx) => {
+                            ];
+
+                            const CustomPrevArrow = ({ onClick }) => (
+                                <div
+                                    style={{
+                                        position: 'absolute',
+                                        top: '50%',
+                                        left: '-20px',
+                                        transform: 'translateY(-50%)',
+                                        width: '40px',
+                                        height: '40px',
+                                        borderRadius: '50%',
+                                        backgroundColor: '#ffffff',
+                                        boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        cursor: 'pointer',
+                                        zIndex: 10
+                                    }}
+                                    onClick={onClick}
+                                >
+                                    <FaChevronLeft style={{ color: '#8b5cf6', fontSize: '16px' }} />
+                                </div>
+                            );
+
+                            const CustomNextArrow = ({ onClick }) => (
+                                <div
+                                    style={{
+                                        position: 'absolute',
+                                        top: '50%',
+                                        right: '-20px',
+                                        transform: 'translateY(-50%)',
+                                        width: '40px',
+                                        height: '40px',
+                                        borderRadius: '50%',
+                                        backgroundColor: '#ffffff',
+                                        boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        cursor: 'pointer',
+                                        zIndex: 10
+                                    }}
+                                    onClick={onClick}
+                                >
+                                    <FaChevronRight style={{ color: '#8b5cf6', fontSize: '16px' }} />
+                                </div>
+                            );
+
+                            const sliderSettings = {
+                                dots: true,
+                                infinite: projectsList.length > 3,
+                                speed: 500,
+                                slidesToShow: 3,
+                                slidesToScroll: 1,
+                                nextArrow: <CustomNextArrow />,
+                                prevArrow: <CustomPrevArrow />,
+                                responsive: [
+                                    { breakpoint: 1024, settings: { slidesToShow: 2, slidesToScroll: 1 } },
+                                    { breakpoint: 768, settings: { slidesToShow: 1, slidesToScroll: 1 } }
+                                ]
+                            };
+
+                            const renderProject = (project, idx) => {
                                 const icons = [<FaChartLine />, <FaHome />, <FaRobot />, <FaCode />, <FaCloud />];
                                 const icon = icons[idx % icons.length];
                                 return (
-                                <div key={idx} className="project-card-corp">
-                                    <div className="project-card-corp-inner">
-                                        <div className="project-corp-header">
-                                            <div className="project-corp-icon">
-                                                {icon}
-                                            </div>
-                                            <div className="project-corp-badge">Project {idx + 1}</div>
-                                        </div>
-                                        <div className="project-corp-content">
-                                            <h3 className="project-corp-title">{project.title}</h3>
-                                            <p className="project-corp-desc">{project.desc}</p>
-                                        </div>
-                                        <div className="project-corp-footer">
-                                            <div className="project-corp-tech">
-                                                {(project.tech || []).map((t, i) => (
-                                                    <span key={i} className="corp-tech-tag">{t}</span>
-                                                ))}
+                                    <div key={idx} className="project-slide-wrapper">
+                                        <div className="project-card-corp" style={{ height: '100%', margin: 0 }}>
+                                            <div className="project-card-corp-inner" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+                                                <div className="project-corp-header">
+                                                    <div className="project-corp-icon">
+                                                        {icon}
+                                                    </div>
+                                                    <div className="project-corp-badge">Project {idx + 1}</div>
+                                                </div>
+                                                <div className="project-corp-content" style={{ flexGrow: 1 }}>
+                                                    <h3 className="project-corp-title">{project.title}</h3>
+                                                    <p className="project-corp-desc">{project.desc}</p>
+                                                </div>
+                                                <div className="project-corp-footer">
+                                                    <div className="project-corp-tech">
+                                                        {(project.tech || []).map((t, i) => (
+                                                            <span key={i} className="corp-tech-tag">{t}</span>
+                                                        ))}
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
-                                </div>
                                 );
-                            })}
-                        </div>
+                            };
+
+                            if (projectsList.length <= 3) {
+                                return (
+                                    <div className="projects-corp-grid">
+                                        {projectsList.map((project, idx) => {
+                                            const icons = [<FaChartLine />, <FaHome />, <FaRobot />, <FaCode />, <FaCloud />];
+                                            const icon = icons[idx % icons.length];
+                                            return (
+                                                <div key={idx} className="project-card-corp">
+                                                    <div className="project-card-corp-inner">
+                                                        <div className="project-corp-header">
+                                                            <div className="project-corp-icon">
+                                                                {icon}
+                                                            </div>
+                                                            <div className="project-corp-badge">Project {idx + 1}</div>
+                                                        </div>
+                                                        <div className="project-corp-content">
+                                                            <h3 className="project-corp-title">{project.title}</h3>
+                                                            <p className="project-corp-desc">{project.desc}</p>
+                                                        </div>
+                                                        <div className="project-corp-footer">
+                                                            <div className="project-corp-tech">
+                                                                {(project.tech || []).map((t, i) => (
+                                                                    <span key={i} className="corp-tech-tag">{t}</span>
+                                                                ))}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                );
+                            }
+
+                            return (
+                                <div className="projects-slider-container" style={{ position: 'relative', margin: '0 20px', paddingBottom: '30px' }}>
+                                    <style>{`
+                                        .projects-slider-container .slick-list {
+                                            padding: 20px 0 !important;
+                                            margin: -20px 0 !important;
+                                        }
+                                        .projects-slider-container .slick-track {
+                                            display: flex !important;
+                                        }
+                                        .projects-slider-container .slick-slide {
+                                            height: inherit !important;
+                                            display: flex !important;
+                                            justify-content: center;
+                                        }
+                                        .projects-slider-container .slick-slide > div {
+                                            width: 100%;
+                                            display: flex;
+                                            padding: 0 15px;
+                                            box-sizing: border-box;
+                                        }
+                                        .projects-slider-container .project-slide-wrapper {
+                                            flex: 1;
+                                            display: flex;
+                                            flex-direction: column;
+                                        }
+                                    `}</style>
+                                    <Slider {...sliderSettings}>
+                                        {projectsList.map(renderProject)}
+                                    </Slider>
+                                </div>
+                            );
+                        })()}
                     </div>
                 </section>
 
@@ -548,9 +806,30 @@ export default function CourseSingle() {
                 <section className="course-benefits-pro-v2" id="learn">
                     <div className="benefits-v2-container">
                         <div className="benefits-v2-header">
-                            <h2>Career <span className="highlight-gradient">Opportunities</span> & Salary</h2>
+                            <h2>
+                                {content.careerSection?.title ? (
+                                    (() => {
+                                        const words = content.careerSection.title.trim().split(' ');
+                                        if (words.length > 1) {
+                                            const secondWord = words[1];
+                                            return (
+                                                <>
+                                                    {words[0]} <span className="highlight-gradient">{secondWord}</span> {words.slice(2).join(' ')}
+                                                </>
+                                            );
+                                        }
+                                        return <>{content.careerSection.title}</>;
+                                    })()
+                                ) : (
+                                    <>Career <span className="highlight-gradient">Opportunities</span> & Salary</>
+                                )}
+                            </h2>
                             <p className="benefits-v2-desc">
-                                The {courseData.title || "Certification"} Course Program covers industry-standard tools and technologies with hands-on training. Gain real-world experience through industry projects and a {courseData.title || "Certification"} Internship, enhancing your practical skills. With 100% {courseData.title || "Certification"} Placement support and flexible course fees, explore top career opportunities in leading IT firms.
+                                {content.careerSection?.description ? (
+                                    content.careerSection.description.replace(/{courseData\.title}/g, courseData.title || "Certification")
+                                ) : (
+                                    `The ${courseData.title || "Certification"} Course Program covers industry-standard tools and technologies with hands-on training. Gain real-world experience through industry projects and a ${courseData.title || "Certification"} Internship, enhancing your practical skills. With 100% ${courseData.title || "Certification"} Placement support and flexible course fees, explore top career opportunities in leading IT firms.`
+                                )}
                             </p>
                         </div>
 
@@ -717,8 +996,27 @@ export default function CourseSingle() {
                 <section className="skills-tools-corporate" id="skills">
                     <div className="skills-corp-container">
                         <div className="skills-corp-header">
-                            <h2 className="corp-section-title">Core Competencies & <span className="highlight-gradient1">Tools</span></h2>
-                            <p className="corp-section-subtitle">Master the industry-standard skills and technologies required by top employers globally to become a proficient {courseData.title || "professional"}.</p>
+                            <h2 className="corp-section-title">
+                                {content.skillsHeading ? (
+                                    (() => {
+                                        const words = content.skillsHeading.trim().split(' ');
+                                        if (words.length > 1) {
+                                            const lastWord = words.pop();
+                                            return <>{words.join(' ')} <span className="highlight-gradient1">{lastWord}</span></>;
+                                        }
+                                        return <>{content.skillsHeading}</>;
+                                    })()
+                                ) : (
+                                    <>Core Competencies & <span className="highlight-gradient1">Tools</span></>
+                                )}
+                            </h2>
+                            <p className="corp-section-subtitle">
+                                {content.skillsDescription ? (
+                                    content.skillsDescription.replace(/{courseData\.title}/g, courseData.title || "professional")
+                                ) : (
+                                    `Master the industry-standard skills and technologies required by top employers globally to become a proficient ${courseData.title || "professional"}.`
+                                )}
+                            </p>
                         </div>
 
                         <div className="skills-corp-layout single-column-layout">
@@ -740,7 +1038,7 @@ export default function CourseSingle() {
 
                                             const name = toolName.toLowerCase();
                                             let icon = <div className="tool-dot-blue"></div>;
-                                            
+
                                             if (toolLogo) {
                                                 icon = <img src={toolLogo} alt={toolName} className="tool-logo-icon" style={{ width: '24px', height: '24px', objectFit: 'contain' }} />;
                                             } else {
@@ -862,20 +1160,21 @@ export default function CourseSingle() {
                                         const d = new Date(batch.date);
                                         const formattedDate = isNaN(d.getTime()) ? batch.date : `${d.getDate()}-${d.toLocaleString('default', { month: 'short' })}-${d.getFullYear()}`;
                                         return (
-                                        <div className="batch-item-pro" key={idx}>
-                                            <div className="batch-date-col">
-                                                <FaRegCalendarAlt className="b-icon-sm" /> <span>{formattedDate}*</span>
+                                            <div className="batch-item-pro" key={idx}>
+                                                <div className="batch-date-col">
+                                                    <FaRegCalendarAlt className="b-icon-sm" /> <span>{formattedDate}*</span>
+                                                </div>
+                                                <div className="batch-divider">|</div>
+                                                <div className="batch-type-col">
+                                                    <span className={`b-type-badge ${batch.type?.toLowerCase()}`}>{batch.type}</span>
+                                                </div>
+                                                <div className="batch-divider">|</div>
+                                                <div className="batch-days-col">{batch.days}</div>
+                                                <div className="batch-divider">|</div>
+                                                <div className="batch-slot-col">{batch.slot}</div>
                                             </div>
-                                            <div className="batch-divider">|</div>
-                                            <div className="batch-type-col">
-                                                <span className={`b-type-badge ${batch.type?.toLowerCase()}`}>{batch.type}</span>
-                                            </div>
-                                            <div className="batch-divider">|</div>
-                                            <div className="batch-days-col">{batch.days}</div>
-                                            <div className="batch-divider">|</div>
-                                            <div className="batch-slot-col">{batch.slot}</div>
-                                        </div>
-                                    )})}
+                                        )
+                                    })}
                                 </div>
                             </div>
 
