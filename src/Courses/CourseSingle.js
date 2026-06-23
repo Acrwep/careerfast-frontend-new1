@@ -3,7 +3,6 @@ import React, { useState } from "react";
 import Header from "../Header/Header";
 import Footer from "../Footer/Footer";
 import "../css/CourseSingle.css";
-import { getImageUrl } from "../utils/getImageUrl";
 import Link from "next/link";
 import { getAllCourses } from "../ApiService/action";
 import {
@@ -207,6 +206,60 @@ export default function CourseSingle() {
         return icons[iconName] || <FaUserTie />;
     };
 
+    const successStoriesList = [
+        {
+            name: "Sowmiya",
+            image: "https://www.learnovita.com/wp-content/uploads/2025/03/003-sowmiya.jpg",
+            logo: "https://www.learnovita.com/wp-content/uploads/2025/01/tech.png",
+            altLogo: "Tech Mahindra"
+        },
+        {
+            name: "Rajkumar",
+            image: "https://www.learnovita.com/wp-content/uploads/2025/05/02-Rajkumar-smallpic.jpg",
+            logo: "https://www.learnovita.com/wp-content/uploads/2025/01/wipro.png",
+            altLogo: "Wipro"
+        },
+        {
+            name: "Thon",
+            image: "https://www.learnovita.com/wp-content/uploads/2025/05/01-Thon-smallpic.jpg",
+            logo: "https://www.learnovita.com/wp-content/uploads/2025/01/tech.png",
+            altLogo: "Tech Mahindra"
+        },
+        {
+            name: "Lavanya",
+            image: "https://www.learnovita.com/wp-content/uploads/2025/03/002-lavanya.jpg",
+            logo: "https://www.learnovita.com/wp-content/uploads/2025/01/zoho.png",
+            altLogo: "Zoho"
+        },
+        {
+            name: "Karthik",
+            image: "/karthik.png",
+            logo: "https://www.learnovita.com/wp-content/uploads/2025/01/tcsacte.png",
+            altLogo: "TCS"
+        },
+        {
+            name: "Priya",
+            image: "/priya.png",
+            logo: "https://www.learnovita.com/wp-content/uploads/2025/01/wipro.png",
+            altLogo: "Wipro"
+        }
+    ];
+
+    const successStorySliderSettings = {
+        dots: false,
+        infinite: true,
+        speed: 500,
+        slidesToShow: 4,
+        slidesToScroll: 1,
+        autoplay: true,
+        autoplaySpeed: 3000,
+        arrows: false,
+        responsive: [
+            { breakpoint: 1024, settings: { slidesToShow: 3 } },
+            { breakpoint: 768, settings: { slidesToShow: 2 } },
+            { breakpoint: 480, settings: { slidesToShow: 1 } }
+        ]
+    };
 
     return (
         <>
@@ -558,58 +611,24 @@ export default function CourseSingle() {
                                 </div>
                             </div>
 
-                            {/* Right Side: Cards */}
-                            <div className="cards-wrapper">
-
-                                {/* Card 1 */}
-                                <div className="story-card">
-                                    <div className="badge">CAREER<br />UPGRADE</div>
-                                    <div className="profile-image">
-                                        <img src="https://www.learnovita.com/wp-content/uploads/2025/03/003-sowmiya.jpg" alt="sowmiya" />
-                                    </div>
-                                    <h3 className="name">sowmiya</h3>
-                                    <div className="company-logo">
-                                        <span className="logo-text"><img src="https://www.learnovita.com/wp-content/uploads/2025/01/tech.png" alt="Tech Mahindra" /></span>
-                                    </div>
-                                </div>
-
-                                {/* Card 2 */}
-                                <div className="story-card">
-                                    <div className="badge">CAREER<br />UPGRADE</div>
-                                    <div className="profile-image">
-                                        <img src="https://www.learnovita.com/wp-content/uploads/2025/05/02-Rajkumar-smallpic.jpg" alt="Rajkumar" />
-                                    </div>
-                                    <h3 className="name">Rajkumar</h3>
-                                    <div className="company-logo">
-                                        <span className="logo-text"><img src="https://www.learnovita.com/wp-content/uploads/2025/01/wipro.png" alt="Wipro" /></span>
-                                    </div>
-                                </div>
-
-
-                                {/* Card 3 */}
-                                <div className="story-card">
-                                    <div className="badge">CAREER<br />UPGRADE</div>
-                                    <div className="profile-image">
-                                        <img src="https://www.learnovita.com/wp-content/uploads/2025/05/01-Thon-smallpic.jpg" alt="Thon" />
-                                    </div>
-                                    <h3 className="name">Thon</h3>
-                                    <div className="company-logo">
-                                        <span className="logo-text"><img src="https://www.learnovita.com/wp-content/uploads/2025/01/tech.png" alt="Tech Mahindra" /></span>
-                                    </div>
-                                </div>
-
-                                {/* Card 4 */}
-                                <div className="story-card">
-                                    <div className="badge">CAREER<br />UPGRADE</div>
-                                    <div className="profile-image">
-                                        <img src="https://www.learnovita.com/wp-content/uploads/2025/03/002-lavanya.jpg" alt="lavanya" />
-                                    </div>
-                                    <h3 className="name">Lavanya</h3>
-                                    <div className="company-logo">
-                                        <span className="logo-text"><img src="https://www.learnovita.com/wp-content/uploads/2025/01/zoho.png" alt="Zoho" /></span>
-                                    </div>
-                                </div>
-
+                            {/* Right Side: Cards Slider */}
+                            <div className="cards-slider-container" style={{ width: '100%', maxWidth: '850px', minWidth: '0' }}>
+                                <Slider {...successStorySliderSettings}>
+                                    {successStoriesList.map((story, index) => (
+                                        <div key={index} style={{ padding: '30px 15px 20px 15px' }}>
+                                            <div className="story-card" style={{ margin: '0 auto' }}>
+                                                <div className="badge">CAREER<br />UPGRADE</div>
+                                                <div className="profile-image">
+                                                    <img src={story.image} alt={story.name} />
+                                                </div>
+                                                <h3 className="name">{story.name}</h3>
+                                                <div className="company-logo">
+                                                    <span className="logo-text"><img src={story.logo} alt={story.altLogo} /></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </Slider>
                             </div>
                         </div>
                     </div>

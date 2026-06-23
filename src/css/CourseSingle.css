@@ -167,7 +167,7 @@
 }
 
 .highlight-yellow {
-  color: #ffc747;
+  color: #ff6e00;
   font-weight: 500;
 }
 
@@ -6038,16 +6038,17 @@
 .success-stories-section .stars-icon img {
   height: 70px;
   object-fit: contain;
+  filter: hue-rotate(-90deg) brightness(1.2);
 }
 
 .success-stories-section .subtitle-bar {
-  background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%) !important;
+  background: linear-gradient(135deg, #f97316 0%, #ea580c 100%) !important;
   border-radius: 4px;
   display: flex;
   justify-content: space-between;
   padding: 10px 25px;
   margin-top: -5px;
-  box-shadow: 0 4px 8px rgba(0, 92, 230, 0.3);
+  box-shadow: 0 4px 8px rgba(234, 88, 12, 0.3);
 }
 
 .success-stories-section .subtitle-bar span {
@@ -6065,7 +6066,7 @@
 .success-stories-section .story-card {
   text-align: center;
   background: #fff;
-  border: 2px solid #077b5c;
+  border: 2px solid #ea580c;
   border-radius: 12px;
   flex-direction: column;
   align-items: center;
@@ -6074,7 +6075,7 @@
   transition: transform .3s;
   display: flex;
   position: relative;
-  box-shadow: 0 8px 20px #005ce614;
+  box-shadow: 0 8px 20px rgba(234, 88, 12, 0.08);
 }
 
 .success-stories-section .story-card:hover {
@@ -6082,8 +6083,8 @@
 }
 
 .success-stories-section .badge {
-  background-color: #d1fae5;
-  color: #064e3b;
+  background-color: #fff0e6;
+  color: #ea580c;
   font-size: 11px;
   font-weight: 800;
   padding: 6px 16px;
@@ -6095,8 +6096,8 @@
   white-space: nowrap;
   text-align: center;
   line-height: 1.2;
-  box-shadow: 0 4px 10px rgba(209, 250, 229, 1);
-  border: 1px solid #a7f3d0;
+  box-shadow: 0 4px 10px rgba(255, 115, 0, 0.2);
+  border: 1px solid #ff9900;
 }
 
 .success-stories-section .profile-image {
@@ -6136,6 +6137,13 @@
   max-width: 90%;
   max-height: 100%;
   object-fit: contain;
+}
+
+.cards-slider-container .slick-list {
+  padding-top: 30px !important;
+  margin-top: -30px;
+  padding-bottom: 30px !important;
+  margin-bottom: -30px;
 }
 
 @media (max-width: 1024px) {
