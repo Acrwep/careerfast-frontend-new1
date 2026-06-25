@@ -276,7 +276,7 @@ export default function CourseSingle() {
                     <div className="hero-content-flex">
                         <div className="hero-left">
                             <div className="course-breadcrumbs">
-                                Home » <span style={{ color: "#fff" }}>{courseData.category || "Cloud Computing"}</span> » <span style={{ color: "#ff6e00" }}>{courseData.title || "Cloud Computing Online Course"} Course</span>
+                                Home » <span style={{ color: "#fff" }}>{courseData.category || "Cloud Computing"}</span> » <span style={{ color: "#f97316" }}>{courseData.title || "Cloud Computing Online Course"} Course</span>
                             </div>
 
                             <motion.h1
@@ -839,6 +839,100 @@ export default function CourseSingle() {
                     </div>
                 </section>
 
+                {/* Skills and Tools UI Redesign - Corporate Trustable */}
+                <section className="skills-tools-corporate" id="skills">
+                    <div className="skills-corp-container">
+                        <div className="skills-corp-header">
+                            <h2 className="corp-section-title">
+                                {content.skillsHeading ? (
+                                    (() => {
+                                        const words = content.skillsHeading.trim().split(' ');
+                                        if (words.length > 1) {
+                                            const lastWord = words.pop();
+                                            return <>{words.join(' ')} <span className="highlight-gradient1">{lastWord}</span></>;
+                                        }
+                                        return <>{content.skillsHeading}</>;
+                                    })()
+                                ) : (
+                                    <>Core Competencies & <span className="highlight-gradient1">Tools</span></>
+                                )}
+                            </h2>
+                            <p className="corp-section-subtitle">
+                                {content.skillsDescription ? (
+                                    content.skillsDescription.replace(/{courseData\.title}/g, courseData.title || "professional")
+                                ) : (
+                                    `Master the industry-standard skills and technologies required by top employers globally to become a proficient ${courseData.title || "professional"}.`
+                                )}
+                            </p>
+                        </div>
+
+                        <div className="skills-corp-layout single-column-layout">
+                            <div className="skills-corp-right full-width-panel">
+                                <h3 className="corp-subheading center-subheading"><FaLaptopCode className="heading-icon-blue" /> Tools & Platforms Covered</h3>
+                                <motion.div
+                                    className="corp-tools-panel"
+                                    initial={{ opacity: 0, scale: 0.98 }}
+                                    whileInView={{ opacity: 1, scale: 1 }}
+                                    viewport={{ once: true }}
+                                >
+                                    <div className="corp-tools-flex">
+                                        {(content.tools && content.tools.length > 0 ? content.tools : [
+                                            "Amazon Web Services", "Google Cloud Platform", "Microsoft Azure", "Terraform",
+                                            "Kubernetes", "Docker", "Ansible", "Jenkins", "Chef", "VMware", "IBM Cloud", "DigitalOcean", "Alibaba Cloud"
+                                        ]).map((toolItem, index) => {
+                                            const toolName = typeof toolItem === 'string' ? toolItem : (toolItem.name || "");
+                                            const toolLogo = typeof toolItem === 'object' && toolItem.logo ? toolItem.logo : null;
+
+                                            const name = toolName.toLowerCase();
+                                            let icon = <div className="tool-dot-blue"></div>;
+
+                                            if (toolLogo) {
+                                                icon = <img src={toolLogo} alt={toolName} className="tool-logo-icon" style={{ width: '24px', height: '24px', objectFit: 'contain' }} />;
+                                            } else {
+                                                if (name.includes('amazon') || name.includes('aws')) icon = <SiAmazonwebservices className="tool-logo-icon" style={{ color: '#FF9900' }} />;
+                                                else if (name.includes('google') || name.includes('gcp')) icon = <SiGooglecloud className="tool-logo-icon" style={{ color: '#4285F4' }} />;
+                                                else if (name.includes('azure') || name.includes('microsoft')) icon = <FaMicrosoft className="tool-logo-icon" style={{ color: '#00A4EF' }} />;
+                                                else if (name.includes('terraform')) icon = <SiTerraform className="tool-logo-icon" style={{ color: '#7B42BC' }} />;
+                                                else if (name.includes('kubernetes')) icon = <SiKubernetes className="tool-logo-icon" style={{ color: '#326CE5' }} />;
+                                                else if (name.includes('docker')) icon = <FaDocker className="tool-logo-icon" style={{ color: '#2496ED' }} />;
+                                                else if (name.includes('ansible')) icon = <SiAnsible className="tool-logo-icon" style={{ color: '#EE0000' }} />;
+                                                else if (name.includes('jenkins')) icon = <SiJenkins className="tool-logo-icon" style={{ color: '#D24939' }} />;
+                                                else if (name.includes('chef')) icon = <SiChef className="tool-logo-icon" style={{ color: '#F09820' }} />;
+                                                else if (name.includes('vmware')) icon = <SiVmware className="tool-logo-icon" style={{ color: '#607078' }} />;
+                                                else if (name.includes('ibm')) icon = <FaCloud className="tool-logo-icon" style={{ color: '#052FAD' }} />;
+                                                else if (name.includes('digitalocean')) icon = <SiDigitalocean className="tool-logo-icon" style={{ color: '#0080FF' }} />;
+                                                else if (name.includes('alibaba')) icon = <SiAlibabacloud className="tool-logo-icon" style={{ color: '#FF6A00' }} />;
+                                                else if (name.includes('vs code') || name.includes('visual studio code')) icon = <VscCode className="tool-logo-icon" style={{ color: '#007ACC' }} />;
+                                                else if (name.includes('github')) icon = <SiGithub className="tool-logo-icon" style={{ color: '#181717' }} />;
+                                                else if (name.includes('git')) icon = <SiGit className="tool-logo-icon" style={{ color: '#F05032' }} />;
+                                                else if (name.includes('postman')) icon = <SiPostman className="tool-logo-icon" style={{ color: '#FF6C37' }} />;
+                                                else if (name.includes('react')) icon = <SiReact className="tool-logo-icon" style={{ color: '#61DAFB' }} />;
+                                                else if (name.includes('node')) icon = <SiNodedotjs className="tool-logo-icon" style={{ color: '#339933' }} />;
+                                                else if (name.includes('mongo')) icon = <SiMongodb className="tool-logo-icon" style={{ color: '#47A248' }} />;
+                                                else if (name.includes('express')) icon = <SiExpress className="tool-logo-icon" style={{ color: '#000000' }} />;
+                                                else if (name.includes('tailwind')) icon = <SiTailwindcss className="tool-logo-icon" style={{ color: '#06B6D4' }} />;
+                                                else if (name.includes('jest')) icon = <SiJest className="tool-logo-icon" style={{ color: '#C21325' }} />;
+                                            }
+
+                                            return (
+                                                <div key={index} className="corp-tool-badge">
+                                                    {icon}
+                                                    {toolName}
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                    <div className="corp-trust-banner">
+                                        <FaShieldAlt className="trust-icon-shield" />
+                                        <span>Curriculum aligned with official industry certification standards.</span>
+                                    </div>
+                                </motion.div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+
                 {/* Course Benefits UI Redesign */}
                 <section className="course-benefits-pro-v2" id="learn">
                     <div className="benefits-v2-container">
@@ -983,140 +1077,58 @@ export default function CourseSingle() {
                             <div className="why-learn-features">
                                 <div className="feature-card-why">
                                     <div className="f-icon-wrap bg-orange-light">
-                                        <FaUsers className="f-icon text-orange" />
+                                        <FaUserTie className="f-icon text-orange" />
                                     </div>
                                     <div className="f-content">
-                                        <h4>Free Interview Clearing Workshops</h4>
-                                        <p>We help you prepare for job placement with mock interviews, aptitude practice, and HR round guidance, so you feel confident and job-ready.</p>
-                                        <span className="f-badge badge-orange">100% Free</span>
+                                        <h4>Interview Preparation for Freshers</h4>
+                                        <p>Master company-specific interview questions, take advanced online assessment tests, and build confidence with real-world, project-based scenarios to easily crack top IT interviews.</p>
+                                        <span className="f-badge badge-orange">Job Ready</span>
                                     </div>
                                 </div>
 
                                 <div className="feature-card-why">
                                     <div className="f-icon-wrap bg-blue-light">
-                                        <FaCode className="f-icon text-blue" />
+                                        <FaLaptopCode className="f-icon text-blue" />
                                     </div>
                                     <div className="f-content">
-                                        <h4>Hands-on Capstone Projects</h4>
-                                        <p>Work on real-world projects using live data and industry tools. By the end of the course, you'll have a solid portfolio that you can confidently showcase to recruiters.</p>
-                                        <span className="f-badge badge-blue">Portfolio Ready</span>
+                                        <h4>Advanced LMS Self-Learning Platform</h4>
+                                        <p>Gain lifetime access to expert trainer videos, comprehensive study materials, on-demand modules, and premium self-coding practice tailored for top MNC interview preparation.</p>
+                                        <span className="f-badge badge-blue">24/7 Access</span>
                                     </div>
                                 </div>
 
                                 <div className="feature-card-why">
                                     <div className="f-icon-wrap bg-green-light">
-                                        <FaRegClock className="f-icon text-green" />
+                                        <FaChartLine className="f-icon text-green" />
                                     </div>
                                     <div className="f-content">
-                                        <h4>Real-time Industry Experts as Trainers</h4>
-                                        <p>Our trainers are working professionals with 8-15 years of experience. They focus on practical knowledge, not just theory, so you learn what's actually used in the industry today.</p>
-                                        <span className="f-badge badge-green">Industry Certified</span>
+                                        <h4>Free Aptitude & Technical Skills Training</h4>
+                                        <p>Develop strong logical reasoning and mathematical foundations. Learn complex technical concepts step-by-step to excel in competitive exams and corporate technical rounds.</p>
+                                        <span className="f-badge badge-green">Skill Boost</span>
                                     </div>
                                 </div>
 
                                 <div className="feature-card-why">
                                     <div className="f-icon-wrap bg-purple-light">
-                                        <FaFileAlt className="f-icon text-purple" />
+                                        <FaCode className="f-icon text-purple" />
                                     </div>
                                     <div className="f-content">
-                                        <h4>Free Resume Preparation</h4>
-                                        <p>Get help creating a strong, professional resume that highlights your skills the right way. We make sure it's a clear, well-structured, and ATS-friendly resume.</p>
-                                        <span className="f-badge badge-purple">ATS Optimised</span>
+                                        <h4>Real-Time Hands-On Projects</h4>
+                                        <p>Apply your knowledge by building mini-apps, automated tools, and scalable real-time projects. Gain practical, industry-level experience that makes your resume stand out.</p>
+                                        <span className="f-badge badge-purple">Portfolio Ready</span>
                                     </div>
                                 </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
 
-                {/* Skills and Tools UI Redesign - Corporate Trustable */}
-                <section className="skills-tools-corporate" id="skills">
-                    <div className="skills-corp-container">
-                        <div className="skills-corp-header">
-                            <h2 className="corp-section-title">
-                                {content.skillsHeading ? (
-                                    (() => {
-                                        const words = content.skillsHeading.trim().split(' ');
-                                        if (words.length > 1) {
-                                            const lastWord = words.pop();
-                                            return <>{words.join(' ')} <span className="highlight-gradient1">{lastWord}</span></>;
-                                        }
-                                        return <>{content.skillsHeading}</>;
-                                    })()
-                                ) : (
-                                    <>Core Competencies & <span className="highlight-gradient1">Tools</span></>
-                                )}
-                            </h2>
-                            <p className="corp-section-subtitle">
-                                {content.skillsDescription ? (
-                                    content.skillsDescription.replace(/{courseData\.title}/g, courseData.title || "professional")
-                                ) : (
-                                    `Master the industry-standard skills and technologies required by top employers globally to become a proficient ${courseData.title || "professional"}.`
-                                )}
-                            </p>
-                        </div>
-
-                        <div className="skills-corp-layout single-column-layout">
-                            <div className="skills-corp-right full-width-panel">
-                                <h3 className="corp-subheading center-subheading"><FaLaptopCode className="heading-icon-blue" /> Tools & Platforms Covered</h3>
-                                <motion.div
-                                    className="corp-tools-panel"
-                                    initial={{ opacity: 0, scale: 0.98 }}
-                                    whileInView={{ opacity: 1, scale: 1 }}
-                                    viewport={{ once: true }}
-                                >
-                                    <div className="corp-tools-flex">
-                                        {(content.tools && content.tools.length > 0 ? content.tools : [
-                                            "Amazon Web Services", "Google Cloud Platform", "Microsoft Azure", "Terraform",
-                                            "Kubernetes", "Docker", "Ansible", "Jenkins", "Chef", "VMware", "IBM Cloud", "DigitalOcean", "Alibaba Cloud"
-                                        ]).map((toolItem, index) => {
-                                            const toolName = typeof toolItem === 'string' ? toolItem : (toolItem.name || "");
-                                            const toolLogo = typeof toolItem === 'object' && toolItem.logo ? toolItem.logo : null;
-
-                                            const name = toolName.toLowerCase();
-                                            let icon = <div className="tool-dot-blue"></div>;
-
-                                            if (toolLogo) {
-                                                icon = <img src={toolLogo} alt={toolName} className="tool-logo-icon" style={{ width: '24px', height: '24px', objectFit: 'contain' }} />;
-                                            } else {
-                                                if (name.includes('amazon') || name.includes('aws')) icon = <SiAmazonwebservices className="tool-logo-icon" style={{ color: '#FF9900' }} />;
-                                                else if (name.includes('google') || name.includes('gcp')) icon = <SiGooglecloud className="tool-logo-icon" style={{ color: '#4285F4' }} />;
-                                                else if (name.includes('azure') || name.includes('microsoft')) icon = <FaMicrosoft className="tool-logo-icon" style={{ color: '#00A4EF' }} />;
-                                                else if (name.includes('terraform')) icon = <SiTerraform className="tool-logo-icon" style={{ color: '#7B42BC' }} />;
-                                                else if (name.includes('kubernetes')) icon = <SiKubernetes className="tool-logo-icon" style={{ color: '#326CE5' }} />;
-                                                else if (name.includes('docker')) icon = <FaDocker className="tool-logo-icon" style={{ color: '#2496ED' }} />;
-                                                else if (name.includes('ansible')) icon = <SiAnsible className="tool-logo-icon" style={{ color: '#EE0000' }} />;
-                                                else if (name.includes('jenkins')) icon = <SiJenkins className="tool-logo-icon" style={{ color: '#D24939' }} />;
-                                                else if (name.includes('chef')) icon = <SiChef className="tool-logo-icon" style={{ color: '#F09820' }} />;
-                                                else if (name.includes('vmware')) icon = <SiVmware className="tool-logo-icon" style={{ color: '#607078' }} />;
-                                                else if (name.includes('ibm')) icon = <FaCloud className="tool-logo-icon" style={{ color: '#052FAD' }} />;
-                                                else if (name.includes('digitalocean')) icon = <SiDigitalocean className="tool-logo-icon" style={{ color: '#0080FF' }} />;
-                                                else if (name.includes('alibaba')) icon = <SiAlibabacloud className="tool-logo-icon" style={{ color: '#FF6A00' }} />;
-                                                else if (name.includes('vs code') || name.includes('visual studio code')) icon = <VscCode className="tool-logo-icon" style={{ color: '#007ACC' }} />;
-                                                else if (name.includes('github')) icon = <SiGithub className="tool-logo-icon" style={{ color: '#181717' }} />;
-                                                else if (name.includes('git')) icon = <SiGit className="tool-logo-icon" style={{ color: '#F05032' }} />;
-                                                else if (name.includes('postman')) icon = <SiPostman className="tool-logo-icon" style={{ color: '#FF6C37' }} />;
-                                                else if (name.includes('react')) icon = <SiReact className="tool-logo-icon" style={{ color: '#61DAFB' }} />;
-                                                else if (name.includes('node')) icon = <SiNodedotjs className="tool-logo-icon" style={{ color: '#339933' }} />;
-                                                else if (name.includes('mongo')) icon = <SiMongodb className="tool-logo-icon" style={{ color: '#47A248' }} />;
-                                                else if (name.includes('express')) icon = <SiExpress className="tool-logo-icon" style={{ color: '#000000' }} />;
-                                                else if (name.includes('tailwind')) icon = <SiTailwindcss className="tool-logo-icon" style={{ color: '#06B6D4' }} />;
-                                                else if (name.includes('jest')) icon = <SiJest className="tool-logo-icon" style={{ color: '#C21325' }} />;
-                                            }
-
-                                            return (
-                                                <div key={index} className="corp-tool-badge">
-                                                    {icon}
-                                                    {toolName}
-                                                </div>
-                                            );
-                                        })}
+                                <div className="feature-card-why">
+                                    <div className="f-icon-wrap bg-orange-light">
+                                        <FaRocket className="f-icon text-orange" />
                                     </div>
-                                    <div className="corp-trust-banner">
-                                        <FaShieldAlt className="trust-icon-shield" />
-                                        <span>Curriculum aligned with official industry certification standards.</span>
+                                    <div className="f-content">
+                                        <h4>Launch Your Career in Top MNCs</h4>
+                                        <p>Secure your dream job faster. Master both technical and HR interview rounds with expert-led mock interviews, gaining the confidence needed to get hired by top global tech companies.</p>
+                                        <span className="f-badge badge-orange">100% Placement</span>
                                     </div>
-                                </motion.div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -1329,12 +1341,12 @@ export default function CourseSingle() {
 
                             <div className="njs-features-grid-neat">
                                 {[
-                                    { icon: <FaRocket />, title: "Career Transition", desc: "Seamlessly switch to high-growth tech roles." },
-                                    { icon: <FaChartLine />, title: "Career Gap", desc: "Bridge gaps with proven industry expertise." },
-                                    { icon: <FaBriefcase />, title: "Placement Activities", desc: "Mock interviews, resume building & more." },
-                                    { icon: <FaUsers />, title: "Placement Drives", desc: "Exclusive access to partner hiring drives." },
-                                    { icon: <FaLaptopCode />, title: "Latest Hiring", desc: "Real-time updates on top job openings." },
-                                    { icon: <FaWhatsapp />, title: "WhatsApp Reviews", desc: "Direct feedback from our successful alumni." }
+                                    { icon: <FaBriefcase />, title: "Career Gap to IT", desc: "Bridge your career gap and confidently enter the tech industry." },
+                                    { icon: <FaRocket />, title: "Non IT to IT", desc: "Seamlessly transition from a non-technical background to IT." },
+                                    { icon: <FaLaptopCode />, title: "Fresher to IT", desc: "Kickstart your career with expert training and placement support." },
+                                    { icon: <FaShieldAlt />, title: "Less Than 60%", desc: "Get hired based on your skills, irrespective of academic scores." },
+                                    { icon: <FaAward />, title: "Above 12 LPA", desc: "Unlock premium opportunities and secure high-paying tech roles." },
+                                    { icon: <FaChartLine />, title: "Exp to High Pay", desc: "Leverage your experience for significant salary hikes in top MNCs." }
                                 ].map((feature, idx) => (
                                     <div key={idx} className="njs-feature-card-neat">
                                         <div className="njs-feature-icon-neat">
@@ -1471,72 +1483,70 @@ export default function CourseSingle() {
                             </div>
                         </div>
 
-                        {activeReviewTab === 'All' && (
-                            <div className="video-reviews-wrapper">
-                                <div className="video-reviews-marquee-container">
-                                    <div className="video-reviews-marquee-track">
-                                        {[1, 2].map((trackIdx) => (
-                                            <div key={trackIdx} className="video-reviews-marquee-slide">
-                                                {[
-                                                    { name: "ALI SALIH MOHAMMEDNAJEED SALIH", course: "Python Django", img: "https://www.learnovita.com/wp-content/uploads/2026/06/DHINAKARAN.png", review: "Happy Learner", location: "SUDAN" },
-                                                    { name: "ISHA KUMARI", course: "SP3D", img: "https://www.learnovita.com/wp-content/uploads/2026/06/DEVIPRIYA.png", review: "\"The trainer taught very well, and we regularly receive updates about all the latest job opportunities.\"", location: "" },
-                                                    { name: "VISHAL KUMAR", course: "Digital Marketing", img: "https://www.learnovita.com/wp-content/uploads/2026/06/DIWAKAR.png", review: "Happy Learner", location: "" },
-                                                    { name: "OMER MAHIR ELHAJ ABDALLA", course: "Python Django", img: "https://www.learnovita.com/wp-content/uploads/2026/06/ADHAVAN.png", review: "Happy Learner", location: "SUDAN" },
-                                                    { name: "NASR AMEIR ELSHIEKH HASSAN", course: "Python Django", img: "https://www.learnovita.com/wp-content/uploads/2026/06/GANESH-RAJ.png", review: "Happy Learner", location: "SUDAN" },
-                                                    { name: "SATYAM", course: "Data Analytics", img: "https://www.learnovita.com/wp-content/uploads/2026/06/NIRMAL.png", review: "\"I have learned so much at Careerfast and will always proudly recommend it to everyone.\"", location: "" }
-                                                ].map((story, i) => (
-                                                    <div key={i} className="video-review-card-pro">
-                                                        <div className="video-thumbnail-pro">
-                                                            <img src={story.img} alt={story.name} />
-                                                            <div className="play-button-overlay-pro">
-                                                                <div className="play-button-circle-pro">
-                                                                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div className="video-review-content-pro">
-                                                            <div className="review-company-tag-pro">
-                                                                <span className="careerfast-badge">Careerfast</span> <span className="tag-text">#1 Asia's Leading Edtech</span>
-                                                            </div>
-                                                            <div className="review-text-pro">
-                                                                {story.review !== "Happy Learner" ? `"${story.review.replace(/^"|"$/g, '')}"` : `"I had a great learning experience. Highly recommended!"`}
-                                                            </div>
-                                                            <div className="reviewer-profile-pro">
-                                                                <div className="reviewer-info-pro">
-                                                                    <div className="reviewer-name-pro">{story.name}</div>
-                                                                    <div className="reviewer-course-pro">{story.course} {story.location && <span className="location-dot">• {story.location}</span>}</div>
-                                                                </div>
-                                                            </div>
+                        <div className="video-reviews-grid-wrapper">
+                            <div className="video-reviews-marquee-container">
+                                <div className="video-reviews-marquee-track">
+                                    {[1, 2, 3, 4].map((trackIdx) => (
+                                        <div key={trackIdx} className="video-reviews-marquee-slide">
+                                            {[
+                                                { name: "CHARUMATHI", course: "DATA ANALYTICS", lpa: "4 LPA", img: "https://www.learnovita.com/wp-content/uploads/2026/06/DHINAKARAN.png", category: "Freshers to IT" },
+                                                { name: "ASHOK", course: "DATA SCIENTIST", lpa: "3.5 LPA", img: "https://www.learnovita.com/wp-content/uploads/2026/06/DEVIPRIYA.png", category: "Freshers to IT" },
+                                                { name: "KAMALESH", course: "CLOUD ENGINEER", lpa: "4.5 LPA", img: "https://www.learnovita.com/wp-content/uploads/2026/06/DIWAKAR.png", category: "Freshers to IT" },
+                                                { name: "VIJAY", course: "SOFTWARE TESTING", lpa: "6 LPA", img: "https://www.learnovita.com/wp-content/uploads/2026/06/ADHAVAN.png", category: "Career Gap to IT" },
+                                                { name: "MANIKANDAN", course: "DATA SCIENCE", lpa: "4 LPA", img: "https://www.learnovita.com/wp-content/uploads/2026/06/GANESH-RAJ.png", category: "Career Gap to IT" },
+                                                { name: "OVIYASHREE", course: "DATA ANALYTICS", lpa: "5 LPA", img: "https://www.learnovita.com/wp-content/uploads/2026/06/NIRMAL.png", category: "Non-IT to IT" },
+                                                { name: "RANJITH", course: "DATA ANALYST", lpa: "5 LPA", img: "https://www.learnovita.com/wp-content/uploads/2026/06/DHINAKARAN.png", category: "Non-IT to IT" },
+                                                { name: "SABARI", course: "JAVA DEVELOPER", lpa: "12 LPA", img: "https://www.learnovita.com/wp-content/uploads/2026/06/DEVIPRIYA.png", category: "Career Gap to IT" }
+                                            ]
+                                            .filter(story => activeReviewTab === 'All' || story.category === activeReviewTab)
+                                            .map((story, i) => (
+                                                <div key={i} className="video-grid-card">
+                                                    <img src={story.img} alt={story.name} className="video-grid-bg" />
+                                                    <div className="video-grid-overlay"></div>
+                                                    <div className="video-grid-category">{story.category.toUpperCase()}</div>
+                                                    <div className="video-grid-play">
+                                                        <div className="yt-play-btn">
+                                                            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
                                                         </div>
                                                     </div>
-                                                ))}
-                                            </div>
-                                        ))}
-                                    </div>
+                                                    <div className="video-grid-info">
+                                                        <div className="vg-name">{story.name}</div>
+                                                        <div className="vg-course">{story.course}</div>
+                                                        <div className="vg-lpa">{story.lpa}</div>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                            
+                                            {/* Fallback empty state if no stories match */}
+                                            {[
+                                                { name: "CHARUMATHI", course: "DATA ANALYTICS", lpa: "4 LPA", img: "https://www.learnovita.com/wp-content/uploads/2026/06/DHINAKARAN.png", category: "Freshers to IT" },
+                                                { name: "ASHOK", course: "DATA SCIENTIST", lpa: "3.5 LPA", img: "https://www.learnovita.com/wp-content/uploads/2026/06/DEVIPRIYA.png", category: "Freshers to IT" },
+                                                { name: "KAMALESH", course: "CLOUD ENGINEER", lpa: "4.5 LPA", img: "https://www.learnovita.com/wp-content/uploads/2026/06/DIWAKAR.png", category: "Freshers to IT" },
+                                                { name: "VIJAY", course: "SOFTWARE TESTING", lpa: "6 LPA", img: "https://www.learnovita.com/wp-content/uploads/2026/06/ADHAVAN.png", category: "Career Gap to IT" },
+                                                { name: "MANIKANDAN", course: "DATA SCIENCE", lpa: "4 LPA", img: "https://www.learnovita.com/wp-content/uploads/2026/06/GANESH-RAJ.png", category: "Career Gap to IT" },
+                                                { name: "OVIYASHREE", course: "DATA ANALYTICS", lpa: "5 LPA", img: "https://www.learnovita.com/wp-content/uploads/2026/06/NIRMAL.png", category: "Non-IT to IT" },
+                                                { name: "RANJITH", course: "DATA ANALYST", lpa: "5 LPA", img: "https://www.learnovita.com/wp-content/uploads/2026/06/DHINAKARAN.png", category: "Non-IT to IT" },
+                                                { name: "SABARI", course: "JAVA DEVELOPER", lpa: "12 LPA", img: "https://www.learnovita.com/wp-content/uploads/2026/06/DEVIPRIYA.png", category: "Career Gap to IT" }
+                                            ].filter(story => activeReviewTab === 'All' || story.category === activeReviewTab).length === 0 && (
+                                                <div className="placeholder-tab-content-pro" style={{ width: '100%', minWidth: '300px' }}>
+                                                    {activeReviewTab} content coming soon.
+                                                </div>
+                                            )}
+                                        </div>
+                                    ))}
                                 </div>
                             </div>
-                        )}
-                        {activeReviewTab === 'Career Gap to IT' && (
-                            <div className="video-reviews-wrapper">
-                                <div className="placeholder-tab-content-pro">
-                                    Career Gap to IT content coming soon.
-                                </div>
-                            </div>
-                        )}
-                        {activeReviewTab === 'Freshers to IT' && (
-                            <div className="video-reviews-wrapper">
-                                <div className="placeholder-tab-content-pro">
-                                    Freshers to IT content coming soon.
-                                </div>
-                            </div>
-                        )}
-                        {activeReviewTab === 'Non-IT to IT' && (
-                            <div className="video-reviews-wrapper">
-                                <div className="placeholder-tab-content-pro">
-                                    Non-IT to IT content coming soon.
-                                </div>
-                            </div>
-                        )}
+                        </div>
+                        
+                        <div className="reviews-view-more-container">
+                            <a href="https://www.acte.in/reviews-complaints-testimonials" target="_blank" rel="noopener noreferrer" className="reviews-view-more-btn">
+                                View More
+                                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" style={{marginLeft: '8px'}}>
+                                    <path d="M5 12h14"></path>
+                                    <path d="M12 5l7 7-7 7"></path>
+                                </svg>
+                            </a>
+                        </div>
                     </div>
                 </section>
 
