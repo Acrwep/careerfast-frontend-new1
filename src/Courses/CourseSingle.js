@@ -56,6 +56,7 @@ export default function CourseSingle() {
     const [activeReviewTab, setActiveReviewTab] = useState('All');
     const [openFaqIndex, setOpenFaqIndex] = useState(null);
     const [activeCertIndex, setActiveCertIndex] = useState(0);
+    const [activeNavSection, setActiveNavSection] = useState('');
 
     const certifications = [
         {
@@ -86,6 +87,23 @@ export default function CourseSingle() {
         }, 3000);
         return () => clearInterval(interval);
     }, [certifications.length]);
+
+    React.useEffect(() => {
+        const sections = document.querySelectorAll('section[id]');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    setActiveNavSection(entry.target.id);
+                }
+            });
+        }, { rootMargin: '-100px 0px -40% 0px' });
+
+        sections.forEach(section => observer.observe(section));
+
+        return () => {
+            sections.forEach(section => observer.unobserve(section));
+        };
+    }, [loading]);
 
     React.useEffect(() => {
         const fetchCourse = async () => {
@@ -442,6 +460,18 @@ export default function CourseSingle() {
                                 )}
                             </div>
                         </div>
+                    </div>
+                </div>
+
+                {/* Sticky Section Navigation */}
+                <div className="course-sticky-nav">
+                    <div className="course-sticky-nav-container">
+                        <a href="#curriculum" className={`sticky-nav-link ${activeNavSection === 'curriculum' ? 'active' : ''}`}>Curriculum</a>
+                        <a href="#projects" className={`sticky-nav-link ${activeNavSection === 'projects' ? 'active' : ''}`}>Projects</a>
+                        <a href="#why-learn" className={`sticky-nav-link ${activeNavSection === 'why-learn' ? 'active' : ''}`}>Why Careerfast</a>
+                        <a href="#certification" className={`sticky-nav-link ${activeNavSection === 'certification' ? 'active' : ''}`}>Certification</a>
+                        <a href="#batches" className={`sticky-nav-link ${activeNavSection === 'batches' ? 'active' : ''}`}>Upcoming Batches</a>
+                        <a href="#partners" className={`sticky-nav-link ${activeNavSection === 'partners' ? 'active' : ''}`}>Hiring Partners</a>
                     </div>
                 </div>
 
@@ -1080,31 +1110,9 @@ export default function CourseSingle() {
                                         <FaUserTie className="f-icon text-orange" />
                                     </div>
                                     <div className="f-content">
-                                        <h4>Interview Preparation for Freshers</h4>
-                                        <p>Master company-specific interview questions, take advanced online assessment tests, and build confidence with real-world, project-based scenarios to easily crack top IT interviews.</p>
-                                        <span className="f-badge badge-orange">Job Ready</span>
-                                    </div>
-                                </div>
-
-                                <div className="feature-card-why">
-                                    <div className="f-icon-wrap bg-blue-light">
-                                        <FaLaptopCode className="f-icon text-blue" />
-                                    </div>
-                                    <div className="f-content">
-                                        <h4>Advanced LMS Self-Learning Platform</h4>
-                                        <p>Gain lifetime access to expert trainer videos, comprehensive study materials, on-demand modules, and premium self-coding practice tailored for top MNC interview preparation.</p>
-                                        <span className="f-badge badge-blue">24/7 Access</span>
-                                    </div>
-                                </div>
-
-                                <div className="feature-card-why">
-                                    <div className="f-icon-wrap bg-green-light">
-                                        <FaChartLine className="f-icon text-green" />
-                                    </div>
-                                    <div className="f-content">
-                                        <h4>Free Aptitude & Technical Skills Training</h4>
-                                        <p>Develop strong logical reasoning and mathematical foundations. Learn complex technical concepts step-by-step to excel in competitive exams and corporate technical rounds.</p>
-                                        <span className="f-badge badge-green">Skill Boost</span>
+                                        <h4>Industry Expert Trainer</h4>
+                                        <p>Learn directly from seasoned professionals with years of real-world experience. Get personalized guidance and insights into industry best practices.</p>
+                                        <span className="f-badge badge-orange">Expert Led</span>
                                     </div>
                                 </div>
 
@@ -1113,9 +1121,20 @@ export default function CourseSingle() {
                                         <FaCode className="f-icon text-purple" />
                                     </div>
                                     <div className="f-content">
-                                        <h4>Real-Time Hands-On Projects</h4>
-                                        <p>Apply your knowledge by building mini-apps, automated tools, and scalable real-time projects. Gain practical, industry-level experience that makes your resume stand out.</p>
-                                        <span className="f-badge badge-purple">Portfolio Ready</span>
+                                        <h4>Hands On Project</h4>
+                                        <p>Build real-world applications to solidify your knowledge and gain practical experience. Enhance your portfolio with industry-standard projects.</p>
+                                        <span className="f-badge badge-purple">Practical</span>
+                                    </div>
+                                </div>
+
+                                <div className="feature-card-why">
+                                    <div className="f-icon-wrap bg-blue-light">
+                                        <FaLaptopCode className="f-icon text-blue" />
+                                    </div>
+                                    <div className="f-content">
+                                        <h4>LMS Self Learning Platform</h4>
+                                        <p>Access our advanced platform anytime for recorded sessions, assignments, and materials. Learn at your own pace with our 24/7 available portal.</p>
+                                        <span className="f-badge badge-blue">24/7 Access</span>
                                     </div>
                                 </div>
 
@@ -1124,9 +1143,20 @@ export default function CourseSingle() {
                                         <FaRocket className="f-icon text-orange" />
                                     </div>
                                     <div className="f-content">
-                                        <h4>Launch Your Career in Top MNCs</h4>
-                                        <p>Secure your dream job faster. Master both technical and HR interview rounds with expert-led mock interviews, gaining the confidence needed to get hired by top global tech companies.</p>
-                                        <span className="f-badge badge-orange">100% Placement</span>
+                                        <h4>Placement Preparation</h4>
+                                        <p>Receive comprehensive support for resume building, mock interviews, and technical rounds. Land your dream job with our dedicated placement assistance.</p>
+                                        <span className="f-badge badge-orange">Job Ready</span>
+                                    </div>
+                                </div>
+
+                                <div className="feature-card-why">
+                                    <div className="f-icon-wrap bg-green-light">
+                                        <FaChartLine className="f-icon text-green" />
+                                    </div>
+                                    <div className="f-content">
+                                        <h4>Free Aptitude, Skill Training</h4>
+                                        <p>Develop strong logical reasoning and communication skills crucial for interviews. Elevate your employability with our complementary training sessions.</p>
+                                        <span className="f-badge badge-green">Skill Boost</span>
                                     </div>
                                 </div>
                             </div>
@@ -1182,13 +1212,32 @@ export default function CourseSingle() {
                             </div>
                         </div>
 
-                        <div className="cert-showcase-right">
+                        <div className="cert-showcase-right" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                             <div className="cert-image-wrapper">
-                                <img
-                                    src={certifications[activeCertIndex].image}
-                                    alt={certifications[activeCertIndex].title}
-                                    className="cert-showcase-img"
-                                />
+                                <AnimatePresence mode="wait">
+                                    <motion.div
+                                        key={activeCertIndex}
+                                        initial={{ opacity: 0, x: 20 }}
+                                        animate={{ opacity: 1, x: 0 }}
+                                        exit={{ opacity: 0, x: -20 }}
+                                        transition={{ duration: 0.3 }}
+                                    >
+                                        <img
+                                            src={certifications[activeCertIndex].image}
+                                            alt={certifications[activeCertIndex].title}
+                                            className="cert-showcase-img"
+                                        />
+                                    </motion.div>
+                                </AnimatePresence>
+                            </div>
+                            <div className="cert-slider-dots" style={{ display: 'flex', justifyContent: 'center', gap: '8px', marginTop: '20px' }}>
+                                {certifications.map((_, idx) => (
+                                    <div
+                                        key={idx}
+                                        onClick={() => setActiveCertIndex(idx)}
+                                        style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: idx === activeCertIndex ? '#ff0000' : '#cbd5e1', cursor: 'pointer', transition: 'background-color 0.3s' }}
+                                    ></div>
+                                ))}
                             </div>
                         </div>
                     </div>

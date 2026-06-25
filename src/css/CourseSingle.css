@@ -40,6 +40,51 @@
   z-index: 1;
 }
 
+/* Sticky Section Navigation */
+.course-sticky-nav {
+  position: sticky;
+  top: 70px;
+  /* Adjust if you have a sticky header, e.g. 80px */
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+}
+
+.course-sticky-nav-container {
+  display: flex;
+  gap: 30px;
+  max-width: 1300px;
+  width: 100%;
+  padding: 0 20px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  justify-content: center;
+}
+
+.course-sticky-nav-container::-webkit-scrollbar {
+  display: none;
+}
+
+.sticky-nav-link {
+  padding: 16px 4px;
+  color: #475569;
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+  border-bottom: 3px solid transparent;
+  transition: all 0.3s ease;
+}
+
+.sticky-nav-link:hover,
+.sticky-nav-link.active {
+  color: #ff6e00;
+  border-bottom-color: #ff6e00;
+}
+
 .hero-content-flex {
   position: relative;
   z-index: 2;
@@ -152,8 +197,8 @@
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  font-size: 15px;
-  font-weight: 400;
+  font-size: 16px;
+  font-weight: 300;
   color: #f8fafc;
   line-height: 1.5;
 }
@@ -168,7 +213,7 @@
 
 .highlight-yellow {
   color: #ff6e00;
-  font-weight: 500;
+  font-weight: 300;
 }
 
 .hero-stats-grid {
@@ -5784,9 +5829,9 @@
 
 .feature-card-why {
   display: flex;
-  gap: 20px;
+  gap: 16px;
   background-color: #fff;
-  padding: 20px;
+  padding: 18px;
   border-radius: 12px;
   border: 1px solid #e5e7eb;
   transition: box-shadow 0.3s ease, border-color 0.3s ease;
