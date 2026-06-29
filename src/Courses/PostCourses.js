@@ -13,6 +13,16 @@ import dynamic from 'next/dynamic';
 const ReactQuill = dynamic(() => import("react-quill-new"), { ssr: false });
 import "react-quill-new/dist/quill.snow.css";
 
+const quillModules = {
+    toolbar: [
+        [{ 'header': [1, 2, 3, 4, 5, 6, false] }],
+        ['bold', 'italic', 'underline', 'strike'],
+        [{ 'color': [] }, { 'background': [] }],
+        [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+        ['link', 'clean']
+    ]
+};
+
 const INITIAL_FORM_STATE = {
     title: "",
     slug: "",
@@ -43,6 +53,10 @@ const INITIAL_FORM_STATE = {
                 discounted: "",
                 expiry: ""
             }
+        },
+        aboutCourse: {
+            description: "",
+            highlights: []
         },
         skills: [],
         tools: [],
@@ -392,6 +406,73 @@ export default function PostCourses() {
                                         <FaImage /> {courseData.imageBase64 ? "Change Image" : "Upload Image"}
                                     </label>
                                     {courseData.imageBase64 && <img src={courseData.imageBase64} alt="Preview" className="img-preview" />}
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* About Course CMS */}
+                        <div className="cms-section-card">
+                            <h3>About Course</h3>
+                            <div className="form-group full-width">
+                                <label>Description</label>
+                                <ReactQuill
+                                    theme="snow"
+                                    modules={quillModules}
+                                    value={courseData.content.aboutCourse?.description || ""} 
+                                    onChange={(val) => setCourseData({
+                                        ...courseData, 
+                                        content: {
+                                            ...courseData.content, 
+                                            aboutCourse: { ...(courseData.content.aboutCourse || {}), description: val }
+                                        }
+                                    })} 
+                                />
+                            </div>
+                            <div className="form-group full-width">
+                                <label>Training Highlights</label>
+                                <div className="dynamic-list">
+                                    {(courseData.content.aboutCourse?.highlights || []).map((h, i) => (
+                                        <div key={i} className="list-item-row" style={{ display: 'flex', gap: '10px', marginBottom: '10px' }}>
+                                            <input 
+                                                style={{ flex: 1 }}
+                                                placeholder="e.g. Hands-on learning using real-world data sets" 
+                                                value={h} 
+                                                onChange={(e) => {
+                                                    const newHighlights = [...(courseData.content.aboutCourse?.highlights || [])];
+                                                    newHighlights[i] = e.target.value;
+                                                    setCourseData({
+                                                        ...courseData, 
+                                                        content: {
+                                                            ...courseData.content, 
+                                                            aboutCourse: { ...(courseData.content.aboutCourse || {}), highlights: newHighlights }
+                                                        }
+                                                    });
+                                                }} 
+                                            />
+                                            <button type="button" onClick={() => {
+                                                const newHighlights = [...(courseData.content.aboutCourse?.highlights || [])];
+                                                newHighlights.splice(i, 1);
+                                                setCourseData({
+                                                    ...courseData, 
+                                                    content: {
+                                                        ...courseData.content, 
+                                                        aboutCourse: { ...(courseData.content.aboutCourse || {}), highlights: newHighlights }
+                                                    }
+                                                });
+                                            }} className="delete-btn"><FaTrash /></button>
+                                        </div>
+                                    ))}
+                                    <button type="button" onClick={() => {
+                                        const newHighlights = [...(courseData.content.aboutCourse?.highlights || [])];
+                                        newHighlights.push("");
+                                        setCourseData({
+                                            ...courseData, 
+                                            content: {
+                                                ...courseData.content, 
+                                                aboutCourse: { ...(courseData.content.aboutCourse || {}), highlights: newHighlights }
+                                            }
+                                        });
+                                    }} className="add-btn"><FaPlus /> Add Highlight</button>
                                 </div>
                             </div>
                         </div>

@@ -57,6 +57,8 @@ export default function CourseSingle() {
     const [activeNavSection, setActiveNavSection] = useState('');
     const [selectedVideo, setSelectedVideo] = useState(null);
     const [visibleReviews, setVisibleReviews] = useState(1);
+    const [visibleModules, setVisibleModules] = useState(10);
+    const [showFullAbout, setShowFullAbout] = useState(false);
 
     // Enquiry popup state
     const [showEnquiryPopup, setShowEnquiryPopup] = useState(false);
@@ -65,7 +67,8 @@ export default function CourseSingle() {
         userName: '',
         userEmail: '',
         phoneNumber: '',
-        message: ''
+        message: '',
+        trainingMode: 'Training Mode'
     });
 
     const handleEnquiryInputChange = (e) => {
@@ -83,7 +86,7 @@ export default function CourseSingle() {
         setTimeout(() => {
             setEnquiryLoading(false);
             setShowEnquiryPopup(false);
-            setEnquiryFormData({ userName: '', userEmail: '', phoneNumber: '', message: '' });
+            setEnquiryFormData({ userName: '', userEmail: '', phoneNumber: '', message: '', trainingMode: 'Training Mode' });
             alert("Enquiry Sent Successfully! We will contact you soon.");
         }, 1000);
     };
@@ -317,6 +320,43 @@ export default function CourseSingle() {
         ]
     };
 
+    const trainingModeOptions = (
+        <>
+            <option value="Training Mode" disabled hidden>Training Mode</option>
+            <optgroup label="Online Training">
+                <option value="online">Yes, I'm Interested in Online Training</option>
+            </optgroup>
+            <optgroup label="Classroom Training">
+                <option value="" disabled style={{ fontWeight: 'bold', color: '#000' }}># Chennai</option>
+                <option value="velachery">&nbsp;&nbsp;&nbsp;Velachery</option>
+                <option value="anna_nagar">&nbsp;&nbsp;&nbsp;Anna Nagar</option>
+                <option value="tambaram">&nbsp;&nbsp;&nbsp;Tambaram</option>
+                <option value="porur">&nbsp;&nbsp;&nbsp;Porur</option>
+                <option value="t_nagar">&nbsp;&nbsp;&nbsp;T Nagar</option>
+                <option value="omr">&nbsp;&nbsp;&nbsp;OMR</option>
+                <option value="siruseri">&nbsp;&nbsp;&nbsp;Siruseri</option>
+                <option value="thiruvanmiyur">&nbsp;&nbsp;&nbsp;Thiruvanmiyur</option>
+                <option value="maraimalai_nagar">&nbsp;&nbsp;&nbsp;Maraimalai Nagar</option>
+
+                <option value="" disabled style={{ fontWeight: 'bold', color: '#000' }}># Bangalore</option>
+                <option value="electronic_city">&nbsp;&nbsp;&nbsp;Electronic City</option>
+                <option value="btm_layout">&nbsp;&nbsp;&nbsp;BTM Layout</option>
+                <option value="marathahalli">&nbsp;&nbsp;&nbsp;Marathahalli</option>
+                <option value="hebbal">&nbsp;&nbsp;&nbsp;Hebbal</option>
+                <option value="rajaji_nagar">&nbsp;&nbsp;&nbsp;Rajaji Nagar</option>
+                <option value="jayanagar">&nbsp;&nbsp;&nbsp;Jayanagar</option>
+                <option value="kalyan_nagar">&nbsp;&nbsp;&nbsp;Kalyan Nagar</option>
+                <option value="indira_nagar">&nbsp;&nbsp;&nbsp;Indira Nagar</option>
+                <option value="hsr_layout">&nbsp;&nbsp;&nbsp;HSR Layout</option>
+
+                <option value="" disabled style={{ fontWeight: 'bold', color: '#000' }}># Others</option>
+            </optgroup>
+            <optgroup label="Corporate Training">
+                <option value="corporate">Yes, We're Interested in Corporate Training</option>
+            </optgroup>
+        </>
+    );
+
     return (
         <>
             <SEO
@@ -428,7 +468,7 @@ export default function CourseSingle() {
 
 
                             <div className="hero-action-buttons" style={{ marginTop: '30px', alignItems: 'center' }}>
-                                <button className="btn-call-orange">
+                                <button onClick={() => setShowEnquiryPopup(true)} className="btn-call-orange">
                                     <FaPhoneAlt className="phone-icon" /> Request A Call Back
                                 </button>
                                 <a href="tel:+919345045466" className="btn-phone-white">
@@ -458,9 +498,7 @@ export default function CourseSingle() {
                                         </div>
                                         <div className="form-group-compact">
                                             <select defaultValue="Training Mode">
-                                                <option value="Training Mode" disabled hidden>Training Mode</option>
-                                                <option value="online">Online</option>
-                                                <option value="offline">Offline</option>
+                                                {trainingModeOptions}
                                             </select>
                                         </div>
                                     </div>
@@ -509,17 +547,13 @@ export default function CourseSingle() {
                     <div className="course-sticky-nav-container">
                         <a href="#curriculum" className={`sticky-nav-link ${activeNavSection === 'curriculum' ? 'active' : ''}`}>Curriculum</a>
                         <a href="#projects" className={`sticky-nav-link ${activeNavSection === 'projects' ? 'active' : ''}`}>Projects</a>
-                        <a href="#skills" className={`sticky-nav-link ${activeNavSection === 'skills' ? 'active' : ''}`}>Skills</a>
-                        <a href="#learn" className={`sticky-nav-link ${activeNavSection === 'learn' ? 'active' : ''}`}>Benefits</a>
-                        <a href="#why-learn" className={`sticky-nav-link ${activeNavSection === 'why-learn' ? 'active' : ''}`}>Why Careerfast</a>
+                        <a href="#skills" className={`sticky-nav-link ${activeNavSection === 'skills' ? 'active' : ''}`}>Top Skills</a>
+                        <a href="#learn" className={`sticky-nav-link ${activeNavSection === 'learn' ? 'active' : ''}`}>Salary Trends</a>
                         <a href="#certification" className={`sticky-nav-link ${activeNavSection === 'certification' ? 'active' : ''}`}>Certification</a>
                         <a href="#batches" className={`sticky-nav-link ${activeNavSection === 'batches' ? 'active' : ''}`}>Batches</a>
-                        <a href="#partners" className={`sticky-nav-link ${activeNavSection === 'partners' ? 'active' : ''}`}>Partners</a>
-                        <a href="#more" className={`sticky-nav-link ${activeNavSection === 'more' ? 'active' : ''}`}>More Courses</a>
-                        <a href="#comparison" className={`sticky-nav-link ${activeNavSection === 'comparison' ? 'active' : ''}`}>Comparison</a>
-                        <a href="#reviews" className={`sticky-nav-link ${activeNavSection === 'reviews' ? 'active' : ''}`}>Reviews</a>
-                        <a href="#trusted-brands" className={`sticky-nav-link ${activeNavSection === 'trusted-brands' ? 'active' : ''}`}>Trusted Brands</a>
+                        <a href="#reviews" className={`sticky-nav-link ${activeNavSection === 'reviews' ? 'active' : ''}`}>Recently Placed</a>
                         <a href="#faq" className={`sticky-nav-link ${activeNavSection === 'faq' ? 'active' : ''}`}>FAQ</a>
+                        <button className="enroll-btn-sticky" onClick={() => setShowEnquiryPopup(true)}>Enroll Now</button>
                     </div>
                 </div>
 
@@ -560,7 +594,7 @@ export default function CourseSingle() {
                                     { title: "Amazon Storage Services S3 (Simple Storage Services)", content: "Simple Storage Service details, versioning, and lifecycle policies." },
                                     { title: "Cloud Watch & SNS", content: "Monitoring metrics, setting alarms, and notifications." },
                                     { title: "Scaling and Load Distribution in AWS", content: "Auto-scaling groups, Elastic Load Balancing, and Route 53." }
-                                ]).map((module, index) => (
+                                ]).slice(0, visibleModules).map((module, index) => (
                                     <div key={index} className="timeline-module-item">
                                         <div className="timeline-dot">
                                             <div className="timeline-dot-inner"></div>
@@ -596,9 +630,11 @@ export default function CourseSingle() {
                                     </div>
                                 ))}
                             </div>
-                            <div className="more-lessons-btn-wrapper">
-                                <button className="more-lessons-btn">View All Modules <FaChevronDown style={{ fontSize: '12px' }} /></button>
-                            </div>
+                            {((content.curriculum || []).length > visibleModules || (!content.curriculum && 5 > visibleModules)) && (
+                                <div className="more-lessons-btn-wrapper">
+                                    <button className="more-lessons-btn" onClick={() => setVisibleModules(prev => prev + 10)}>View All Modules <FaChevronDown style={{ fontSize: '12px' }} /></button>
+                                </div>
+                            )}
                         </div>
 
                         <div className="curriculum-right-column">
@@ -608,8 +644,8 @@ export default function CourseSingle() {
                                         <FaAward className="trust-shield-icon" />
                                     </div>
                                     <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
-                                        <h3 className="trust-card-main-title" style={{ margin: '0 0 6px 0' }}>Three Career-Boosting Certificates</h3>
-                                        <p className="trust-card-subtitle" style={{ margin: 0 }}>Graduate with three recognized certificates that strengthen your resume and demonstrate your job-ready skills to employers.</p>
+                                        <h3 className="trust-card-main-title" style={{ margin: '0 0 6px 0' }}>Industry Recognized</h3>
+                                        <p className="trust-card-subtitle" style={{ margin: 0 }}>Stand out with three industry-recognized certificates valued by top employers.</p>
                                     </div>
                                 </div>
 
@@ -661,7 +697,7 @@ export default function CourseSingle() {
                                 </div>
 
                                 <div className="provider-action-section">
-                                    <button className="download-curriculum-btn-trust">
+                                    <button onClick={() => setShowEnquiryPopup(true)} className="download-curriculum-btn-trust">
                                         <FaDownload className="download-icon" /> Download Full Curriculum
                                     </button>
                                 </div>
@@ -1010,6 +1046,102 @@ export default function CourseSingle() {
                     </div>
                 </section>
 
+                {/* About Course Section */}
+                <section className="about-course-section">
+                    <div className="about-course-container">
+                        <div className="about-course-left">
+                            <h2 className="about-course-title">
+                                About the <span className="highlight-gradient1">{courseData.title || "Data Analyst"}</span> Online Course
+                            </h2>
+                            <div className="about-course-title-underline"></div>
+
+                            {content.aboutCourse?.description ? (
+                                <div
+                                    className={`about-course-desc-html ${showFullAbout ? '' : 'collapsed'}`}
+                                    style={{ marginBottom: showFullAbout ? '24px' : '8px' }}
+                                    dangerouslySetInnerHTML={{ __html: content.aboutCourse.description }}
+                                />
+                            ) : (
+                                <p className="about-course-desc" style={{ marginBottom: showFullAbout ? '24px' : '8px' }}>
+                                    Our {courseData.title || "Data Analyst"} Online Course in India is tailored to students, freshers, job aspirants, and working professionals who wish to develop themselves in the field from scratch.
+                                    {showFullAbout && (
+                                        <>
+                                            {" "}This practical Training concentrates on learning real-life skills which are required to be possessed by an aspiring professional. You will be trained in handling real-world scenarios, and deriving relevant insights which will contribute to organizational growth. This program ensures practical learning through projects and other activities guided by professional trainers.
+                                        </>
+                                    )}
+                                </p>
+                            )}
+
+                            {showFullAbout && (
+                                <>
+                                    <h3 className="about-course-highlights-title">Training Highlights</h3>
+                                    <ul className="about-course-highlights-list">
+                                        {content.aboutCourse?.highlights && content.aboutCourse.highlights.length > 0 ? (
+                                            content.aboutCourse.highlights.map((highlight, index) => (
+                                                <li key={index}>{highlight}</li>
+                                            ))
+                                        ) : (
+                                            <>
+                                                <li>Up-to-date training materials according to current industry trends</li>
+                                                <li>Live interactive online sessions with skilled trainers</li>
+                                                <li>Hands-on learning using real-world data sets</li>
+                                                <li>Project-based training and assignments</li>
+                                                <li>Skills training in essential tools and platforms</li>
+                                                <li>Practical reporting and hands-on experience</li>
+                                                <li>Support to prepare resume</li>
+                                            </>
+                                        )}
+                                    </ul>
+                                </>
+                            )}
+
+                            <button
+                                onClick={() => setShowFullAbout(!showFullAbout)}
+                                style={{
+                                    background: 'none',
+                                    border: 'none',
+                                    color: '#ea580c',
+                                    fontWeight: '600',
+                                    cursor: 'pointer',
+                                    padding: '0',
+                                    marginBottom: '24px',
+                                    fontSize: '15px'
+                                }}
+                            >
+                                {showFullAbout ? 'Show Less -' : 'Show More +'}
+                            </button>
+
+                            <div className="about-course-buttons">
+                                <button className="btn-download-curriculum-about" onClick={() => window.open(content.syllabusPdf || '#', '_blank')}>Download Curriculum</button>
+                                <button className="btn-talk-counsellor-about" onClick={() => setShowEnquiryPopup(true)}>Talk to Counsellor</button>
+                            </div>
+                        </div>
+
+                        <div className="about-course-right">
+                            <div className="about-course-card">
+                                <h4 className="about-card-title">What You Get</h4>
+                                <ul className="about-card-list">
+                                    <li>Live Instructor Led Classes</li>
+                                    <li>Recorded Lectures for Revision</li>
+                                    <li>Practical assignments</li>
+                                    <li>Sessions for Clarifying Doubts</li>
+                                    <li>Help in Creating Resume</li>
+                                    <li>Assistance in Preparing for Interview</li>
+                                    <li>Case Studies from Industry</li>
+                                    <li>Assistance in Certification</li>
+                                </ul>
+                            </div>
+
+                            <div className="about-course-card">
+                                <h4 className="about-card-title">Course Design & Approved By</h4>
+                                <div className="about-card-logos">
+                                    <img src="/favicon.png" alt="Nasscom" className="nasscom-logo" />
+                                    <span className="logo-text">Careerfast</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
 
                 {/* Course Benefits UI Redesign */}
                 <section className="course-benefits-pro-v2" id="learn">
@@ -1209,7 +1341,7 @@ export default function CourseSingle() {
                             <a href="https://wa.me/919345045466" className="whatsapp-blink-icon" target="_blank" rel="noopener noreferrer" title="Chat on WhatsApp">
                                 <FaWhatsapp />
                             </a>
-                            <button className="btn-call-orange">
+                            <button onClick={() => setShowEnquiryPopup(true)} className="btn-call-orange">
                                 <FaPhoneAlt className="phone-icon" /> Request A Call Back
                             </button>
                         </div>
@@ -1259,8 +1391,8 @@ export default function CourseSingle() {
                             </div>
 
                             <div className="cert-showcase-actions">
-                                <button className="cert-btn-primary">Get In Touch</button>
-                                <button className="cert-btn-secondary">Get a Sample Certificate</button>
+                                <button onClick={() => setShowEnquiryPopup(true)} className="cert-btn-primary">Get In Touch</button>
+                                <button onClick={() => setShowEnquiryPopup(true)} className="cert-btn-secondary">Get a Sample Certificate</button>
                             </div>
                         </div>
 
@@ -1361,7 +1493,7 @@ export default function CourseSingle() {
                                     <FaRegClock className="bp-timer-icon" /> Expires in: <strong>{content.hero?.prices?.expiry || "00D : 06H : 48M : 42S"}</strong>
                                 </div>
 
-                                <button className="bp-enroll-btn">
+                                <button onClick={() => setShowEnquiryPopup(true)} className="bp-enroll-btn">
                                     ENROLL NOW
                                 </button>
                                 <div className="bp-indicative-text">
@@ -1666,35 +1798,6 @@ export default function CourseSingle() {
                     </div>
                 </section>
 
-                {/* Trusted Brands Section */}
-                <section className="trusted-brands-section" id="trusted-brands">
-                    <div className="container">
-                        <div className="trusted-brands-content">
-                            <h2 className="trusted-brands-title">We are one of the top most <span className="highlight-gradient">Trusted Brands</span></h2>
-                            <p className="trusted-brands-subtitle">
-                                Careerfast presents you the most popular courses which are recommended to study by our experts.
-                            </p>
-                            <div className="trusted-brands-badges">
-                                <div className="brand-badge-item">
-                                    <img src="/career_fast_badge.png" alt="Career Fast 2025" />
-                                </div>
-                                <div className="brand-badge-item">
-                                    <img src="/stevie_winner_badge.png" alt="Gold 2025 Stevie Winner" />
-                                </div>
-                                <div className="brand-badge-item">
-                                    <img src="/iela_award_badge.png" alt="IELA International E-learning Awards Winner" />
-                                </div>
-                                <div className="brand-badge-item">
-                                    <img src="/top_20_badge.png" alt="Top 20 Company IT & Technical Training" />
-                                </div>
-                                <div className="brand-badge-item">
-                                    <img src="/careerfast_placement_badge.png" alt="Careerfast Placement 2025" />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
                 {/* FAQ Section */}
                 <section className="section-card custom-faq-section" id="faq">
                     <h2 className="custom-faq-title"> {courseData.title || "Certification"} <span className="highlight-gradient1">FAQs</span></h2>
@@ -1812,6 +1915,17 @@ export default function CourseSingle() {
                         </div>
 
                         <div className="theme-tags-category">
+                            <h3 className="theme-tags-title">Find {courseData.title || "AWS"} Training Courses in Other Cities</h3>
+                            <div className="other-cities-chips">
+                                {['Bangalore', 'Chennai', 'Hyderabad', 'Pune', 'Coimbatore'].map((city, index) => (
+                                    <Link href="#" key={index} className="city-chip" onClick={(e) => e.preventDefault()}>
+                                        {courseData.title || "AWS"} Training in {city}
+                                    </Link>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="theme-tags-category">
                             <h3 className="theme-tags-title">Job Opportunities</h3>
                             <div className="theme-tags-pills">
                                 {careerBenefitsData && careerBenefitsData.length > 0 ? (
@@ -1903,6 +2017,15 @@ export default function CourseSingle() {
                                 pattern="[0-9]{10,15}"
                                 title="Please enter a valid phone number (10-15 digits)"
                             />
+                            <select
+                                name="trainingMode"
+                                value={enquiryFormData.trainingMode}
+                                onChange={handleEnquiryInputChange}
+                                disabled={enquiryLoading}
+                                required
+                            >
+                                {trainingModeOptions}
+                            </select>
                             <textarea
                                 name="message"
                                 placeholder="Your Message"
