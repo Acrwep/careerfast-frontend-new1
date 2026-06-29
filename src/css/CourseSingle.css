@@ -61,7 +61,8 @@
   padding: 0 20px;
   overflow-x: auto;
   scrollbar-width: none;
-  justify-content: center;
+  justify-content: flex-start;
+  margin: 0 auto;
 }
 
 .course-sticky-nav-container::-webkit-scrollbar {
@@ -206,14 +207,14 @@
 .highlight-icon-svg {
   width: 20px;
   height: 20px;
-  color: #fff;
+  color: #f97316;
   flex-shrink: 0;
   margin-top: 2px;
 }
 
 .highlight-yellow {
-  color: #ff6e00;
-  font-weight: 300;
+  color: #ffffff;
+  font-weight: 700;
 }
 
 .hero-stats-grid {
@@ -1220,7 +1221,7 @@
 .curriculum-right-column {
   flex: 0 0 380px;
   position: sticky;
-  top: 100px;
+  top: 133px;
 }
 
 .trustable-provider-card {
@@ -4075,8 +4076,21 @@
   width: auto;
 }
 
+.collab-logo-wrapper1 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: auto;
+}
+
 .collab-logo-wrapper img {
   height: 40px;
+  object-fit: contain;
+}
+
+.collab-logo-wrapper1 img {
+  height: 50px;
   object-fit: contain;
 }
 
@@ -4255,9 +4269,18 @@
 
 @media (max-width: 480px) {}
 
+.video-grid-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: center;
+  padding: 20px 0;
+  width: 100%;
+}
+
 .video-grid-card {
   flex: 0 0 280px;
-  /* Fixed width for horizontal scroll */
+  /* Fixed width for wrap grid */
   height: 350px;
   /* Smaller height */
   scroll-snap-align: start;
@@ -5705,6 +5728,7 @@
   align-items: center;
   justify-content: center;
   gap: 20px;
+  margin-top: 40px;
 }
 
 .btn-call-white {
@@ -5729,6 +5753,61 @@
 
 .whatsapp-icon {
   font-size: 20px;
+}
+
+.btn-phone-white {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: #fff;
+  color: #1e293b;
+  padding: 12px 24px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 600;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+}
+
+.btn-phone-white:hover {
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  transform: translateY(-2px);
+  color: #ff6e00;
+}
+
+.whatsapp-blink-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  background-color: #25d366;
+  color: white;
+  border-radius: 50%;
+  font-size: 26px;
+  text-decoration: none;
+  animation: blink-shadow 2s infinite;
+  transition: transform 0.3s ease;
+  margin-left: 5px;
+}
+
+.whatsapp-blink-icon:hover {
+  transform: scale(1.1);
+  color: white !important;
+}
+
+@keyframes blink-shadow {
+  0% {
+    box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7);
+  }
+
+  70% {
+    box-shadow: 0 0 0 15px rgba(37, 211, 102, 0);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgba(37, 211, 102, 0);
+  }
 }
 
 .btn-call-orange {
@@ -6172,4 +6251,212 @@
   .success-stories-section .stars-icon img {
     height: 45px;
   }
+}
+
+/* Trusted Brands Section */
+.trusted-brands-section {
+  padding: 50px 20px;
+  background-color: #ffffff;
+  border-bottom: 1px solid #f1f5f9;
+  text-align: center;
+}
+
+.trusted-brands-content {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.trusted-brands-title {
+  color: #0f172a;
+  margin-bottom: 16px;
+  font-size: 36px;
+  font-weight: 600;
+}
+
+.trusted-brands-subtitle {
+  font-size: 16px;
+  color: #475569;
+  margin-bottom: 40px;
+}
+
+.trusted-brands-badges {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 80px;
+}
+
+.brand-badge-item img {
+  width: 150px;
+  height: 150px;
+  object-fit: contain;
+  transition: transform 0.3s ease;
+}
+
+.brand-badge-item img:hover {
+  transform: scale(1.05);
+}
+
+@media (max-width: 768px) {
+  .trusted-brands-title {
+    font-size: 26px;
+  }
+
+  .trusted-brands-badges {
+    gap: 20px;
+  }
+
+  .brand-badge-item img {
+    width: 120px;
+    height: 120px;
+  }
+}
+
+/* Video Modal Styles */
+.video-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 10000;
+  backdrop-filter: blur(4px);
+}
+
+.video-modal-content {
+  position: relative;
+  width: 90%;
+  max-width: 900px;
+  background: #000;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  aspect-ratio: 16 / 9;
+}
+
+.video-modal-close {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  color: white;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  z-index: 10;
+  transition: background 0.3s ease;
+}
+
+.video-modal-close:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.video-modal-iframe-container {
+  width: 100%;
+  height: 100%;
+}
+
+/* ENQUIRY POPUP OVERLAY */
+.popup-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  animation: fadeIn 0.3s ease;
+  z-index: 9999;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* ENQUIRY POPUP BOX */
+.popup-box {
+  width: 420px;
+  background: #fff;
+  border-radius: 20px;
+  padding: 30px;
+  position: relative;
+  animation: slideUp 0.35s ease;
+  box-shadow: 0 12px 40px rgba(234, 88, 12, 0.25);
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.popup-box h2 {
+  text-align: center;
+  margin-bottom: 18px;
+  color: #ea580c;
+  font-weight: 500;
+}
+
+/* ENQUIRY CLOSE BUTTON */
+.popup-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: rgba(234, 88, 12, 0.15);
+  color: #ea580c;
+  border: none;
+  font-size: 18px;
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ENQUIRY FORM */
+.popup-form input,
+.popup-form textarea {
+  width: 100%;
+  padding: 12px 15px;
+  margin-bottom: 15px;
+  border-radius: 12px;
+  border: 1px solid #ffedd5;
+  background: #fffaf5;
+  font-size: 0.95rem;
+}
+
+.popup-submit {
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(135deg, #f97316, #ea580c);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
 }

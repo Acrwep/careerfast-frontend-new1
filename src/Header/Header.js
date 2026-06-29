@@ -340,6 +340,7 @@ export default function Header() {
       <div className="mega-content">
         {megaTab === "locations" && (
           <ul className="mega-list">
+            <li onClick={() => { smartNavigate("/jobs/jobs-in-chennai"); setOpen(false); }}>Jobs in Chennai</li>
             <li onClick={() => { smartNavigate("/jobs/work-from-home"); setOpen(false); }}>Work from home</li>
             <li onClick={() => { smartNavigate("/jobs/jobs-in-bangalore"); setOpen(false); }}>Jobs in Bangalore</li>
             <li onClick={() => { smartNavigate("/jobs/jobs-in-delhi"); setOpen(false); }}>Jobs in Delhi</li>
@@ -352,7 +353,6 @@ export default function Header() {
             <li onClick={() => { smartNavigate("/jobs/jobs-in-jaipur"); setOpen(false); }}>Jobs in Jaipur</li>
             <li onClick={() => { smartNavigate("/jobs/jobs-in-coimbatore"); setOpen(false); }}>Jobs in Coimbatore</li>
             <li onClick={() => { smartNavigate("/jobs/jobs-in-lucknow"); setOpen(false); }}>Jobs in Lucknow</li>
-            <li onClick={() => { smartNavigate("/jobs/jobs-in-chennai"); setOpen(false); }}>Jobs in Chennai</li>
           </ul>
         )}
         {megaTab === "categories" && (
@@ -402,6 +402,7 @@ export default function Header() {
       <div className="mega-content">
         {megaTab === "locations" && (
           <ul className="mega-list">
+            <li onClick={() => { smartNavigate("/internships/internships-in-chennai"); setOpen(false); }}>Internships in Chennai</li>
             <li onClick={() => { smartNavigate("/internships/work-from-home"); setOpen(false); }}>Work from home</li>
             <li onClick={() => { smartNavigate("/internships/internships-in-bangalore"); setOpen(false); }}>Internships in Bangalore</li>
             <li onClick={() => { smartNavigate("/internships/internships-in-delhi"); setOpen(false); }}>Internships in Delhi</li>
@@ -414,7 +415,6 @@ export default function Header() {
             <li onClick={() => { smartNavigate("/internships/internships-in-jaipur"); setOpen(false); }}>Internships in Jaipur</li>
             <li onClick={() => { smartNavigate("/internships/internships-in-coimbatore"); setOpen(false); }}>Internships in Coimbatore</li>
             <li onClick={() => { smartNavigate("/internships/internships-in-lucknow"); setOpen(false); }}>Internships in Lucknow</li>
-            <li onClick={() => { smartNavigate("/internships/internships-in-chennai"); setOpen(false); }}>Internships in Chennai</li>
           </ul>
         )}
         {megaTab === "categories" && (

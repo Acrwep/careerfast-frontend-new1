@@ -9,7 +9,6 @@ import {
     FaCheckCircle,
     FaRocket,
     FaLaptopCode,
-    FaUsers,
     FaUserTie,
     FaWhatsapp,
     FaBriefcase,
@@ -30,7 +29,6 @@ import {
     FaHome,
     FaRobot,
     FaPhoneAlt,
-    FaFileAlt,
     FaCode,
     FaChevronLeft,
     FaChevronRight
@@ -57,6 +55,38 @@ export default function CourseSingle() {
     const [openFaqIndex, setOpenFaqIndex] = useState(null);
     const [activeCertIndex, setActiveCertIndex] = useState(0);
     const [activeNavSection, setActiveNavSection] = useState('');
+    const [selectedVideo, setSelectedVideo] = useState(null);
+    const [visibleReviews, setVisibleReviews] = useState(1);
+
+    // Enquiry popup state
+    const [showEnquiryPopup, setShowEnquiryPopup] = useState(false);
+    const [enquiryLoading, setEnquiryLoading] = useState(false);
+    const [enquiryFormData, setEnquiryFormData] = useState({
+        userName: '',
+        userEmail: '',
+        phoneNumber: '',
+        message: ''
+    });
+
+    const handleEnquiryInputChange = (e) => {
+        const { name, value } = e.target;
+        setEnquiryFormData(prev => ({
+            ...prev,
+            [name]: value
+        }));
+    };
+
+    const handleEnquirySubmit = async (e) => {
+        e.preventDefault();
+        setEnquiryLoading(true);
+        // Simulate API submission
+        setTimeout(() => {
+            setEnquiryLoading(false);
+            setShowEnquiryPopup(false);
+            setEnquiryFormData({ userName: '', userEmail: '', phoneNumber: '', message: '' });
+            alert("Enquiry Sent Successfully! We will contact you soon.");
+        }, 1000);
+    };
 
     const certifications = [
         {
@@ -78,6 +108,7 @@ export default function CourseSingle() {
 
     const [courseData, setCourseData] = useState(null);
     const [relatedCourses, setRelatedCourses] = useState([]);
+    const [allCoursesList, setAllCoursesList] = useState([]);
     const [loading, setLoading] = useState(true);
 
 
@@ -116,6 +147,7 @@ export default function CourseSingle() {
                     try {
                         const allCourses = await getAllCourses();
                         if (allCourses && allCourses.length > 0) {
+                            setAllCoursesList(allCourses);
                             // Find courses in same category or just first 3 excluding current
                             const filtered = allCourses.filter(c => c.slug !== slug).slice(0, 3);
                             setRelatedCourses(filtered);
@@ -251,16 +283,22 @@ export default function CourseSingle() {
         },
         {
             name: "Karthik",
-            image: "/karthik.png",
+            image: "/krithi.jpeg",
             logo: "https://www.learnovita.com/wp-content/uploads/2025/01/tcsacte.png",
             altLogo: "TCS"
         },
         {
             name: "Priya",
-            image: "/priya.png",
+            image: "/oviya.jpeg",
             logo: "https://www.learnovita.com/wp-content/uploads/2025/01/wipro.png",
             altLogo: "Wipro"
-        }
+        },
+        {
+            name: "Thon",
+            image: "/charu.jpeg",
+            logo: "https://www.learnovita.com/wp-content/uploads/2025/01/tech.png",
+            altLogo: "Tech Mahindra"
+        },
     ];
 
     const successStorySliderSettings = {
@@ -389,12 +427,15 @@ export default function CourseSingle() {
                             </div>
 
 
-                            <div className="hero-action-buttons" style={{ marginTop: '30px' }}>
+                            <div className="hero-action-buttons" style={{ marginTop: '30px', alignItems: 'center' }}>
                                 <button className="btn-call-orange">
                                     <FaPhoneAlt className="phone-icon" /> Request A Call Back
                                 </button>
-                                <a href="tel:+919345045466" className="btn-call-white">
-                                    <FaWhatsapp className="whatsapp-icon" /> <span>93450 45466</span>
+                                <a href="tel:+919345045466" className="btn-phone-white">
+                                    <FaPhoneAlt className="phone-icon" /> <span>93450 45466</span>
+                                </a>
+                                <a href="https://wa.me/919345045466" className="whatsapp-blink-icon" target="_blank" rel="noopener noreferrer" title="Chat on WhatsApp">
+                                    <FaWhatsapp />
                                 </a>
                             </div>
                         </div>
@@ -468,10 +509,17 @@ export default function CourseSingle() {
                     <div className="course-sticky-nav-container">
                         <a href="#curriculum" className={`sticky-nav-link ${activeNavSection === 'curriculum' ? 'active' : ''}`}>Curriculum</a>
                         <a href="#projects" className={`sticky-nav-link ${activeNavSection === 'projects' ? 'active' : ''}`}>Projects</a>
+                        <a href="#skills" className={`sticky-nav-link ${activeNavSection === 'skills' ? 'active' : ''}`}>Skills</a>
+                        <a href="#learn" className={`sticky-nav-link ${activeNavSection === 'learn' ? 'active' : ''}`}>Benefits</a>
                         <a href="#why-learn" className={`sticky-nav-link ${activeNavSection === 'why-learn' ? 'active' : ''}`}>Why Careerfast</a>
                         <a href="#certification" className={`sticky-nav-link ${activeNavSection === 'certification' ? 'active' : ''}`}>Certification</a>
-                        <a href="#batches" className={`sticky-nav-link ${activeNavSection === 'batches' ? 'active' : ''}`}>Upcoming Batches</a>
-                        <a href="#partners" className={`sticky-nav-link ${activeNavSection === 'partners' ? 'active' : ''}`}>Hiring Partners</a>
+                        <a href="#batches" className={`sticky-nav-link ${activeNavSection === 'batches' ? 'active' : ''}`}>Batches</a>
+                        <a href="#partners" className={`sticky-nav-link ${activeNavSection === 'partners' ? 'active' : ''}`}>Partners</a>
+                        <a href="#more" className={`sticky-nav-link ${activeNavSection === 'more' ? 'active' : ''}`}>More Courses</a>
+                        <a href="#comparison" className={`sticky-nav-link ${activeNavSection === 'comparison' ? 'active' : ''}`}>Comparison</a>
+                        <a href="#reviews" className={`sticky-nav-link ${activeNavSection === 'reviews' ? 'active' : ''}`}>Reviews</a>
+                        <a href="#trusted-brands" className={`sticky-nav-link ${activeNavSection === 'trusted-brands' ? 'active' : ''}`}>Trusted Brands</a>
+                        <a href="#faq" className={`sticky-nav-link ${activeNavSection === 'faq' ? 'active' : ''}`}>FAQ</a>
                     </div>
                 </div>
 
@@ -493,7 +541,7 @@ export default function CourseSingle() {
                                 <>Curriculum & <span className="highlight-gradient1">Projects</span></>
                             )}
                         </h2>
-                        <p className="reviews-pro-subtitle">{content.curriculumDescription || "Explore the modules and hands-on projects that make our curriculum comprehensive and industry-relevant."}</p>
+                        <p className="reviews-pro-subtitle">{content.curriculumDescription || "Learn through a structured curriculum designed with hands-on projects, real-world case studies, and expert mentorship to become job-ready."}</p>
                     </div>
 
                     <div className="curriculum-redesigned-layout">
@@ -560,8 +608,8 @@ export default function CourseSingle() {
                                         <FaAward className="trust-shield-icon" />
                                     </div>
                                     <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
-                                        <h3 className="trust-card-main-title" style={{ margin: '0 0 6px 0' }}>Industry Recognized</h3>
-                                        <p className="trust-card-subtitle" style={{ margin: 0 }}>Curriculum designed and delivered in collaboration with top industry leaders.</p>
+                                        <h3 className="trust-card-main-title" style={{ margin: '0 0 6px 0' }}>Three Career-Boosting Certificates</h3>
+                                        <p className="trust-card-subtitle" style={{ margin: 0 }}>Graduate with three recognized certificates that strengthen your resume and demonstrate your job-ready skills to employers.</p>
                                     </div>
                                 </div>
 
@@ -1076,14 +1124,6 @@ export default function CourseSingle() {
                             <p className="why-learn-subtitle">
                                 Empowering students across various fields with branches in Velachery, Anna Nagar, T Nagar, Tambaram, Thoraipakkam (OMR), Porur, and Pallikaranai, we help you enhance your skills and provide unlimited placement support until you land your dream job. Ready to learn and make an impact?
                             </p>
-                            <div className="why-learn-actions">
-                                <a href="tel:+919345045466" className="btn-call-white">
-                                    <FaWhatsapp className="whatsapp-icon" /> <span>+91 93450 45466</span>
-                                </a>
-                                <button className="btn-call-orange">
-                                    <FaPhoneAlt className="phone-icon" /> Request A Call Back
-                                </button>
-                            </div>
                         </div>
 
                         <div className="why-learn-content">
@@ -1161,6 +1201,18 @@ export default function CourseSingle() {
                                 </div>
                             </div>
                         </div>
+
+                        <div className="why-learn-actions">
+                            <a href="tel:+919345045466" className="btn-phone-white">
+                                <FaPhoneAlt className="phone-icon" /> <span>+91 93450 45466</span>
+                            </a>
+                            <a href="https://wa.me/919345045466" className="whatsapp-blink-icon" target="_blank" rel="noopener noreferrer" title="Chat on WhatsApp">
+                                <FaWhatsapp />
+                            </a>
+                            <button className="btn-call-orange">
+                                <FaPhoneAlt className="phone-icon" /> Request A Call Back
+                            </button>
+                        </div>
                     </div>
                 </section>
 
@@ -1197,10 +1249,10 @@ export default function CourseSingle() {
                                     <div className="collab-logo-wrapper">
                                         <img src="https://www.acte.in/wp-content/uploads/2020/02/acte-logo.png" alt="ACTE" />
                                     </div>
-                                    <div className="collab-logo-wrapper">
+                                    <div className="collab-logo-wrapper1">
                                         <img src="https://qubinex.com/wp-content/uploads/2025/01/q-logo.png" alt="Qubinex" />
                                     </div>
-                                    <div className="collab-logo-wrapper">
+                                    <div className="collab-logo-wrapper1">
                                         <img src="https://www.linkplux.com/wp-content/uploads/2023/11/cropped-Linkplux-Chennai.png" alt="LINKPLUX" />
                                     </div>
                                 </div>
@@ -1381,11 +1433,11 @@ export default function CourseSingle() {
                     <div className="njs-container-neat">
                         <div className="njs-content-left-neat">
                             <h2 className="njs-heading-neat">
-                                Not Just Studying,<br />
-                                <span className="highlight-gradient1">We're Doing Much More!</span>
+                                Transform Your Career,<br />
+                                <span className="highlight-gradient1">No Matter Where You Start</span>
                             </h2>
                             <p className="njs-description-neat">
-                                Empowering your learning journey through real-world experiences, dedicated placement support, and continuous innovation.
+                                Whether you're a fresher, a non-IT graduate, returning after a career break, or aiming for a higher salary, our industry-focused training, mentorship, and placement support help you achieve your career goals faster.
                             </p>
 
                             <div className="njs-features-grid-neat">
@@ -1524,7 +1576,10 @@ export default function CourseSingle() {
                                     <button
                                         key={tab}
                                         className={`review-tab-btn ${activeReviewTab === tab ? 'active' : ''}`}
-                                        onClick={() => setActiveReviewTab(tab)}
+                                        onClick={() => {
+                                            setActiveReviewTab(tab);
+                                            setVisibleReviews(1);
+                                        }}
                                     >
                                         {tab}
                                     </button>
@@ -1533,68 +1588,109 @@ export default function CourseSingle() {
                         </div>
 
                         <div className="video-reviews-grid-wrapper">
-                            <div className="video-reviews-marquee-container">
-                                <div className="video-reviews-marquee-track">
-                                    {[1, 2, 3, 4].map((trackIdx) => (
-                                        <div key={trackIdx} className="video-reviews-marquee-slide">
-                                            {[
-                                                { name: "CHARUMATHI", course: "DATA ANALYTICS", lpa: "4 LPA", img: "https://www.learnovita.com/wp-content/uploads/2026/06/DHINAKARAN.png", category: "Freshers to IT" },
-                                                { name: "ASHOK", course: "DATA SCIENTIST", lpa: "3.5 LPA", img: "https://www.learnovita.com/wp-content/uploads/2026/06/DEVIPRIYA.png", category: "Freshers to IT" },
-                                                { name: "KAMALESH", course: "CLOUD ENGINEER", lpa: "4.5 LPA", img: "https://www.learnovita.com/wp-content/uploads/2026/06/DIWAKAR.png", category: "Freshers to IT" },
-                                                { name: "VIJAY", course: "SOFTWARE TESTING", lpa: "6 LPA", img: "https://www.learnovita.com/wp-content/uploads/2026/06/ADHAVAN.png", category: "Career Gap to IT" },
-                                                { name: "MANIKANDAN", course: "DATA SCIENCE", lpa: "4 LPA", img: "https://www.learnovita.com/wp-content/uploads/2026/06/GANESH-RAJ.png", category: "Career Gap to IT" },
-                                                { name: "OVIYASHREE", course: "DATA ANALYTICS", lpa: "5 LPA", img: "https://www.learnovita.com/wp-content/uploads/2026/06/NIRMAL.png", category: "Non-IT to IT" },
-                                                { name: "RANJITH", course: "DATA ANALYST", lpa: "5 LPA", img: "https://www.learnovita.com/wp-content/uploads/2026/06/DHINAKARAN.png", category: "Non-IT to IT" },
-                                                { name: "SABARI", course: "JAVA DEVELOPER", lpa: "12 LPA", img: "https://www.learnovita.com/wp-content/uploads/2026/06/DEVIPRIYA.png", category: "Career Gap to IT" }
-                                            ]
-                                            .filter(story => activeReviewTab === 'All' || story.category === activeReviewTab)
-                                            .map((story, i) => (
-                                                <div key={i} className="video-grid-card">
-                                                    <img src={story.img} alt={story.name} className="video-grid-bg" />
-                                                    <div className="video-grid-overlay"></div>
-                                                    <div className="video-grid-category">{story.category.toUpperCase()}</div>
-                                                    <div className="video-grid-play">
-                                                        <div className="yt-play-btn">
-                                                            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
-                                                        </div>
-                                                    </div>
-                                                    <div className="video-grid-info">
-                                                        <div className="vg-name">{story.name}</div>
-                                                        <div className="vg-course">{story.course}</div>
-                                                        <div className="vg-lpa">{story.lpa}</div>
+                            <div className="video-reviews-static-grid">
+                                {(() => {
+                                    const stories = [
+                                        { name: "CHARUMATHI", course: "DATA ANALYTICS", lpa: "4 LPA", img: "https://www.learnovita.com/wp-content/uploads/2026/06/DHINAKARAN.png", category: "Freshers to IT" },
+                                        { name: "ASHOK", course: "DATA SCIENTIST", lpa: "3.5 LPA", img: "https://www.learnovita.com/wp-content/uploads/2026/06/DEVIPRIYA.png", category: "Freshers to IT" },
+                                        { name: "KAMALESH", course: "CLOUD ENGINEER", lpa: "4.5 LPA", img: "https://www.learnovita.com/wp-content/uploads/2026/06/DIWAKAR.png", category: "Freshers to IT" },
+                                        { name: "VIJAY", course: "SOFTWARE TESTING", lpa: "6 LPA", img: "https://www.learnovita.com/wp-content/uploads/2026/06/ADHAVAN.png", category: "Career Gap to IT" },
+                                        { name: "MANIKANDAN", course: "DATA SCIENCE", lpa: "4 LPA", img: "https://www.learnovita.com/wp-content/uploads/2026/06/GANESH-RAJ.png", category: "Career Gap to IT" },
+                                        { name: "OVIYASHREE", course: "DATA ANALYTICS", lpa: "5 LPA", img: "https://www.learnovita.com/wp-content/uploads/2026/06/NIRMAL.png", category: "Non-IT to IT" },
+                                        { name: "RANJITH", course: "DATA ANALYST", lpa: "5 LPA", img: "https://www.learnovita.com/wp-content/uploads/2026/06/DHINAKARAN.png", category: "Non-IT to IT" },
+                                        { name: "SABARI", course: "JAVA DEVELOPER", lpa: "12 LPA", img: "https://www.learnovita.com/wp-content/uploads/2026/06/DEVIPRIYA.png", category: "Career Gap to IT" }
+                                    ];
+                                    const filteredStories = stories.filter(story => activeReviewTab === 'All' || story.category === activeReviewTab);
+
+                                    const rowChunks = [];
+                                    for (let i = 0; i < filteredStories.length; i += 4) {
+                                        rowChunks.push(filteredStories.slice(i, i + 4));
+                                    }
+
+                                    return (
+                                        <>
+                                            {rowChunks.slice(0, visibleReviews).map((chunk, rowIdx) => (
+                                                <div key={rowIdx} className="video-reviews-marquee-container" style={{ marginBottom: rowIdx < visibleReviews - 1 ? '30px' : '0' }}>
+                                                    <div className="video-reviews-marquee-track">
+                                                        {[1, 2, 3, 4].map((trackIdx) => (
+                                                            <div key={trackIdx} className="video-reviews-marquee-slide">
+                                                                {chunk.map((story, i) => (
+                                                                    <div key={i} className="video-grid-card">
+                                                                        <img src={story.img} alt={story.name} className="video-grid-bg" />
+                                                                        <div className="video-grid-overlay"></div>
+                                                                        <div className="video-grid-category">{story.category.toUpperCase()}</div>
+                                                                        <div className="video-grid-play" onClick={() => setSelectedVideo(story)} style={{ cursor: 'pointer' }}>
+                                                                            <div className="yt-play-btn">
+                                                                                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div className="video-grid-info">
+                                                                            <div className="vg-name">{story.name}</div>
+                                                                            <div className="vg-course">{story.course}</div>
+                                                                            <div className="vg-lpa">{story.lpa}</div>
+                                                                        </div>
+                                                                    </div>
+                                                                ))}
+                                                            </div>
+                                                        ))}
                                                     </div>
                                                 </div>
                                             ))}
-                                            
-                                            {/* Fallback empty state if no stories match */}
-                                            {[
-                                                { name: "CHARUMATHI", course: "DATA ANALYTICS", lpa: "4 LPA", img: "https://www.learnovita.com/wp-content/uploads/2026/06/DHINAKARAN.png", category: "Freshers to IT" },
-                                                { name: "ASHOK", course: "DATA SCIENTIST", lpa: "3.5 LPA", img: "https://www.learnovita.com/wp-content/uploads/2026/06/DEVIPRIYA.png", category: "Freshers to IT" },
-                                                { name: "KAMALESH", course: "CLOUD ENGINEER", lpa: "4.5 LPA", img: "https://www.learnovita.com/wp-content/uploads/2026/06/DIWAKAR.png", category: "Freshers to IT" },
-                                                { name: "VIJAY", course: "SOFTWARE TESTING", lpa: "6 LPA", img: "https://www.learnovita.com/wp-content/uploads/2026/06/ADHAVAN.png", category: "Career Gap to IT" },
-                                                { name: "MANIKANDAN", course: "DATA SCIENCE", lpa: "4 LPA", img: "https://www.learnovita.com/wp-content/uploads/2026/06/GANESH-RAJ.png", category: "Career Gap to IT" },
-                                                { name: "OVIYASHREE", course: "DATA ANALYTICS", lpa: "5 LPA", img: "https://www.learnovita.com/wp-content/uploads/2026/06/NIRMAL.png", category: "Non-IT to IT" },
-                                                { name: "RANJITH", course: "DATA ANALYST", lpa: "5 LPA", img: "https://www.learnovita.com/wp-content/uploads/2026/06/DHINAKARAN.png", category: "Non-IT to IT" },
-                                                { name: "SABARI", course: "JAVA DEVELOPER", lpa: "12 LPA", img: "https://www.learnovita.com/wp-content/uploads/2026/06/DEVIPRIYA.png", category: "Career Gap to IT" }
-                                            ].filter(story => activeReviewTab === 'All' || story.category === activeReviewTab).length === 0 && (
+
+                                            {filteredStories.length === 0 && (
                                                 <div className="placeholder-tab-content-pro" style={{ width: '100%', minWidth: '300px' }}>
                                                     {activeReviewTab} content coming soon.
                                                 </div>
                                             )}
-                                        </div>
-                                    ))}
-                                </div>
+
+                                            <div className="reviews-view-more-container">
+                                                {visibleReviews < rowChunks.length ? (
+                                                    <button onClick={() => setVisibleReviews(prev => prev + 1)} className="reviews-view-more-btn" style={{ cursor: 'pointer' }}>
+                                                        Load More
+                                                    </button>
+                                                ) : (
+                                                    <a href="https://www.acte.in/placed-students-list" target="_blank" rel="noopener noreferrer" className="reviews-view-more-btn">
+                                                        View More
+                                                        <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" style={{ marginLeft: '8px' }}>
+                                                            <path d="M5 12h14"></path>
+                                                            <path d="M12 5l7 7-7 7"></path>
+                                                        </svg>
+                                                    </a>
+                                                )}
+                                            </div>
+                                        </>
+                                    );
+                                })()}
                             </div>
                         </div>
-                        
-                        <div className="reviews-view-more-container">
-                            <a href="https://www.acte.in/reviews-complaints-testimonials" target="_blank" rel="noopener noreferrer" className="reviews-view-more-btn">
-                                View More
-                                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" style={{marginLeft: '8px'}}>
-                                    <path d="M5 12h14"></path>
-                                    <path d="M12 5l7 7-7 7"></path>
-                                </svg>
-                            </a>
+                    </div>
+                </section>
+
+                {/* Trusted Brands Section */}
+                <section className="trusted-brands-section" id="trusted-brands">
+                    <div className="container">
+                        <div className="trusted-brands-content">
+                            <h2 className="trusted-brands-title">We are one of the top most <span className="highlight-gradient">Trusted Brands</span></h2>
+                            <p className="trusted-brands-subtitle">
+                                Careerfast presents you the most popular courses which are recommended to study by our experts.
+                            </p>
+                            <div className="trusted-brands-badges">
+                                <div className="brand-badge-item">
+                                    <img src="/career_fast_badge.png" alt="Career Fast 2025" />
+                                </div>
+                                <div className="brand-badge-item">
+                                    <img src="/stevie_winner_badge.png" alt="Gold 2025 Stevie Winner" />
+                                </div>
+                                <div className="brand-badge-item">
+                                    <img src="/iela_award_badge.png" alt="IELA International E-learning Awards Winner" />
+                                </div>
+                                <div className="brand-badge-item">
+                                    <img src="/top_20_badge.png" alt="Top 20 Company IT & Technical Training" />
+                                </div>
+                                <div className="brand-badge-item">
+                                    <img src="/careerfast_placement_badge.png" alt="Careerfast Placement 2025" />
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </section>
@@ -1666,7 +1762,7 @@ export default function CourseSingle() {
                             <div className="promo-enquiry-card">
                                 <div className="promo-enquiry-text">Need custom pricing?</div>
                                 <div className="promo-enquiry-actions">
-                                    <button className="promo-enquiry-btn">ENQUIRY NOW</button>
+                                    <button className="promo-enquiry-btn" onClick={() => setShowEnquiryPopup(true)}>ENQUIRY NOW</button>
                                     <a href="https://wa.me/919711526942" className="promo-whatsapp-btn" target="_blank" rel="noopener noreferrer">
                                         <FaWhatsapp className="promo-wa-icon" />
                                     </a>
@@ -1689,9 +1785,17 @@ export default function CourseSingle() {
                         <div className="theme-tags-category">
                             <h3 className="theme-tags-title">Recommended Job Courses</h3>
                             <div className="theme-tags-pills">
-                                {['Full Stack', 'UI & UX', 'Advanced excel', 'Cyber Ark', 'PMP', 'GEN AI', 'GEN AI & ML', 'AI & ML', 'PRIMAVERA P6', 'Business Analyst'].map(tag => (
-                                    <Link href="#" key={tag} className="tag-pill">{tag}</Link>
-                                ))}
+                                {allCoursesList && allCoursesList.length > 0 ? (
+                                    allCoursesList.slice(0, 10).map(course => (
+                                        <Link href={`/courses/${course.slug}`} key={course._id || course.slug} className="tag-pill">
+                                            {course.title || course.name}
+                                        </Link>
+                                    ))
+                                ) : (
+                                    ['Full Stack', 'UI & UX', 'Advanced excel', 'Cyber Ark', 'PMP', 'GEN AI', 'GEN AI & ML', 'AI & ML', 'PRIMAVERA P6', 'Business Analyst'].map(tag => (
+                                        <Link href="#" key={tag} className="tag-pill">{tag}</Link>
+                                    ))
+                                )}
                             </div>
                         </div>
 
@@ -1708,11 +1812,17 @@ export default function CourseSingle() {
                         </div>
 
                         <div className="theme-tags-category">
-                            <h3 className="theme-tags-title">Find DevOps Training in <span className="highlight-theme">Other Cities</span></h3>
+                            <h3 className="theme-tags-title">Job Opportunities</h3>
                             <div className="theme-tags-pills">
-                                {['Chennai', 'Bangalore', 'Hyderabad', 'Pune', 'Delhi', 'Gurgaon', 'Kolkata', 'Mumbai', 'Noida'].map(tag => (
-                                    <Link href="#" key={tag} className="tag-pill">{tag}</Link>
-                                ))}
+                                {careerBenefitsData && careerBenefitsData.length > 0 ? (
+                                    careerBenefitsData.map((role) => (
+                                        <Link href={`/jobs?q=${encodeURIComponent(role.title)}`} key={role.id || role.title} className="tag-pill">{role.title}</Link>
+                                    ))
+                                ) : (
+                                    ['Cloud Computing Architect', 'Cloud Security Engineer', 'Cloud Software Engineer', 'Cloud Network Engineer'].map(tag => (
+                                        <Link href={`/jobs?q=${encodeURIComponent(tag)}`} key={tag} className="tag-pill">{tag}</Link>
+                                    ))
+                                )}
                             </div>
                         </div>
 
@@ -1720,6 +1830,96 @@ export default function CourseSingle() {
                 </section>
 
             </div>
+
+            {/* Video Popup Modal */}
+            <AnimatePresence>
+                {selectedVideo && (
+                    <motion.div
+                        className="video-modal-overlay"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        onClick={() => setSelectedVideo(null)}
+                    >
+                        <motion.div
+                            className="video-modal-content"
+                            initial={{ scale: 0.8, opacity: 0, y: 20 }}
+                            animate={{ scale: 1, opacity: 1, y: 0 }}
+                            exit={{ scale: 0.8, opacity: 0, y: 20 }}
+                            transition={{ type: "spring", damping: 25, stiffness: 300 }}
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            <button className="video-modal-close" onClick={() => setSelectedVideo(null)}>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                            </button>
+                            <div className="video-modal-iframe-container">
+                                <iframe
+                                    width="100%"
+                                    height="100%"
+                                    src="https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1"
+                                    title="Student Testimonial"
+                                    frameBorder="0"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                    allowFullScreen>
+                                </iframe>
+                            </div>
+                        </motion.div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            {/* Enquiry Popup Modal */}
+            {showEnquiryPopup && (
+                <div className="popup-overlay" onClick={() => setShowEnquiryPopup(false)}>
+                    <div className="popup-box" onClick={e => e.stopPropagation()}>
+                        <button className="popup-close" onClick={() => setShowEnquiryPopup(false)}>✕</button>
+                        <h2>Send Your Enquiry</h2>
+                        <form className="popup-form" onSubmit={handleEnquirySubmit}>
+                            <input
+                                type="text"
+                                name="userName"
+                                placeholder="Your Name"
+                                value={enquiryFormData.userName}
+                                onChange={handleEnquiryInputChange}
+                                disabled={enquiryLoading}
+                                required
+                            />
+                            <input
+                                type="email"
+                                name="userEmail"
+                                placeholder="Your Email"
+                                value={enquiryFormData.userEmail}
+                                onChange={handleEnquiryInputChange}
+                                disabled={enquiryLoading}
+                                required
+                            />
+                            <input
+                                type="tel"
+                                name="phoneNumber"
+                                placeholder="Your Phone Number (Optional)"
+                                value={enquiryFormData.phoneNumber}
+                                onChange={handleEnquiryInputChange}
+                                disabled={enquiryLoading}
+                                pattern="[0-9]{10,15}"
+                                title="Please enter a valid phone number (10-15 digits)"
+                            />
+                            <textarea
+                                name="message"
+                                placeholder="Your Message"
+                                rows="4"
+                                value={enquiryFormData.message}
+                                onChange={handleEnquiryInputChange}
+                                disabled={enquiryLoading}
+                                required
+                            ></textarea>
+                            <button type="submit" className="popup-submit" disabled={enquiryLoading}>
+                                {enquiryLoading ? 'Sending...' : 'Send Message'}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            )}
+
             <Footer />
 
             {/* Inline styles for quick fixes/specific tweaks not in CSS file */}

@@ -1,6 +1,5 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Helmet } from 'react-helmet-async';
 import SEO from '../Components/SEO/SEO';
 import { useParams } from '@/routing-shim';
 import { Modal } from 'antd';
