@@ -1888,9 +1888,19 @@ export default function CourseSingle() {
                         <div className="theme-tags-category">
                             <h3 className="theme-tags-title">Recommended Job Courses</h3>
                             <div className="theme-tags-inline-list">
-                                {['Full Stack Developer Training', 'Data Analytics Course', 'Software Testing Course', 'Data Science Course', 'Cloud Computing Certification Course', 'Digital Marketing Training', 'Java Training', 'Python Training Course', 'Gen AI Course'].map((tag, idx, arr) => (
-                                    <React.Fragment key={tag}>
-                                        <Link href="#" className="tag-inline">{tag}</Link>
+                                {[
+                                    { name: 'Full Stack Developer Training', url: 'https://www.acte.in/full-stack-developer-training' },
+                                    { name: 'Data Analytics Course', url: 'https://www.acte.in/data-analytics-training-course' },
+                                    { name: 'Software Testing Course', url: 'https://www.acte.in/software-testing-training-course' },
+                                    { name: 'Data Science Course', url: 'https://www.acte.in/data-science-course-training' },
+                                    { name: 'Cloud Computing Certification Course', url: 'https://www.acte.in/cloud-computing-certification-course' },
+                                    { name: 'Digital Marketing Training', url: 'https://www.acte.in/digital-marketing-training' },
+                                    { name: 'Java Training', url: 'https://www.acte.in/java-training' },
+                                    { name: 'Python Training Course', url: 'https://www.acte.in/python-training-course' },
+                                    { name: 'Gen AI Course', url: 'https://www.acte.in/gen-ai-course' }
+                                ].map((course, idx, arr) => (
+                                    <React.Fragment key={course.name}>
+                                        <a href={course.url} target="_blank" rel="noopener noreferrer" className="tag-inline">{course.name}</a>
                                         {idx < arr.length - 1 && <span className="tag-separator">|</span>}
                                     </React.Fragment>
                                 ))}
@@ -1900,9 +1910,32 @@ export default function CourseSingle() {
                         <div className="theme-tags-category">
                             <h3 className="theme-tags-title">Trending Courses</h3>
                             <div className="theme-tags-inline-list">
-                                {['Artificial Intelligence', 'Salesforce', 'Power BI', 'Microsoft Azure', 'PMP', 'Cyber Security', 'Cloud Computing', 'Data Analytics', 'Scrum Master', 'Workday', 'Full Stack', 'Data Science', 'Dot Net', 'Java', 'Software Testing', 'Ethical Hacking', 'Devops', 'Python', 'AWS', 'Digital Marketing', 'Selenium'].map((tag, idx, arr) => (
-                                    <React.Fragment key={tag}>
-                                        <Link href="#" className="tag-inline">{tag}</Link>
+                                {[
+                                    { name: 'Artificial Intelligence', url: 'https://www.acte.in/artificial-intelligence-course' },
+                                    { name: 'Salesforce', url: 'https://www.acte.in/salesforce-training' },
+                                    { name: 'Power BI', url: 'https://www.acte.in/power-bi-training' },
+                                    { name: 'Microsoft Azure', url: 'https://www.acte.in/microsoft-azure-training' },
+                                    { name: 'PMP', url: 'https://www.acte.in/pmp-certification-training' },
+                                    { name: 'Cyber Security', url: 'https://www.acte.in/cyber-security-online-training' },
+                                    { name: 'Cloud Computing', url: 'https://www.acte.in/cloud-computing-certification-course' },
+                                    { name: 'Data Analytics', url: 'https://www.acte.in/data-analytics-training-course' },
+                                    { name: 'Scrum Master', url: 'https://www.acte.in/scrum-master-online-training' },
+                                    { name: 'Workday', url: 'https://www.acte.in/workday-training' },
+                                    { name: 'Full Stack', url: 'https://www.acte.in/full-stack-developer-training' },
+                                    { name: 'Data Science', url: 'https://www.acte.in/data-science-course-training' },
+                                    { name: 'Dot Net', url: 'https://www.acte.in/dot-net-online-course' },
+                                    { name: 'Java', url: 'https://www.acte.in/java-training' },
+                                    { name: 'Software Testing', url: 'https://www.acte.in/software-testing-training-course' },
+                                    { name: 'Ethical Hacking', url: 'https://www.acte.in/ethical-hacking-course' },
+                                    { name: 'Devops', url: 'https://www.acte.in/devops-online-training' },
+                                    { name: 'Python', url: 'https://www.acte.in/python-training-course' },
+                                    { name: 'AWS', url: 'https://www.acte.in/aws-certification-training' },
+                                    { name: 'Digital Marketing', url: 'https://www.acte.in/digital-marketing-training' },
+                                    { name: 'Selenium', url: 'https://www.acte.in/selenium-certification-training' },
+                                    { name: 'Gen AI', url: 'https://www.acte.in/gen-ai-course' }
+                                ].map((course, idx, arr) => (
+                                    <React.Fragment key={course.name}>
+                                        <a href={course.url} target="_blank" rel="noopener noreferrer" className="tag-inline">{course.name}</a>
                                         {idx < arr.length - 1 && <span className="tag-separator">|</span>}
                                     </React.Fragment>
                                 ))}

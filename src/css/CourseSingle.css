@@ -6536,13 +6536,14 @@
 
 .about-course-highlights-list li {
   font-size: 14.5px;
-  color: #475569;
+  color: #2a2a2a;
   margin-bottom: 8px;
   line-height: 1.5;
+  font-weight: 400;
 }
 
 .about-course-highlights-list li::marker {
-  color: #94a3b8;
+  color: #2a2a2a;
 }
 
 .about-course-buttons {
