@@ -372,7 +372,7 @@ export default function CourseSingle() {
                     <div className="hero-content-flex">
                         <div className="hero-left">
                             <div className="course-breadcrumbs">
-                                Home » <span style={{ color: "#fff" }}>{courseData.category || "Cloud Computing"}</span> » <span style={{ color: "#f97316" }}>{courseData.title || "Cloud Computing Online Course"} Course</span>
+                                Home » <span style={{ color: "#fff" }}>{courseData.category || "Cloud Computing"}</span> » <span style={{ color: "#f97316" }}>{courseData.title || "Cloud Computing Online Course"}</span>
                             </div>
 
                             <motion.h1
@@ -380,7 +380,7 @@ export default function CourseSingle() {
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ duration: 0.5 }}
                             >
-                                {courseData.title || "Cloud Computing Online Course"} Course
+                                {courseData.title || "Cloud Computing Online Course"}
                             </motion.h1>
 
                             <div className="hero-ratings-row">
@@ -1051,7 +1051,7 @@ export default function CourseSingle() {
                     <div className="about-course-container">
                         <div className="about-course-left">
                             <h2 className="about-course-title">
-                                About the <span className="highlight-gradient1">{courseData.title || "Data Analyst"}</span> Online Course
+                                About the <span className="highlight-gradient1">{courseData.title || "Data Analyst"}</span>
                             </h2>
                             <div className="about-course-title-underline"></div>
 
@@ -1262,7 +1262,7 @@ export default function CourseSingle() {
                             <div className="why-learn-images">
                                 <div className="image-grid-why">
                                     <div className="img-box img-1">
-                                        <img src="https://www.acte.in/wp-content/uploads/2026/05/course_new1.png" alt="Live Classroom" />
+                                        <img src="https://www.acte.in/wp-content/uploads/2026/07/course-guid-2.jpeg" alt="Live Classroom" />
                                         <div className="img-caption">Live Classroom Sessions</div>
                                     </div>
                                     <div className="img-box img-2">
@@ -1270,7 +1270,7 @@ export default function CourseSingle() {
                                         <div className="img-caption">Hands-on Projects</div>
                                     </div>
                                     <div className="img-box img-3">
-                                        <img src="https://www.acte.in/wp-content/uploads/2026/05/course_new2.png" alt="Placement Sessions" />
+                                        <img src="https://www.learnovita.com/wp-content/uploads/2026/08/course_new.jpeg" alt="Placement Sessions" />
                                         <div className="img-caption">Free Placement Sessions</div>
                                     </div>
                                 </div>
@@ -1887,18 +1887,13 @@ export default function CourseSingle() {
 
                         <div className="theme-tags-category">
                             <h3 className="theme-tags-title">Recommended Job Courses</h3>
-                            <div className="theme-tags-pills">
-                                {allCoursesList && allCoursesList.length > 0 ? (
-                                    allCoursesList.slice(0, 10).map(course => (
-                                        <Link href={`/courses/${course.slug}`} key={course._id || course.slug} className="tag-pill">
-                                            {course.title || course.name}
-                                        </Link>
-                                    ))
-                                ) : (
-                                    ['Full Stack', 'UI & UX', 'Advanced excel', 'Cyber Ark', 'PMP', 'GEN AI', 'GEN AI & ML', 'AI & ML', 'PRIMAVERA P6', 'Business Analyst'].map(tag => (
-                                        <Link href="#" key={tag} className="tag-pill">{tag}</Link>
-                                    ))
-                                )}
+                            <div className="theme-tags-inline-list">
+                                {['Full Stack Developer Training', 'Data Analytics Course', 'Software Testing Course', 'Data Science Course', 'Cloud Computing Certification Course', 'Digital Marketing Training', 'Java Training', 'Python Training Course', 'Gen AI Course'].map((tag, idx, arr) => (
+                                    <React.Fragment key={tag}>
+                                        <Link href="#" className="tag-inline">{tag}</Link>
+                                        {idx < arr.length - 1 && <span className="tag-separator">|</span>}
+                                    </React.Fragment>
+                                ))}
                             </div>
                         </div>
 
@@ -1914,7 +1909,7 @@ export default function CourseSingle() {
                             </div>
                         </div>
 
-                        <div className="theme-tags-category">
+                        {/* <div className="theme-tags-category">
                             <h3 className="theme-tags-title">Find {courseData.title || "AWS"} Training Courses in Other Cities</h3>
                             <div className="other-cities-chips">
                                 {['Bangalore', 'Chennai', 'Hyderabad', 'Pune', 'Coimbatore'].map((city, index) => (
@@ -1923,7 +1918,7 @@ export default function CourseSingle() {
                                     </Link>
                                 ))}
                             </div>
-                        </div>
+                        </div> */}
 
                         <div className="theme-tags-category">
                             <h3 className="theme-tags-title">Job Opportunities</h3>

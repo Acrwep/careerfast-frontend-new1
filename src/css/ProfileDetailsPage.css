@@ -261,7 +261,6 @@ body {
 .ant-picker.premium-input {
   padding: 4px 10px !important;
   min-height: 42px !important;
-  height: auto !important;
   display: flex !important;
   align-items: center !important;
   overflow: hidden !important;
@@ -561,6 +560,29 @@ body {
 }
 
 .premium-input:focus {
+  border-color: #6a00ff;
+  box-shadow: 0 0 0 2px rgba(106, 0, 255, 0.1);
+  background: #fff;
+}
+
+
+.premium-input1 {
+  border-radius: 12px;
+  padding: 14px 20px;
+  border: 1px solid #e8e8e8;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  font-size: 15px;
+  height: auto;
+  background: #fcfcff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+}
+
+.premium-input1:hover {
+  border-color: #b388ff;
+  box-shadow: 0 4px 12px rgba(106, 0, 255, 0.08);
+}
+
+.premium-input1:focus {
   border-color: #6a00ff;
   box-shadow: 0 0 0 2px rgba(106, 0, 255, 0.1);
   background: #fff;

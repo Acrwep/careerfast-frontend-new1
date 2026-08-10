@@ -437,7 +437,7 @@ export default function MainProfile() {
 
 
   useEffect(() => {
-    if (loginUserId) {
+    if (loginUserId !== null && loginUserId !== undefined) {
       dailyStreakData();
     }
   }, [loginUserId]);
@@ -556,7 +556,7 @@ export default function MainProfile() {
   }, []);
 
   useEffect(() => {
-    if (loginUserId) {
+    if (loginUserId !== null && loginUserId !== undefined) {
       getUserProfileData();
       // updateProfileImageData();
     }
@@ -1792,6 +1792,15 @@ export default function MainProfile() {
     },
   });
 
+  const style = {
+    "project-card": {
+      background: "#fff",
+      padding: "10px 24px",
+      borderRadius: 12,
+      boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
+    },
+  }
+
   useEffect(() => {
     // Calculate profile completion percentage
     const calculateCompletion = () => {
@@ -2597,6 +2606,64 @@ export default function MainProfile() {
             </Text>
 
             {/* Show uploaded resume if available */}
+            {isResume && (
+              <div
+                style={{
+                  border: "1px solid #e8e8e8",
+                  borderRadius: 8,
+                  padding: "16px 24px",
+                  marginTop: 24,
+                  backgroundColor: "#f9f9f9",
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center" }}>
+                  <FileText
+                    style={{
+                      color: "#5f2eea",
+                      fontSize: 24,
+                      marginRight: 12,
+                    }}
+                  />
+                  <div>
+                    <Text strong>Current Resume</Text>
+                    <br />
+                    <Text type="secondary" style={{ fontSize: 12 }}>
+                      Uploaded resume is ready for employers to view
+                    </Text>
+                  </div>
+                </div>
+                <Button
+                  style={{ background: "#5f2eea", boxShadow: "none", color: "#fff" }}
+                  onClick={() => {
+                    if (isResume.startsWith("http")) {
+                      window.open(isResume, "_blank");
+                    } else if (isResume.startsWith("data:application/pdf")) {
+                      const win = window.open("", "_blank");
+                      win.document.write(`
+                        <iframe 
+                          width="100%" 
+                          height="100%" 
+                          src="${isResume}" 
+                          frameborder="0"
+                        ></iframe>
+                      `);
+                    } else {
+                      const a = document.createElement("a");
+                      a.href = isResume;
+                      a.download = "resume.pdf";
+                      document.body.appendChild(a);
+                      a.click();
+                      document.body.removeChild(a);
+                    }
+                  }}
+                >
+                  View Resume
+                </Button>
+              </div>
+            )}
 
             <div
               style={{
@@ -3426,6 +3493,7 @@ export default function MainProfile() {
                     {companies.map((company) => (
                       <motion.div
                         key={company.id}
+                        style={{ background: "#fff", border: "1px solid #0000000d" }}
                         className="project-card"
                         initial={{ opacity: 0, scale: 0.98 }}
                         animate={{ opacity: 1, scale: 1 }}
@@ -3465,18 +3533,18 @@ export default function MainProfile() {
                             </div>
                           </div>
 
-                          <h3 className="project-title">
+                          <h3 style={{ color: "#000" }} className="project-title">
                             {company.jobTitle || "Job Title"}
                           </h3>
 
                           <div className="project-meta">
-                            <div className="meta-item company">
+                            <div style={{ color: "#2a2a2a" }} className="meta-item company">
                               <FiBriefcase className="meta-icon" />
                               <span>
                                 {company.workingCompanyName || "Company Name"}
                               </span>
                             </div>
-                            <div className="meta-item timeline">
+                            <div style={{ color: "#2a2a2a" }} className="meta-item timeline">
                               <MdOutlineWorkHistory className="meta-icon" />
                               <span>
                                 {company.workingStartDate || "Start"} —{" "}

@@ -6657,6 +6657,15 @@
   overflow-wrap: break-word;
 }
 
+.about-course-desc-html h3 {
+  font-size: 22px !important;
+  font-weight: 600;
+}
+
+.about-course-desc-html strong {
+  font-weight: 600 !important;
+}
+
 .about-course-desc-html.collapsed {
   display: -webkit-box;
   -webkit-line-clamp: 16;

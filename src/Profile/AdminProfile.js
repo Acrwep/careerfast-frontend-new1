@@ -179,7 +179,7 @@ export default function UserProfile() {
 
   useEffect(() => {
     console.log("loginUserId updated", loginUserId);
-    if (loginUserId) {
+    if (loginUserId !== null && loginUserId !== undefined) {
       getUserProfileData();
     }
   }, [loginUserId]);

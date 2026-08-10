@@ -11,9 +11,9 @@ export default function CommonTextArea({
   label,
   error,
   onChange,
-  clasname = "premium-input",
+  clasname = "premium-input1",
   text,
-  style,
+  style = { height: "auto" },
 }) {
   return (
     <div className="commontextarea">
@@ -31,9 +31,9 @@ export default function CommonTextArea({
           name={name}
           onChange={onChange}
           placeholder={placeholder}
-
           value={value}
-          className="premium-input"
+          className={clasname}
+          rows={4}
         />
       </Form.Item>
       <div

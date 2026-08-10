@@ -14,6 +14,7 @@ import {
   message,
   Input,
   Tag,
+  Upload,
 } from "antd";
 import {
   UserOutlined,
@@ -23,6 +24,7 @@ import {
   CloseCircleOutlined,
   EditOutlined,
   ArrowRightOutlined,
+  UploadOutlined,
 } from "@ant-design/icons";
 import { IoMdAdd } from "react-icons/io";
 import { Country, State, City } from "country-state-city";
@@ -104,6 +106,9 @@ const ProfileDetails = () => {
   const [editPhoto, setEditPhoto] = useState("");
   const [editPhotoError, setEditPhotoError] = useState("");
   const [activeButton, setActiveButton] = useState(null);
+  const [resumeFile, setResumeFile] = useState(null);
+  const [resume, setResume] = useState("");
+  const [resumeError, setResumeError] = useState("");
   const [gender, setGender] = useState("");
   const [genderError, setGenderError] = useState("");
   const [userTypeactiveButton, setUserTypeActiveButton] = useState(null);
@@ -413,6 +418,30 @@ const ProfileDetails = () => {
     return "";
   };
 
+  const resumeValidator = (file) => {
+    if (!file) return "Resume is required";
+    if (file.type !== "application/pdf" && file.type !== "application/msword" && file.type !== "application/vnd.openxmlformats-officedocument.wordprocessingml.document") return "Only PDF and Word files are allowed";
+    if (file.size > 5 * 1024 * 1024) return "File must be smaller than 5MB";
+    return "";
+  };
+
+  const handleResumeChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setResumeFile(file);
+      setResumeError(resumeValidator(file));
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setResume(reader.result);
+      };
+      reader.readAsDataURL(file);
+    } else {
+      setResumeFile(null);
+      setResume("");
+      setResumeError("Resume is required");
+    }
+  };
+
   const handAvatarClick = () => {
     if (profileImage) setIsModalVisible(true);
   };
@@ -474,6 +503,7 @@ const ProfileDetails = () => {
       userType === "Fresher" ? selectValidator(fresherStartDate) : "";
     const fresherEndtDateValidate =
       userType === "Fresher" ? selectValidator(fresherEndtDate) : "";
+    const resumeValidate = resumeValidator(resumeFile);
 
     setFnameError(fnameValidate);
     setLnameError(lnameValidate);
@@ -493,6 +523,7 @@ const ProfileDetails = () => {
     setFresherCourseError(fresherCourseValidate);
     setFresherStartDateError(fresherStartDateValidate);
     setFresherEndDateError(fresherEndtDateValidate);
+    setResumeError(resumeValidate);
 
     console.log(userType);
 
@@ -513,7 +544,8 @@ const ProfileDetails = () => {
       startDateValidate ||
       fresherCourseValidate ||
       fresherStartDateValidate ||
-      fresherEndtDateValidate
+      fresherEndtDateValidate ||
+      resumeValidate
     ) {
       message.error("Please fill all fields correctly before proceeding.");
       return;
@@ -671,9 +703,11 @@ const ProfileDetails = () => {
       ...(userType === 3 && {
         classes: Class,
       }),
+      resume: resume,
     };
 
     try {
+      console.log("Submitting payload:", payload);
       const response = await insertProfileData(payload);
       console.log("my profile", response);
       message.success("Profile inserted successfully!");
@@ -901,6 +935,66 @@ const ProfileDetails = () => {
               </div>
 
               <div className="form-group">
+                <Form.Item
+                  layout="vertical"
+                  label={<span style={{ fontWeight: 500 }}>Upload Resume <span style={{ color: "red" }}>*</span></span>}
+                  validateStatus={resumeError ? "error" : ""}
+                  help={resumeError}
+                  required
+                >
+                  <div
+                    style={{
+                      border: "1px dashed #d9d9d9",
+                      borderRadius: 12,
+                      padding: 24,
+                      textAlign: "center",
+                      backgroundColor: "#fcfcff",
+                      transition: "all 0.3s",
+                      cursor: "pointer",
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.borderColor = "#b388ff";
+                      e.currentTarget.style.backgroundColor = "#fff";
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.borderColor = "#d9d9d9";
+                      e.currentTarget.style.backgroundColor = "#fcfcff";
+                    }}
+                  >
+                    <Upload
+                      name="resume"
+                      showUploadList={false}
+                      accept=".doc,.docx,.pdf"
+                      maxCount={1}
+                      beforeUpload={(file) => {
+                        handleResumeChange({ target: { files: [file] } });
+                        return false;
+                      }}
+                    >
+                      <Button
+                        style={{ background: "#5f2eea", borderRadius: "8px", boxShadow: "0 2px 4px rgba(95, 46, 234, 0.2)" }}
+                        icon={<UploadOutlined />}
+                        type="primary"
+                      >
+                        {resumeFile ? "Replace Resume" : "Click to Upload Resume"}
+                      </Button>
+                      <div style={{ marginTop: 12 }}>
+                        <Text type="secondary" style={{ fontSize: "13px" }}>
+                          Supported file formats: DOC, DOCX, PDF. Max size: 5MB.
+                        </Text>
+                      </div>
+                    </Upload>
+                    {resumeFile && (
+                      <div style={{ marginTop: 16 }}>
+                        <Text strong style={{ color: "#5f2eea" }}>Selected File: </Text>
+                        <Text>{resumeFile.name}</Text>
+                      </div>
+                    )}
+                  </div>
+                </Form.Item>
+              </div>
+
+              <div style={{ marginTop: "20px" }} className="form-group">
                 <Form.Item
                   layout="vertical"
                   label={<span style={{ fontWeight: 500 }}>Gender</span>}
@@ -1308,6 +1402,7 @@ const ProfileDetails = () => {
                   <CommonSelectField
                     label="Country"
                     name="country"
+                    value={country}
                     mandatory={true}
                     placeholder="Select Country"
                     options={countryList.map((country) => ({
@@ -1327,6 +1422,7 @@ const ProfileDetails = () => {
                   <CommonSelectField
                     label="State"
                     name="state"
+                    value={state}
                     disabled={!countryId}
                     mandatory={true}
                     placeholder="Select State"
@@ -1350,6 +1446,7 @@ const ProfileDetails = () => {
                   <CommonSelectField
                     label="City"
                     name="city"
+                    value={city}
                     mandatory={true}
                     placeholder="Select City"
                     options={cityList}
@@ -1367,6 +1464,7 @@ const ProfileDetails = () => {
                   <CommonInputField
                     name={"Pincode"}
                     label="Pincode"
+                    value={pincode}
                     mandatory={true}
                     placeholder={"Enter your pincode"}
                     type={"number"}
@@ -1383,6 +1481,7 @@ const ProfileDetails = () => {
                   label={"Address"}
                   name={"address"}
                   value={address}
+                  rows={4}
                   onChange={(e) => {
                     setAddress(e.target.value);
                     setAddressError(selectValidator(e.target.value));
@@ -1409,6 +1508,7 @@ const ProfileDetails = () => {
                 <CommonSelectField
                   label="Fresher / Experience"
                   name="fresherexperience"
+                  value={selectExperienceType}
                   mandatory={true}
                   placeholder="Select Experience"
                   options={[
@@ -1437,6 +1537,7 @@ const ProfileDetails = () => {
                       <CommonSelectField
                         label=" Total Years of Experience"
                         name="totalexperience"
+                        value={totalYearsExperience}
                         mandatory={true}
                         placeholder="Select Experience"
                         options={[
@@ -1501,6 +1602,7 @@ const ProfileDetails = () => {
                       <CommonSelectField
                         label="Total Months of Experience"
                         name="experiencemonth"
+                        value={totalMonthsExperience}
                         mandatory={true}
                         placeholder="Select Experience"
                         options={[
@@ -1728,11 +1830,11 @@ const ProfileDetails = () => {
                   ))}
 
                   <div
-                    style={{ display: "flex", justifyContent: "end" }}
+                    style={{ display: "flex", justifyContent: "end", marginTop: "30px" }}
                     className=""
                   >
                     <Button onClick={handleAddCompany} className="add-btn">
-                      Add Company <IoMdAdd className="add-icon" />
+                      Add More Company <IoMdAdd className="add-icon" />
                     </Button>
                   </div>
                 </div>
@@ -1912,7 +2014,7 @@ const ProfileDetails = () => {
               </Text>
               <Button
                 onClick={() => {
-                  navigate("/admin-profile");
+                  navigate("/admin-profile/mainprofile");
                 }}
                 type="primary"
                 size="large"
@@ -1967,13 +2069,13 @@ const ProfileDetails = () => {
         </div>
 
         <div className="navigation-buttons">
-          {currentStep === 1 && (
+          {(currentStep === 1 || currentStep === 2) && (
             <Button
               size="large"
               onClick={prevStep}
               className="nav-btn prev-btn"
             >
-              Previous
+              Back
             </Button>
           )}
 
